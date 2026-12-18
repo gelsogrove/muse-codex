@@ -4,9 +4,14 @@
   "description": "Gestionale scuola di esempio, usato per imparare l'harness di Claude Code.",
   "scripts": {
     "test": "echo \"nessun test ancora\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:unit": "jest"
   },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "@types/jest": "^30.0.0",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "^7.1.2"
   }
 }
