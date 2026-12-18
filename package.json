@@ -1,0 +1,8 @@
+{
+  "name": "school-app",
+  "private": true,
+  "description": "Gestionale scuola di esempio, usato per imparare l'harness di Claude Code.",
+  "scripts": {
+    "test": "echo \"nessun test ancora\""
+  }
+}

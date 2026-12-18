@@ -1,0 +1,48 @@
+---
+paths:
+  - "backend/**"
+---
+
+# Backend (Node.js + TypeScript + Express, architettura esagonale)
+
+Questa regola vale per i file dentro `backend/`. La cartella non esiste ancora.
+
+## Struttura a livelli
+- `backend/src/domain/`: regole di business e tipi. Puro TypeScript, nessun import di Express, del driver PostgreSQL o di librerie HTTP.
+- `backend/src/application/`: casi d'uso. Orchestrano il dominio e chiamano le porte.
+- `backend/src/ports/`: interfacce che il dominio e i casi d'uso usano per parlare con l'esterno (per esempio un repository delle prenotazioni).
+- `backend/src/adapters/inbound/`: route Express. Traducono una richiesta HTTP in una chiamata a un caso d'uso.
+- `backend/src/adapters/outbound/`: implementazioni delle porte, per esempio il repository PostgreSQL.
+
+## Regola di dipendenza
+- Le dipendenze vanno solo verso l'interno: adapter → application → domain.
+- Il dominio e i casi d'uso non importano mai Express, il driver del database o file dentro `adapters/`.
+- Una route non chiama mai direttamente il database: passa sempre da un caso d'uso e da una porta.
+
+## Validazione
+- Ogni input (body, query, params) è validato nell'adapter inbound, prima di arrivare al caso d'uso.
+- Tipi TypeScript espliciti per input, output e porte. Non usare `any`.
+
+## Database
+- Le query SQL sono sempre parametrizzate. Mai concatenare input utente nelle query.
+- Le modifiche allo schema passano da migrazioni, non da modifiche manuali.
+- Le operazioni che toccano più tabelle usano una transazione, gestita dall'adapter outbound.
+
+## Errori e risposte
+- Il dominio restituisce errori propri (per esempio `BookingNotFound`). Non conosce i codici HTTP.
+- È l'adapter inbound a mapparli sui codici: 400 input non valido, 401 non autenticato, 403 non autorizzato, 404 non trovato, 409 conflitto, 500 errore interno.
+- Le risposte di errore contengono un codice stabile leggibile dalle macchine (per esempio `SLOT_FULL`) e non un testo in una lingua: la traduzione per i visitatori è compito del frontend.
+- Il client non riceve stack trace né messaggi del database. Gli errori interni si registrano nel log.
+
+## API e documentazione
+- Ogni endpoint è documentato in Swagger. Modificare un'API significa aggiornare Swagger nello stesso lavoro.
+- Non modificare un'API esistente senza autorizzazione esplicita, come indicato in CLAUDE.md.
+
+## Sicurezza
+- Segreti (password, chiavi API, stringhe di connessione) solo da variabili d'ambiente. Mai nel codice e mai nei test.
+- Le password si salvano solo come hash.
+- I permessi si controllano nei casi d'uso, non solo nelle route. Il controllo nel frontend non basta.
+
+## Test
+- I test unitari seguono `unit-testing.md`; quelli di integrazione seguono `integration-testing.md`.
+- Dominio e casi d'uso si sviluppano con TDD: prima il test che fallisce, poi il codice minimo che lo fa passare. Gli adapter si testano dopo, con i test di integrazione.

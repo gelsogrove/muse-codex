@@ -1,0 +1,11 @@
+# test reports (may contain test data)
+test-results/
+playwright-report/
+blob-report/
+
+# keys and certificates
+*.pem
+*.key
+
+# TypeScript build cache
+*.tsbuildinfo

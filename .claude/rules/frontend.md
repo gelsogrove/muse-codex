@@ -1,0 +1,93 @@
+---
+paths:
+  - "frontend/**"
+---
+
+# Frontend (React + TypeScript)
+
+Questa regola vale per tutti i file dentro `frontend/`.
+
+## Componenti
+
+- Utilizzare componenti funzionali con Hook. Vietati i componenti a classe.
+- Un componente per file, con nome in PascalCase e file con lo stesso nome.
+- Props e risposte API devono avere tipi TypeScript espliciti. Vietato utilizzare `any`.
+- Mantenere TypeScript in modalità strict.
+- I componenti non devono chiamare `fetch` direttamente: le chiamate HTTP devono stare in `frontend/src/api/`.
+
+## Componenti riutilizzabili
+
+- Ogni componente generico si progetta per essere riusato: riceve tutto ciò che gli serve tramite props, senza sapere in quale pagina è usato.
+- Le props hanno nomi chiari e tipi espliciti. Le varianti (per esempio dimensione o stato) si esprimono con props tipizzate, non con copie del componente.
+- Il contenuto variabile si passa con `children` o con slot espliciti, non con logica interna al componente.
+- Un componente gestisce una sola responsabilità. Se fa due cose, si divide in due.
+- Non contiene testi fissi: le etichette arrivano dall'esterno o dalle chiavi di traduzione.
+- È accessibile di default: il ruolo ARIA, il focus e la tastiera sono gestiti dentro il componente, non lasciati al chiamante.
+- I componenti usati da più aree stanno in `frontend/src/components/`, ciascuno con la sua cartella: componente, stile modulare e test. Quelli usati in una sola pagina restano accanto alla pagina.
+- Ogni componente condiviso è esportato da `frontend/src/components/index.ts`. Quel file è l'unico punto da cui le aree importano i componenti condivisi: nessun import diretto dalle cartelle interne.
+- Quando si aggiunge o si rinomina un componente condiviso, si aggiorna `index.ts` nello stesso lavoro.
+- Ogni componente riutilizzabile ha un test che verifica le varianti principali e il comportamento da tastiera.
+- Prima di creare un componente nuovo, si legge `frontend/src/components/index.ts` e si cerca se ne esiste già uno da riusare o estendere. Se esiste, si usa quello; se manca una variante, si aggiunge una prop al componente esistente.
+- Il codice di un componente deve restare minimo: niente funzionalità non richieste dal caso d'uso attuale.
+
+## Stile e CSS Architecture
+
+- Utilizzare SCSS (Sass) per tutti gli stili.
+- Organizzare gli stili globali secondo la Sass 7-1 Architecture: abstracts, base, layout, components, pages, themes e vendors.
+- Utilizzare `frontend/src/styles/main.scss` come entry point degli stili globali.
+- Variabili, mixin, funzioni e breakpoint devono essere centralizzati in `abstracts/`.
+- Evitare CSS inline e stili duplicati.
+- Gli stili specifici dei componenti React devono utilizzare CSS Modules (`.module.scss`).
+- Gli stili globali devono essere riservati a reset, tipografia, layout e temi.
+- Utilizzare le variabili SCSS per colori, spaziature, font e breakpoint.
+- Evitare selettori troppo annidati e selettori HTML globali non necessari.
+- Utilizzare Flexbox e CSS Grid per i layout.
+- Evitare `!important`, salvo casi eccezionali giustificati.
+- shadcn/ui si utilizza esclusivamente nell'area amministrativa.
+- Non modificare direttamente il codice dei componenti shadcn/ui quando è possibile personalizzarli attraverso le API disponibili.
+
+## Layout
+
+- Mobile first: gli stili base valgono per gli schermi piccoli; i breakpoint aggiungono le versioni per schermi più grandi (`min-width`).
+- I breakpoint devono essere definiti in un unico file SCSS.
+- Evitare larghezze fisse in pixel per i contenitori principali: utilizzare percentuali, `max-width`, Flexbox o Grid.
+
+## Prestazioni
+
+- Caricare le pagine in modo pigro con `React.lazy` quando opportuno.
+- Evitare rendering e ricalcoli non necessari.
+
+## Accessibilità
+
+- Ogni campo di un form deve avere una label associata (`htmlFor` e `id`).
+- Gli errori di validazione devono comparire vicino al campo ed essere annunciati (`role="alert"` o `aria-describedby`).
+- Ogni elemento interattivo deve essere raggiungibile da tastiera.
+- Le icone senza testo devono avere un `aria-label`.
+- Rispettare la semantica HTML e rendere visibile lo stato di focus.
+
+## Stato e dati
+
+- Mantenere separati i dati provenienti dal server e lo stato dell'interfaccia.
+- Non salvare dati personali di utenti o visitatori in `localStorage` o `sessionStorage`.
+- Gestire sempre gli stati di caricamento, errore e assenza di dati.
+- Le variabili d'ambiente del frontend hanno il prefisso `VITE_` e sono visibili nel browser: non contengono mai segreti, password o chiavi.
+
+## Lingue (i18n)
+
+- L'interfaccia per i visitatori è disponibile in cinque lingue: italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`) e tedesco (`de`).
+- Nessun testo visibile scritto direttamente nei componenti: ogni testo usa una chiave di traduzione. I file di traduzione stanno in `frontend/src/i18n/`, uno per lingua.
+- Ogni chiave esiste in tutte e cinque le lingue: aggiungere una chiave significa aggiungerla a tutti i file.
+- Le chiavi hanno nomi stabili e descrittivi per area (per esempio `booking.form.email`), non il testo in una lingua.
+- Date, orari e numeri si formattano con la lingua selezionata (`Intl`), mai con formati scritti a mano.
+- I messaggi di errore dell'API arrivano come codici: è il frontend a tradurli.
+- Il cambio di lingua non fa perdere i dati già inseriti in un form.
+- Un test verifica che tutti i file di traduzione abbiano le stesse chiavi.
+- Alla prima visita la lingua è quella del browser se è tra le cinque, altrimenti l'inglese. Il selettore della lingua è sempre disponibile.
+- L'area amministrativa è solo in italiano e non usa i file di traduzione.
+
+## Test
+
+- Utilizzare Jest e React Testing Library per i test dei componenti con logica o comportamenti significativi.
+- Utilizzare Playwright per verificare i principali flussi utente end-to-end.
+- Selezionare gli elementi per ruolo accessibile o testo visibile, mai tramite classi CSS.
+- Seguire le regole sui mock definite nella configurazione generale del progetto.
