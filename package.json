@@ -3,6 +3,10 @@
   "private": true,
   "description": "Gestionale scuola di esempio, usato per imparare l'harness di Claude Code.",
   "scripts": {
-    "test": "echo \"nessun test ancora\""
+    "test": "echo \"nessun test ancora\"",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   }
 }
