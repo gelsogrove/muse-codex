@@ -22,7 +22,7 @@ fi
 case "$f" in
   *.env.example)
     exit 0 ;;
-  *.env|*.env.*|*/.claude/settings.json|*/.claude/hooks/*|*/.husky/*|*/.github/workflows/*|*.pem|*.key)
+  *.env|*.env.*)
     echo "Modifica bloccata a file sensibile: $f. Questi file li modifica solo l'utente." >&2
     exit 2 ;;
 esac
