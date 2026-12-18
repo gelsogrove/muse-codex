@@ -21,39 +21,23 @@ Il progetto è configurato per lavorare con Claude Code:
 - [Hook](.claude/hooks/README.md): controlli automatici sulle modifiche ai file `.env`.
 
 ```mermaid
-mindmap
-  root((Livello agentico))
-    CLAUDE.md
-      Stack
-      Regole generali
-      Definizione di finito
-    Regole
-      Frontend
-      Backend
-        TDD
-      Test unitari
-      Test e2e
-      Documentazione
-    Skill
-      commit-message
-      create-component
-    Agenti
-      code-reviewer
-      security-reviewer
-    Comandi
-      feature
-      review
-      verifica
-      test-unit
-      test-e2e
-      security-review
-      update-docs
-      create-pr
-      commit
-    Hook
-      Claude guard-sensitive
-      Git pre-commit
-      Git pre-push
+flowchart TD
+    CM["CLAUDE.md<br/>Sempre caricato, a ogni sessione"]
+    CM --> RU["rules/<br/>Per cartella"]
+    CM --> SK["skills/<br/>Su richiesta"]
+    CM --> AG["agents/<br/>Lavoro isolato"]
+    CM --> CO["commands/<br/>Comando /nome"]
+    RU --> ST["settings.json<br/>Permessi e hook"]
+    SK --> MC[".mcp.json<br/>Servizi esterni"]
+
+    classDef sempre fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef quando fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef config fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
+    class CM sempre
+    class RU,SK,AG,CO quando
+    class ST,MC config
 ```
+
+Viola: sempre. Verde acqua: quando serve. Grigio: configurazione.
 
 Le cose ancora da fare sono in [.claude/todo.md](.claude/todo.md).
