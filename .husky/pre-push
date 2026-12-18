@@ -2,7 +2,7 @@
 # Run the unit tests before pushing. Fails closed: if the script is missing,
 # the push is blocked instead of silently skipping the tests.
 
-if ! npm pkg get scripts.test:unit | grep -q 'test'; then
+if ! node -e "process.exit(require('./package.json').scripts?.['test:unit'] ? 0 : 1)"; then
   echo "Push bloccato: lo script 'test:unit' non esiste in package.json."
   echo "Aggiungilo prima di pubblicare, oppure il push resta bloccato."
   exit 1
