@@ -8,19 +8,29 @@ Il progetto è anche un esempio didattico per imparare a usare Claude Code con r
 
 - [PRD](docs/prd/prd.md): cosa costruiamo e perché.
 - [Task](docs/jira/README.md): epiche e task, con il loro stato.
-- Setup: la guida per avviare il progetto in locale è ancora da scrivere (`docs/setup.md`).
+- [Setup](docs/setup.md): come avviare il progetto in locale.
+
+## Avvio
+
+```bash
+npm install
+```
+
+```bash
+docker compose up --build
+```
+
+Prima del secondo comando servono le variabili in `.env`: vedi [Setup](docs/setup.md). La pagina è su <http://localhost:5173>.
 
 ## Script
 
-Dopo il clone: `npm install`. Per i test end-to-end serve anche, una volta sola, `npx playwright install chromium`.
-
 | Comando | Cosa fa |
 |---|---|
-| `npm run build` | compila il backend in `dist/` |
+| `npm run build` | controlla i tipi e compila backend e frontend in `dist/` |
 | `npm run lint` | controlla il codice con ESLint |
 | `npm run test:unit` | test unitari di backend e frontend (Jest) |
-| `npm run test:integration` | test di integrazione: serve un database di test |
-| `npm run test:e2e` | test end-to-end (Playwright): serve l'applicazione avviata |
+| `npm run test:integration` | test di integrazione: serve il database avviato |
+| `npm run test:e2e` | test end-to-end (Playwright): serve il browser, installato con `npx playwright install chromium` |
 
 ## Livello agentico
 

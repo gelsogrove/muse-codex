@@ -15,7 +15,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. Quando lo stato di un task 
 
 | Epica | Chiave | Titolo | Stato |
 |---|---|---|---|
-| Settings | [TASK-EPIC01-TASK01](EPIC01-settings/TASK-EPIC01-TASK01.md) | Scheletro end-to-end (hello world) | Da fare |
+| Settings | [TASK-EPIC01-TASK01](EPIC01-settings/TASK-EPIC01-TASK01.md) | Scheletro end-to-end (hello world) | In corso |
 | Visitatore | [TASK-EPIC02-TASK01](EPIC02-visitatore/TASK-EPIC02-TASK01.md) | Limiti dei partecipanti per gruppo | Da fare |
 | Visitatore | [TASK-EPIC02-TASK02](EPIC02-visitatore/TASK-EPIC02-TASK02.md) | Calcolo del totale della prenotazione | Da fare |
 | Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | Da fare |

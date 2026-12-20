@@ -1,0 +1,20 @@
+# Secrets must never end up inside an image, in any folder.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Rebuilt inside the container.
+node_modules
+dist
+
+# Not needed to run the application.
+.git
+coverage
+test-results
+playwright-report
+blob-report
+docs
+e2e
+openspec
+.claude
