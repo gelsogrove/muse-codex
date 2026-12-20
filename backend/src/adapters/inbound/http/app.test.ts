@@ -1,0 +1,53 @@
+import request from 'supertest';
+import type { DatabasePing } from '../../../ports/databasePing';
+import { createApp } from './app';
+
+const reachableDatabase: DatabasePing = { ping: async () => {} };
+
+const unreachableDatabase: DatabasePing = {
+  ping: async () => {
+    throw new Error('password authentication failed for user "secret_user"');
+  },
+};
+
+describe('GET /health', () => {
+  it('answers 200 with status ok when the database is reachable', async () => {
+    const response = await request(createApp({ database: reachableDatabase })).get('/health');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('answers 503 without internal details when the database is not reachable', async () => {
+    const response = await request(createApp({ database: unreachableDatabase })).get('/health');
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ status: 'unavailable' });
+    expect(response.text).not.toContain('secret_user');
+  });
+});
+
+describe('errors', () => {
+  it('never sends a stack trace to the client', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    // A failed precondition on a static file makes Express raise an error.
+    const response = await request(createApp({ database: reachableDatabase }))
+      .get('/api-docs/swagger-ui.css')
+      .set('If-Match', '"x"');
+
+    expect(response.status).toBe(412);
+    expect(response.body).toEqual({ code: 'INVALID_REQUEST' });
+    expect(response.text).not.toContain('node_modules');
+    log.mockRestore();
+  });
+});
+
+describe('API documentation', () => {
+  it('serves the Swagger page', async () => {
+    const response = await request(createApp({ database: reachableDatabase })).get('/api-docs/');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('swagger-ui');
+  });
+});

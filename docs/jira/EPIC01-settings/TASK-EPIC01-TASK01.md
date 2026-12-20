@@ -1,6 +1,6 @@
 # TASK-EPIC01-TASK01: Scheletro end-to-end (hello world)
 
-**Stato**: Da fare
+**Stato**: In corso
 
 **Descrizione**: prima di qualunque funzionalità, il progetto deve girare dall'inizio alla fine. Frontend, backend e database partono in Docker, e una chiamata attraversa tutti e tre. È la base su cui si costruiscono gli altri task.
 
