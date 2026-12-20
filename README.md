@@ -27,8 +27,10 @@ flowchart TD
     CM --> SK["skills/<br/>Su richiesta"]
     CM --> AG["agents/<br/>Lavoro isolato"]
     CM --> CO["commands/<br/>Comando /nome"]
-    RU --> ST["settings.json<br/>Permessi e hook"]
-    SK --> MC[".mcp.json<br/>Servizi esterni"]
+    ST["settings.json<br/>Permessi e hook"]
+    MC[".mcp.json<br/>Servizi esterni"]
+    RU ~~~ ST
+    AG ~~~ MC
 
     classDef sempre fill:#EEEDFE,stroke:#534AB7,color:#3C3489
     classDef quando fill:#E1F5EE,stroke:#0F6E56,color:#085041

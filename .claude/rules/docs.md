@@ -13,7 +13,6 @@ Questa regola si applica ai file dentro `docs/`. La documentazione deve essere s
 - `prd/`: un file per sezione del PRD (utenti, obiettivi, modello, flussi, requisiti).
 - `prd/modello.md` definisce il vocabolario del progetto: gli altri documenti devono utilizzare gli stessi termini.
 - `setup.md`: istruzioni per avviare il progetto in locale, con Docker e npm.
-- `decisioni/`: una decisione per file, numerata progressivamente (`0001-architettura-esagonale.md`).
 
 ## 2. PRD
 
@@ -44,17 +43,7 @@ Questa regola si applica ai file dentro `docs/`. La documentazione deve essere s
 - Non lasciare documentazione obsoleta dopo una modifica al codice.
 - Verificare che i link interni funzionino dopo aver spostato o rinominato file.
 - Non documentare funzionalità non ancora implementate come se fossero già disponibili.
-- Non modificare decisioni precedentemente approvate senza esplicitarne il motivo.
-
-## 5. Decisioni architetturali
-
-- Ogni decisione significativa deve avere un documento dedicato in `decisioni/`.
-- Utilizzare una numerazione progressiva e un titolo descrittivo.
-- Descrivere il contesto, la decisione presa, le motivazioni e le conseguenze.
-- Non confondere le alternative valutate con la soluzione effettivamente approvata.
-- Le decisioni superate devono essere contrassegnate come sostituite, mantenendo la tracciabilità storica.
-
-## 6. Documentazione tecnica
+## 5. Documentazione tecnica
 
 - Le istruzioni di setup devono essere verificabili e riproducibili.
 - Indicare prerequisiti, versioni richieste e comandi effettivi.
