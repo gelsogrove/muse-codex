@@ -2,7 +2,8 @@
 # Block commits that include the local secrets file.
 # .env.example is allowed: it only contains placeholders.
 
-if git diff --cached --name-only | grep -qx '.env'; then
+# --diff-filter=d skips deletions: removing .env from Git must be allowed.
+if git diff --cached --name-only --diff-filter=d | grep -qx '.env'; then
   echo "Commit bloccato: '.env' contiene segreti e non va committato."
   echo "Rimuovilo dallo stage con: git rm --cached .env"
   exit 1
