@@ -1,9 +1,9 @@
 ---
-description: Aggiorna docs/ e README.md in base alle modifiche correnti
+description: Updates docs/ and README.md according to the current changes
 ---
 
-Leggi le modifiche correnti con `git diff` e `git diff --staged`, poi controlla i documenti che descrivono quello che è cambiato: `docs/prd/`, `docs/decisioni/`, `docs/setup.md` e `README.md`. Le regole sono in `.claude/rules/docs.md`.
+Read the current changes (`git status --short`, `git diff`, `git diff --staged`), then check the documents that describe what changed: `docs/prd/`, `docs/setup.md` and `README.md`. The rules are in `.claude/rules/docs.md`.
 
-Aggiorna solo i documenti che la modifica rende sbagliati, senza duplicare informazioni già presenti in altri file e senza documentare funzionalità non ancora implementate. Se una decisione architetturale cambia, non modificare quella esistente: crea una nuova decisione che la sostituisce.
+Update only the documents that the change makes wrong. Do not duplicate information that is already in another file, and do not document features that are not implemented yet.
 
-Alla fine elenca i file modificati e dichiara esplicitamente quelli che non hanno richiesto cambiamenti.
+At the end, list the files you changed and state explicitly which ones needed no change.

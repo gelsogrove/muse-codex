@@ -12,19 +12,11 @@ Note di lavoro sul livello agentico. Quello che è ancora da fare, e quando.
 
 - Da decidere quando ci sarà codice: un hook che lancia il lint dopo ogni modifica in `frontend/`, e uno che blocca la lettura di `.env`.
 
-## Permessi
-
-- `.env.example` è ancora bloccato: la regola `Read(./.env.*)` in `.claude/settings.json` copre anche il file di esempio. Va rimossa, lasciando le tre regole specifiche per `.env.local`, `.env.production` e `.env.development`. Poi si crea `.env.example`.
-
 ## Infrastruttura
 
-- Repository Git e script in `package.json` (`build`, `test:unit`, `test:e2e`, `lint`): da fare prima di usare i comandi che li richiedono.
-- Server Atlassian: da collegare, per usare `/feature` con una chiave Jira.
-
-## Cosa non posso fare ora
-
-- **Modificare `.claude/settings.json`:** i permessi sono una protezione, e li cambi solo tu.
-- **Creare `.env.example`:** la regola di permessi lo blocca. Va risolta prima, oppure lo crei tu.
-- **Creare il repository Git e aggiungere gli script:** richiedono permessi di scrittura e comandi che al momento non posso eseguire.
-- **Collegare Atlassian:** dipende dal server esterno e dalla tua autorizzazione in `/mcp`.
-- **Scrivere `create-endpoint` e le altre skill:** servono i primi file di codice per non indovinare la procedura.
+- `.env` è ancora tracciato da Git ed è nella storia già pubblicata: va tolto, e i valori veri vanno cambiati.
+- Script `build`, `lint` e dei test: presenti. `test:integration` e `test:e2e` falliscono finché non si scrivono i primi test.
+- `build` compila solo il backend: quando esiste l'app React va aggiunta la build di Vite.
+- `playwright.config.ts`: aggiungere `webServer` quando esiste l'applicazione; installare il browser con `npx playwright install chromium`.
+- Copertura 80%: richiesta in `CLAUDE.md`, ma nessuno script la misura ancora.
+- Server Atlassian: serve solo se si passa dai task in `docs/jira/` a un Jira vero.

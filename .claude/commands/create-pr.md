@@ -1,12 +1,13 @@
 ---
-description: Prepara una pull request con il template del repository, previa conferma
+description: Prepares a pull request with the repository template, after confirmation
 ---
 
-Prepara una pull request per le modifiche della branch corrente.
+Prepare a pull request for the changes of the current branch.
 
-1. Verifica che non ci siano modifiche non committate che dovrebbero far parte della PR, e chiedi se includerle.
-2. Compila il template in `.github/PULL_REQUEST_TEMPLATE.md`: ogni sezione pertinente, senza lasciare caselle o campi vuoti senza motivo. Gli acceptance criteria vanno copiati dal task.
-3. Mostra la bozza del titolo e del corpo, e aspetta la conferma esplicita prima di creare la PR.
-4. Solo dopo la conferma: crea la PR con `gh pr create`, usando il corpo approvato.
+1. If the current branch is `main`, stop and ask.
+2. If there are uncommitted changes that belong to the PR, ask whether to include them.
+3. Fill in the template in `.github/PULL_REQUEST_TEMPLATE.md`: every relevant section, with no box or field left empty without a reason. Copy the acceptance criteria from the task.
+4. Show the draft title and body and wait for explicit confirmation. The confirmation covers both the push and the PR.
+5. Only after confirmation: `git push -u origin <branch>`, then `gh pr create --base main` with the approved body. If the pre-push hook blocks the push, report it. Never use `--no-verify`.
 
-Non fare push né creare la PR senza la conferma. Termina il corpo della PR con la riga di attribuzione di Claude.
+End the PR body with Claude's attribution line.

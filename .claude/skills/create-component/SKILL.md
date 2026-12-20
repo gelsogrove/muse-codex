@@ -1,56 +1,57 @@
 ---
 name: create-component
-description: Crea un componente React riutilizzabile nel frontend, con stile, traduzioni, test e export. Usala quando l'utente chiede un nuovo componente, un elemento d'interfaccia riusabile o una variante di un componente esistente.
+description: Creates a reusable React component in the frontend, with styles, translations, tests and export. Use it when the user asks for a new component, a reusable UI element or a variant of an existing component.
 ---
 
-# Creare un componente React
+# Create a React component
 
-Segui questi passi nell'ordine. Le regole complete sono in `.claude/rules/frontend.md`.
+Follow these steps in order. The full rules are in `.claude/rules/frontend.md`.
 
-## 1. Cerca prima di creare
+## 1. Search before creating
 
-- Leggi `frontend/src/components/index.ts`.
-- Se esiste un componente che fa già il lavoro, usalo. Se gli manca una variante, aggiungi una prop tipizzata invece di duplicarlo. In entrambi i casi, fermati qui: non creare un file nuovo.
+- Read `frontend/src/components/index.ts`, if it exists.
+- If a component already does the job, use it. If it only lacks a variant, add a typed prop instead of duplicating it. In both cases stop here: do not create a new component.
 
-## 2. Scegli dove metterlo
+## 2. Choose the location
 
-- Usato o usabile da più aree: `frontend/src/components/<Nome>/`.
-- Usato in una sola pagina: accanto alla pagina, non in `components/`.
+- Used, or usable, by more than one area: `frontend/src/components/<Name>/`.
+- Used by a single page: next to that page, not in `components/`.
 
-Dillo esplicitamente nel riepilogo, con la motivazione.
+State the choice and the reason in your summary.
 
-## 3. Crea i file
+## 3. Create the files
 
-Per ogni componente, una cartella con:
+- `<Name>.tsx`: a function component with hooks. One component per file, PascalCase name.
+- `<Name>.module.scss`: styles, using only the variables from `frontend/src/styles/abstracts/`. No hand-written values.
+- `<Name>.test.tsx`: the tests (step 6).
 
-- `<Nome>.tsx`: il componente, funzionale, con hook. Un solo componente per file, nome in PascalCase.
-- `<Nome>.module.scss`: lo stile, solo con variabili da `abstracts/`. Niente valori scritti a mano.
-- `<Nome>.test.tsx`: i test (vedi passo 6).
+## 4. Define the props
 
-## 4. Definisci le props
+- An explicit type for every prop. `any` is forbidden.
+- Variants (size, state) are typed props.
+- Variable content comes through `children` or explicit slots.
+- JSDoc comments in English on public props.
+- shadcn/ui is used only in the admin area: a component used by the public area must not import it.
 
-- Tipi espliciti per ogni prop. Vietato `any`.
-- Le varianti (dimensione, stato) sono prop tipizzate.
-- Il contenuto variabile passa con `children` o con slot espliciti.
-- Commenti JSDoc in inglese sulle props pubbliche.
-- Nessun testo fisso: le etichette arrivano da fuori o dalle chiavi di traduzione.
+## 5. Texts
 
-## 5. Traduzioni
+- No hard-coded text inside the component.
+- Visitor area: every visible text has a translation key, such as `booking.form.email`. Add the key to all five files in `frontend/src/i18n/` (`it`, `en`, `es`, `fr`, `de`). A key missing in one language is an error.
+- Admin area: Italian only, no translation files.
+- Shared components receive their texts through props.
 
-- Ogni testo visibile ha una chiave, tipo `booking.form.email`.
-- Aggiungi la chiave in tutti e cinque i file di `frontend/src/i18n/` (`it`, `en`, `es`, `fr`, `de`). Una chiave mancante in una lingua è un errore.
+## 6. Accessibility and tests
 
-## 6. Accessibilità e test
+- ARIA role, associated label, focus and keyboard handling inside the component.
+- Tests: at least one assertion for each main variant, and one for keyboard behaviour.
+- Select elements by role or visible text, never by CSS class.
 
-- Ruolo ARIA, label associata, gestione del focus e della tastiera dentro il componente.
-- Nel test: almeno una verifica per ogni variante principale, e una verifica del comportamento da tastiera.
-- Seleziona gli elementi per ruolo o testo visibile, mai per classe CSS.
+## 7. Export
 
-## 7. Esporta
+- If the component is shared, add it to `frontend/src/components/index.ts`. Other areas import only from there.
 
-- Se il componente è condiviso, aggiungi l'export a `frontend/src/components/index.ts`. Le altre aree importano solo da lì.
+## 8. Check
 
-## 8. Verifica
-
-- Esegui `npm run test:unit` e `npm run lint`. Riporta l'esito reale.
-- Se la modifica tocca props o API condivise, usa `/review` prima di dichiararla pronta.
+- Run `npm run test:unit` and `npm run lint` and report the real result.
+- If a script is missing, or Jest does not pick up the new test file, report it as a problem, never as a success.
+- If the change touches shared props or APIs, run `/review`.

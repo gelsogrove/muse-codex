@@ -1,15 +1,15 @@
 ---
-description: Prepara una funzionalità leggendo il ticket Jira o il testo, e il PRD, prima di scrivere codice
-argument-hint: chiave Jira (es. SMW-123) oppure descrizione in testo libero
+description: Plans a feature from a task in docs/jira/ or from free text, together with the PRD, before writing code
+argument-hint: task ID in docs/jira/ or a free-text description
 ---
 
-Prima di scrivere codice per: $ARGUMENTS
+Before writing any code for: $ARGUMENTS
 
-1. Se l'argomento è una chiave Jira (per esempio `SMW-123`), leggi il ticket con lo strumento Atlassian: titolo, descrizione e criteri di accettazione. Se il server Atlassian non risponde o non è autorizzato, dillo e chiedi all'utente di incollare il testo del ticket.
-2. Se l'argomento è testo libero, usalo così com'è.
-3. Leggi `docs/prd/utenti.md`, `docs/prd/flussi.md`, `docs/prd/modello.md` e `docs/prd/requisiti.md`.
-4. Individua le regole, i termini e i flussi che la funzionalità tocca.
-5. Segnala le parti non chiare, sia nel ticket sia nel PRD, senza inventarle: chiedile all'utente.
-6. Proponi un piano: file da creare o modificare, test da scrivere, agenti da lanciare alla fine.
+1. If the argument is a task ID, find the task under `docs/jira/` and read its description, subtasks and acceptance criteria. If it is not there, read it with the Atlassian tool if it is connected; otherwise say so and ask the user to paste it.
+2. If the argument is free text, use it as it is.
+3. Read `docs/prd/utenti.md`, `docs/prd/flussi.md`, `docs/prd/modello.md` and `docs/prd/requisiti.md`.
+4. Identify the rules, terms and flows the feature touches.
+5. Point out anything unclear, in the task or in the PRD, without inventing it: ask the user.
+6. Propose a plan: files to create or change, tests to write, agents to run at the end.
 
-Non scrivere codice finché l'utente non approva il piano.
+Do not write code until the user approves the plan.

@@ -1,12 +1,13 @@
 ---
-description: Rivede le modifiche correnti con code-reviewer e security-reviewer
+description: Reviews the current changes with code-reviewer and security-reviewer
 ---
 
-Lancia due revisioni sulle modifiche correnti:
+Review the current changes.
 
-1. Usa l'agente `code-reviewer` sulle modifiche di `git diff` e `git diff --staged`.
-2. Usa l'agente `security-reviewer` sulle stesse modifiche.
+1. Build the list of changed files: `git status --short` (it includes new files, which `git diff` does not show) and, if the branch has commits, `git diff --name-only main...HEAD`. If there are no changes, say so and do not start any agent.
+2. Run the `code-reviewer` agent on those files, passing it the list.
+3. Run the `security-reviewer` agent on the same files.
 
-Riporta i due verdetti, "passa" o "non passa", con i problemi trovati ordinati per gravità. Se non ci sono modifiche, dillo e non avviare nessun agente.
+Report the two verdicts, "pass" or "fail", with the problems found ordered by severity.
 
-Area da guardare, se indicata: $ARGUMENTS
+Area to focus on, if given: $ARGUMENTS
