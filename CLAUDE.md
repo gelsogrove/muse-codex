@@ -32,7 +32,7 @@ Applicazione web per la gestione delle prenotazioni delle visite guidate di un m
 
 ## DEFINITION OF DONE
 
-- Un lavoro è finito quando `npm run build` e `npm test:unit` e `npm test:e2e` e `npm eslint` passano.
+- Un lavoro è finito quando `npm run build` e `npm run test:unit` e `npm run test:e2e` e `npm run lint` passano.
 - Un lavoro è finito quando l'agente `code-reviewer` da il lascia passare
 - Un lavoro è finito quando l'agente `security-reviewer` da il lascia passare
 - La documentazione deve essere aggiornaata `docs/`

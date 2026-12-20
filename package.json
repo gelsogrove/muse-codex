@@ -3,15 +3,38 @@
   "private": true,
   "description": "Gestionale scuola di esempio, usato per imparare l'harness di Claude Code.",
   "scripts": {
-    "test": "echo \"nessun test ancora\"",
+    "test": "npm run test:unit",
     "prepare": "husky",
-    "test:unit": "jest"
+    "test:unit": "jest --selectProjects backend frontend",
+    "test:integration": "jest --selectProjects integration",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "build": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
+    "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "ts-jest": "^29.4.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

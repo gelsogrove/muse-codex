@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "backend/src",
+    "outDir": "dist/backend",
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["backend/src/**/*.ts"],
+  "exclude": ["backend/src/**/*.test.ts"]
+}
