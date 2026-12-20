@@ -22,8 +22,8 @@ State the choice and the reason in your summary.
 ## 3. Create the files
 
 - `<Name>.tsx`: a function component with hooks. One component per file, PascalCase name.
-- `<Name>.module.scss`: styles, using only the variables from `frontend/src/styles/abstracts/`. No hand-written values.
-- `<Name>.test.tsx`: the tests (step 6).
+- `<Name>.test.tsx`: the tests (step 6). Write them first and see them fail.
+- `<Name>.module.scss`: only if the component needs styling. Use only the variables from `frontend/src/styles/abstracts/`, no hand-written values. If SCSS is not set up yet (the `sass` package or that folder is missing), stop and ask the user before setting it up.
 
 ## 4. Define the props
 
@@ -42,8 +42,9 @@ State the choice and the reason in your summary.
 
 ## 6. Accessibility and tests
 
-- ARIA role, associated label, focus and keyboard handling inside the component.
-- Tests: at least one assertion for each main variant, and one for keyboard behaviour.
+- Use the right semantic HTML element; add an ARIA role or a label only when the element does not already provide them.
+- Interactive components (buttons, fields, menus) handle focus and keyboard inside the component.
+- Tests: at least one assertion for each main variant. Interactive components also need a test of the keyboard behaviour; components with no interaction do not.
 - Select elements by role or visible text, never by CSS class.
 
 ## 7. Export

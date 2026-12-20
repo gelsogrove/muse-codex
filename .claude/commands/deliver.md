@@ -7,7 +7,7 @@ Deliver this feature: $ARGUMENTS
 
 Follow the steps in order. After each step, state its status: `DONE`, `BLOCKED` (with the reason) or `WAITING FOR YOU`. Do not start a step while the previous one is blocked.
 
-0. **Branch.** The working tree must be clean; if it is not, stop and ask. Then run `git checkout main`, `git pull --ff-only origin main`, and create the branch `feature/<short-name>`.
+0. **Branch.** The working tree must be clean; if it is not, stop and ask. Then run `git checkout main`, `git pull --ff-only origin main`, and create the branch `feature/<TASK-ID>-<short-name>` (only `feature/<short-name>` when there is no task ID).
 
 1. **Context.** If the argument is a task ID, read that task in `docs/jira/`; otherwise use the text. Read `docs/prd/requisiti.md`, `docs/prd/flussi.md` and `docs/prd/modello.md`. Summarise what changes and which rules are involved.
 

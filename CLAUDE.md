@@ -12,16 +12,20 @@ Applicazione web per la gestione delle prenotazioni delle visite guidate di un m
 - Unit Testing: Jest
 - E2E Testing: Playwright
 
-## RULES
+## REGOLE GENERALI
 
 - Quando parli con me salutami per nome , mi chiamo Andrea
 - Quando parli con me parla in Italiano ma i commenti nel codice scrivili in inglese
 - Gli Skill sono definiti in `.claude/skills/`.
 - Le regole specifiche di frontend e backend sono in `.claude/rules/`
 - Gli agenti specializzati sono definiti in `.claude/agents/`.
+- I comandi sono definiti in `.claude/commands/`.
+- Permessi e hook sono in `.claude/settings.json`; gli script degli hook in `.claude/hooks/`.
+- Le specifiche sono in `openspec/`: prima di scrivere codice proponi la modifica con `/opsx:propose`.
 - La documentazione tecnica del progetto deve essere mantenuta in `docs/`. Struttura e formato sono in `.claude/rules/docs.md`.
 - Le strategie e le regole relative all'utilizzo dei mock nei test sono definite in `.claude/rules/`.
 - Prima di modificare il codice, analizza la struttura esistente e le dipendenze coinvolte.
+- KISS: fai la cosa più semplice che funziona. Niente file, opzioni o spiegazioni in più se non servono.
 - Non introdurre funzionalità o dipendenze non richieste.
 - Evita codice duplicato, funzioni inutilizzate e file temporanei.
 - Non modificare i test per farli passare: correggi il codice. Modifica i test solo previa autorizzazione.

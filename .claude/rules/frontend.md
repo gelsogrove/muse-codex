@@ -26,7 +26,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 - I componenti usati da più aree stanno in `frontend/src/components/`, ciascuno con la sua cartella: componente, stile modulare e test. Quelli usati in una sola pagina restano accanto alla pagina.
 - Ogni componente condiviso è esportato da `frontend/src/components/index.ts`. Quel file è l'unico punto da cui le aree importano i componenti condivisi: nessun import diretto dalle cartelle interne.
 - Quando si aggiunge o si rinomina un componente condiviso, si aggiorna `index.ts` nello stesso lavoro.
-- Ogni componente riutilizzabile ha un test che verifica le varianti principali e il comportamento da tastiera.
+- Ogni componente riutilizzabile ha un test che verifica le varianti principali. Se è interattivo, il test verifica anche il comportamento da tastiera.
 - Prima di creare un componente nuovo, si legge `frontend/src/components/index.ts` e si cerca se ne esiste già uno da riusare o estendere. Se esiste, si usa quello; se manca una variante, si aggiunge una prop al componente esistente.
 - Il codice di un componente deve restare minimo: niente funzionalità non richieste dal caso d'uso attuale.
 
