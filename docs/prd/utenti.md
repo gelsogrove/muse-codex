@@ -4,17 +4,17 @@
 
 Il visitatore non ha un account. Sceglie la lingua dell'interfaccia tra italiano, inglese, spagnolo, francese e tedesco: all'inizio è quella del suo browser, se è tra le cinque, altrimenti l'inglese, e può sempre cambiarla.
 
-Consulta il calendario, sceglie uno slot e inserisce nome, email e telefono del referente e il numero di partecipanti. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code di prenotazione e il nome della guida. Non riceve nessuna email.
+Consulta il calendario, sceglie uno slot, indica quante persone partecipano per ogni tariffa e inserisce nome, email e telefono del referente. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code e il nome della guida. Non riceve nessuna email.
 
-Non può modificare né annullare da solo una prenotazione: contatta il museo.
-
-La visita ha un costo, e nella prima versione il pagamento è simulato: il visitatore lo completa come se fosse reale. Se la guida cambia dopo la prenotazione, il sistema non avvisa il visitatore: è il museo a contattarlo, usando i recapiti inseriti, e il QR code resta valido.
+Non può modificare né annullare da solo una prenotazione: contatta il museo. La schermata di conferma mostra i contatti del museo (0983 525263, 340 4759406, info@museocodexrossano.it) e ricorda di salvare il QR code, per esempio con uno screenshot, perché non arriva nessuna email. Se qualcosa cambia dopo la prenotazione, per esempio la guida, è il museo a contattarlo, e il QR code resta valido.
 
 ## L'amministratore
 
-L'amministratore usa un'area amministrativa solo in italiano. Gestisce le prenotazioni (le crea, le modifica e le cancella) e le guide turistiche (le aggiunge, le modifica e le disattiva). Gestisce il calendario e le disponibilità delle guide, e assegna o cambia la guida di una prenotazione. Dal telefono scansiona il QR code del gruppo all'ingresso e vede se può passare.
+L'amministratore entra con le proprie credenziali e usa dal computer un'area solo in italiano. Gestisce il calendario di aperture, chiusure e orari. Si sposta tra i giorni delle prenotazioni, le crea, le modifica e le cancella. Aggiunge, modifica e disattiva le guide e ne imposta le disponibilità. Modifica i prezzi, configura i limiti dei gruppi e consulta le statistiche.
 
-Configura il numero minimo e massimo di partecipanti per gruppo, inizialmente 4 e 16, e il limite di visite contemporanee, che all'inizio non c'è: contano solo le guide libere, finché l'amministratore non ne imposta uno. Può superare il minimo e il massimo dei partecipanti dopo una conferma esplicita, ma non la disponibilità delle guide.
+## L'operatore all'ingresso
+
+L'operatore entra con le proprie credenziali in un'applicazione sul telefono che serve solo alla scansione. Inquadra il QR code, oppure inserisce il codice a mano, vede se il gruppo può entrare e registra l'ingresso.
 
 ## Le guide
 

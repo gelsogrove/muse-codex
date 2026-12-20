@@ -1,0 +1,29 @@
+# EPIC02: Visitatore
+
+## Descrizione
+
+Tutto quello che fa il visitatore. Sceglie la lingua, sceglie uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email.
+
+## Obiettivo
+
+Un visitatore completa da solo la prenotazione, dal proprio dispositivo e nella propria lingua, e riceve il codice per entrare.
+
+## Task
+
+- [TASK-EPIC02-TASK01](TASK-EPIC02-TASK01.md): Limiti dei partecipanti per gruppo
+- [TASK-EPIC02-TASK02](TASK-EPIC02-TASK02.md): Calcolo del totale della prenotazione
+- [TASK-EPIC02-TASK03](TASK-EPIC02-TASK03.md): Prenotazione di uno slot
+- [TASK-EPIC02-TASK04](TASK-EPIC02-TASK04.md): QR code e riepilogo
+- [TASK-EPIC02-TASK05](TASK-EPIC02-TASK05.md): Interfaccia visitatore responsive e multilingua
+
+## Dipendenze
+
+EPIC01. Per prenotare uno slot servono il calendario e le guide di EPIC03.
+
+## Fuori ambito
+
+Pagamento reale, account del visitatore, modifica o annullamento da parte del visitatore, email di conferma.
+
+## Quando è completa
+
+Tutti i task dell'epica hanno stato "Fatto", cioè i loro criteri di accettazione sono verificati, e l'obiettivo qui sopra si può dimostrare.

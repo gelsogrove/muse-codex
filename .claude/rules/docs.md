@@ -9,14 +9,16 @@ Questa regola si applica ai file dentro `docs/`. La documentazione deve essere s
 
 ## 1. Struttura
 
-- `prd.md`: il PRD, cioè cosa costruiamo e perché. È un indice: i dettagli stanno in `prd/`.
+- `prd/prd.md`: il PRD, cioè cosa costruiamo e perché. È un indice: i dettagli stanno negli altri file di `prd/`.
 - `prd/`: un file per sezione del PRD (utenti, obiettivi, modello, flussi, requisiti).
 - `prd/modello.md` definisce il vocabolario del progetto: gli altri documenti devono utilizzare gli stessi termini.
 - `setup.md`: istruzioni per avviare il progetto in locale, con Docker e npm.
+- `layout/`: immagini delle schermate.
+- `jira/`: epiche e task simulati, con l'indice in `jira/README.md`.
 
 ## 2. PRD
 
-- Il PRD è un indice: `prd.md` contiene solo la sintesi e i link alle sezioni.
+- Il PRD è un indice: `prd/prd.md` contiene solo la sintesi e i link alle sezioni.
 - Il PRD descrive in prosa ciò che l'utente ha richiesto e deciso.
 - Non aggiungere requisiti, criteri o dettagli tecnici che l'utente non ha richiesto.
 - Se manca un'informazione, non inventarla: chiedere chiarimenti all'utente in chat.

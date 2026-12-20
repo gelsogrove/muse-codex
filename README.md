@@ -6,8 +6,21 @@ Il progetto è anche un esempio didattico per imparare a usare Claude Code con r
 
 ## Documentazione
 
-- [PRD](docs/prd.md): cosa costruiamo e perché.
-- [Setup](docs/setup.md): come avviare il progetto in locale.
+- [PRD](docs/prd/prd.md): cosa costruiamo e perché.
+- [Task](docs/jira/README.md): epiche e task, con il loro stato.
+- Setup: la guida per avviare il progetto in locale è ancora da scrivere (`docs/setup.md`).
+
+## Script
+
+Dopo il clone: `npm install`. Per i test end-to-end serve anche, una volta sola, `npx playwright install chromium`.
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run build` | compila il backend in `dist/` |
+| `npm run lint` | controlla il codice con ESLint |
+| `npm run test:unit` | test unitari di backend e frontend (Jest) |
+| `npm run test:integration` | test di integrazione: serve un database di test |
+| `npm run test:e2e` | test end-to-end (Playwright): serve l'applicazione avviata |
 
 ## Livello agentico
 
@@ -17,7 +30,7 @@ Il progetto è configurato per lavorare con Claude Code:
 - [Regole](.claude/rules/): regole per frontend, backend, test e documentazione, attive sui file giusti.
 - [Agenti](.claude/agents/): revisione del codice e controllo di sicurezza.
 - [Skill](.claude/skills/): procedure che Claude usa da solo, come la creazione di un componente.
-- [Comandi](.claude/commands/): azioni che lanci tu con `/nome`, per esempio `/verifica` e `/review`.
+- [Comandi](.claude/commands/): azioni che lanci tu con `/nome`, per esempio `/verify`, `/review` e `/deliver`.
 - [Hook](.claude/hooks/README.md): controlli automatici sulle modifiche ai file `.env`.
 
 ```mermaid
