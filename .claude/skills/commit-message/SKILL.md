@@ -1,12 +1,12 @@
 ---
 name: commit-message
-description: Writes the commit message in the project format. Use it when the user asks to commit or to prepare a commit message.
+description: Scrive il messaggio di commit nel formato del progetto. Usala quando l'utente chiede di fare un commit o di preparare il messaggio.
 ---
 
-# Commit message
+# Messaggio di commit
 
-1. Read `git diff --staged`. If it is empty, read `git diff` and `git status --short` (new files do not appear in the diff).
-2. First line: `type: summary`, in English, imperative mood, max 70 characters.
-   Allowed types: feat, fix, test, docs, refactor, chore.
-3. A blank line, then 1-3 lines on why the change was made (not what changed: the diff already shows it).
-4. Never create the commit before the user has confirmed the message.
+1. Leggi `git diff --staged`. Se è vuoto, leggi `git diff` e `git status --short` (i file nuovi non compaiono nel diff).
+2. Prima riga: `tipo: riassunto`, in inglese, all'imperativo, al massimo 70 caratteri.
+   Tipi ammessi: feat, fix, test, docs, refactor, chore.
+3. Una riga vuota, poi da 1 a 3 righe sul perché della modifica (non su cosa è cambiato: lo mostra già il diff).
+4. Non creare mai il commit prima che l'utente abbia confermato il messaggio.

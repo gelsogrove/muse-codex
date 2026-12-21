@@ -1,17 +1,18 @@
 {
-  "name": "school-app",
+  "name": "museo-codex",
   "private": true,
-  "description": "Gestionale scuola di esempio, usato per imparare l'harness di Claude Code.",
+  "description": "Prenotazione delle visite guidate del Museo del Codex di Rossano, usata per imparare l'harness di Claude Code.",
   "scripts": {
     "test": "npm run test:unit",
     "prepare": "husky",
     "test:unit": "jest --selectProjects backend frontend",
-    "test:integration": "node --env-file-if-exists=.env node_modules/jest/bin/jest.js --selectProjects integration",
+    "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "build": "tsc -p tsconfig.json --noEmit && npm run build:api && npm run build:web",
     "build:api": "tsc -p tsconfig.build.json",
-    "build:web": "vite build"
+    "build:web": "vite build",
+    "course": "node docs/harness-slide/build.mjs --serve"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

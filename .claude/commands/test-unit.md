@@ -1,7 +1,7 @@
 ---
-description: Runs the unit tests and reports the real result
+description: Lancia i test unitari e riporta il risultato vero
 ---
 
-Run `npm run test:unit` from the project root.
+Lancia `npm run test:unit` dalla radice del progetto.
 
-Report the real result: how many tests pass, how many fail, and the error of each failure. If the script does not exist, report it as an error. Never edit a test to make it pass: if one fails, fix the code, or ask before changing the test.
+Riporta il risultato vero: quanti test passano, quanti falliscono e l'errore di ogni fallimento. Se lo script non esiste, segnalalo come errore. Non modificare mai un test per farlo passare: se fallisce, correggi il codice, oppure chiedi prima di cambiare il test.

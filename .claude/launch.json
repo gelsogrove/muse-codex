@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "corso", "runtimeExecutable": "npm", "runtimeArgs": ["run", "course"], "port": 8765 }
+  ]
+}

@@ -43,7 +43,7 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 ## 5. Dati di test
 
 - Il database di test deve essere riportato a uno stato noto prima della suite, utilizzando dati seed fittizi.
-- Nessun dato reale di visitatori o studenti, nemmeno durante le prove.
+- Nessun dato reale di visitatori, nemmeno durante le prove.
 - Le credenziali devono arrivare da variabili d'ambiente o da un sistema sicuro di gestione dei segreti.
 - Non inserire password, token o dati sensibili direttamente negli spec.
 - Utilizzare dati indipendenti per evitare collisioni tra test paralleli.
@@ -64,7 +64,15 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 - Non utilizzare retry per nascondere problemi di affidabilità.
 - Eseguire i test interessati dopo ogni modifica e l'intera suite prima del rilascio.
 
-## 8. Sicurezza
+## 8. Quando un test fallisce
+
+- Di solito è sbagliata l'applicazione, non lo spec: correggi prima il codice.
+- Il risultato atteso viene dal flusso richiesto o dai criteri di accettazione, mai da ciò che la pagina mostra oggi.
+- Per far passare uno spec non puoi: cambiare il testo o il risultato atteso, togliere o indebolire un'asserzione, usare `test.skip`, `test.fixme` o `test.only`, cancellarlo, allungare i timeout, aggiungere retry, usare un selettore più largo che accetta anche l'errore.
+- Se il flusso richiesto cambia, cambia anche lo spec: aggiornalo per primo, guardalo fallire, poi modifica il codice. Il cambio del requisito lo decide l'utente, non il modello.
+- Se pensi che lo spec sia sbagliato, fermati: spiega perché e aspetta l'autorizzazione esplicita. Solo dopo puoi cambiarlo.
+
+## 9. Sicurezza
 
 - Non esporre credenziali, token o dati personali nei log, negli screenshot o nelle trace condivise.
 - Utilizzare esclusivamente ambienti e account di test.

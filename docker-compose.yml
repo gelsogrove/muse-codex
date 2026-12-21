@@ -1,6 +1,6 @@
 # Local development only, not for production.
 # Every port is bound to 127.0.0.1: nothing is reachable from the network.
-# Passwords come from .env: see docs/setup.md.
+# Passwords come from .env: see README.md.
 name: museo-codex
 
 services:
@@ -15,8 +15,6 @@ services:
       - '127.0.0.1:${DB_HOST_PORT:-5433}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Runs only when the volume is created for the first time.
-      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 3s

@@ -7,6 +7,10 @@ paths:
 
 Questa regola vale per tutti i file dentro `frontend/`.
 
+## Disegni
+
+- L'interfaccia segue i disegni del canvas indicato in `docs/prd/prd.md`: prima di costruire o cambiare una schermata, guarda il suo disegno. Se il codice deve discostarsi, dillo e chiedi.
+
 ## Componenti
 
 - Utilizzare componenti funzionali con Hook. Vietati i componenti a classe.
@@ -32,6 +36,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Stile e CSS Architecture
 
+- Stato: Sass non è ancora installato e `frontend/src/styles/` non esiste. Il primo task che ha bisogno di stili li predispone, dopo aver chiesto conferma.
 - Utilizzare SCSS (Sass) per tutti gli stili.
 - Organizzare gli stili globali secondo la Sass 7-1 Architecture: abstracts, base, layout, components, pages, themes e vendors.
 - Utilizzare `frontend/src/styles/main.scss` come entry point degli stili globali.
@@ -74,20 +79,21 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Lingue (i18n)
 
+- Stato: le traduzioni non sono ancora predisposte e `frontend/src/i18n/` non esiste. Il primo task con testi per i visitatori le predispone, dopo aver chiesto conferma su come farlo.
 - L'interfaccia per i visitatori è disponibile in cinque lingue: italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`) e tedesco (`de`).
 - Nessun testo visibile scritto direttamente nei componenti: ogni testo usa una chiave di traduzione. I file di traduzione stanno in `frontend/src/i18n/`, uno per lingua.
 - Ogni chiave esiste in tutte e cinque le lingue: aggiungere una chiave significa aggiungerla a tutti i file.
 - Le chiavi hanno nomi stabili e descrittivi per area (per esempio `booking.form.email`), non il testo in una lingua.
-- Date, orari e numeri si formattano con la lingua selezionata (`Intl`), mai con formati scritti a mano.
+- Date, orari e numeri si formattano con la lingua dell'interfaccia (`Intl`), mai con formati scritti a mano.
 - I messaggi di errore dell'API arrivano come codici: è il frontend a tradurli.
-- Il cambio di lingua non fa perdere i dati già inseriti in un form.
 - Un test verifica che tutti i file di traduzione abbiano le stesse chiavi.
-- Alla prima visita la lingua è quella del browser se è tra le cinque, altrimenti l'inglese. Il selettore della lingua è sempre disponibile.
+- La lingua è quella del browser se è tra le cinque, altrimenti l'inglese. Non c'è un selettore della lingua.
 - L'area amministrativa è solo in italiano e non usa i file di traduzione.
 
 ## Test
 
 - Utilizzare Jest e React Testing Library per i test dei componenti con logica o comportamenti significativi.
+- La logica di business (calcoli, validazioni, trasformazioni di dati) sta in funzioni o hook separati dai componenti e si sviluppa con TDD: il metodo è in `.claude/rules/unit-testing.md`.
 - Utilizzare Playwright per verificare i principali flussi utente end-to-end.
 - Selezionare gli elementi per ruolo accessibile o testo visibile, mai tramite classi CSS.
-- Seguire le regole sui mock definite nella configurazione generale del progetto.
+- Per i mock seguire le regole di `.claude/rules/unit-testing.md`.

@@ -25,6 +25,9 @@ case "$f" in
   *.env|*.env.*)
     echo "Modifica bloccata a file sensibile: $f. Questi file li modifica solo l'utente." >&2
     exit 2 ;;
+  CLAUDE.md|*/CLAUDE.md)
+    echo "Modifica bloccata: $f contiene le istruzioni del progetto e lo modifica solo l'utente. Proponi il testo in chat." >&2
+    exit 2 ;;
 esac
 
 exit 0

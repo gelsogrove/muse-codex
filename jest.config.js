@@ -1,8 +1,7 @@
 /**
- * All Jest tests, split in three projects:
+ * All Jest tests, split in two projects:
  * - backend: unit tests on Node
  * - frontend: unit tests in a simulated browser (jsdom)
- * - integration: needs a running test database
  */
 
 const transform = {
@@ -11,12 +10,25 @@ const transform = {
 
 /** @type {import('jest').Config} */
 module.exports = {
+  // Coverage (npm run test:coverage): the Definition of done asks for 80% on both sides.
+  // Entry points and re-export files have no logic to test.
+  collectCoverageFrom: [
+    'backend/src/**/*.ts',
+    'frontend/src/**/*.{ts,tsx}',
+    '!**/*.test.{ts,tsx}',
+    '!backend/src/server.ts',
+    '!frontend/src/main.tsx',
+    '!**/index.ts',
+  ],
+  coverageThreshold: {
+    './backend/src/': { lines: 80 },
+    './frontend/src/': { lines: 80 },
+  },
   projects: [
     {
       displayName: 'backend',
       testEnvironment: 'node',
       testMatch: ['<rootDir>/backend/**/*.test.ts'],
-      testPathIgnorePatterns: ['/node_modules/', '\\.integration\\.test\\.ts$'],
       transform,
     },
     {
@@ -26,12 +38,6 @@ module.exports = {
       // Adds DOM matchers such as toBeInTheDocument().
       setupFilesAfterEnv: ['@testing-library/jest-dom'],
       moduleNameMapper: { '\\.(css|scss)$': 'identity-obj-proxy' },
-      transform,
-    },
-    {
-      displayName: 'integration',
-      testEnvironment: 'node',
-      testMatch: ['<rootDir>/backend/**/*.integration.test.ts'],
       transform,
     },
   ],

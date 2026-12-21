@@ -1,13 +1,12 @@
 ---
-description: Reviews the current changes with code-reviewer and security-reviewer
+description: Rivede le modifiche in corso con code-reviewer e security-reviewer
 ---
 
-Review the current changes.
+Rivedi le modifiche in corso.
 
-1. Build the list of changed files: `git status --short` (it includes new files, which `git diff` does not show) and, if the branch has commits, `git diff --name-only main...HEAD`. If there are no changes, say so and do not start any agent.
-2. Run the `code-reviewer` agent on those files, passing it the list.
-3. Run the `security-reviewer` agent on the same files.
+1. Costruisci l'elenco dei file cambiati: `git status --short` (comprende i file nuovi, che `git diff` non mostra) e, se il branch ha dei commit, `git diff --name-only main...HEAD`. Se non ci sono modifiche, dillo e non avviare nessun agente.
+2. Avvia insieme, in parallelo, gli agenti `code-reviewer` e `security-reviewer` su quei file. Passa a tutti e due l'elenco e, quando lo conosci, cosa deve fare la modifica: il task e la proposta o il piano approvato.
 
-Report the two verdicts, "pass" or "fail", with the problems found ordered by severity.
+Riporta i due verdetti, «passa» o «non passa», con i problemi trovati ordinati per gravità.
 
-Area to focus on, if given: $ARGUMENTS
+Area su cui concentrarsi, se indicata: $ARGUMENTS

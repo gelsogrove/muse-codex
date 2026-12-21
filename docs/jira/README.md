@@ -1,6 +1,6 @@
 # Backlog simulato (JIRA)
 
-Simula un backlog Jira, in attesa di un collegamento reale. Ogni epica ha una cartella con un `EPIC.md`, che la descrive, e un file per ogni task, con descrizione, sotto-task e criteri di accettazione.
+Simula un backlog Jira, in attesa di un collegamento reale. Per collegare un Jira vero si installa il plugin Atlassian (`/plugin install atlassian@claude-plugins-official`), che porta con sé il server MCP: oggi non è installato. Ogni epica ha una cartella con un `EPIC.md`, che la descrive, e un file per ogni task, con descrizione, sotto-task e criteri di accettazione.
 
 Stati possibili: Da fare, In corso, Fatto, Bloccato. Quando lo stato di un task cambia, aggiornalo nel file del task e in questa tabella.
 
@@ -15,7 +15,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. Quando lo stato di un task 
 
 | Epica | Chiave | Titolo | Stato |
 |---|---|---|---|
-| Settings | [TASK-EPIC01-TASK01](EPIC01-settings/TASK-EPIC01-TASK01.md) | Scheletro end-to-end (hello world) | In corso |
+| Settings | [TASK-EPIC01-TASK01](EPIC01-settings/TASK-EPIC01-TASK01.md) | Scheletro end-to-end (hello world) | Fatto |
 | Visitatore | [TASK-EPIC02-TASK01](EPIC02-visitatore/TASK-EPIC02-TASK01.md) | Limiti dei partecipanti per gruppo | Da fare |
 | Visitatore | [TASK-EPIC02-TASK02](EPIC02-visitatore/TASK-EPIC02-TASK02.md) | Calcolo del totale della prenotazione | Da fare |
 | Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | Da fare |

@@ -1,10 +1,10 @@
 ---
-description: Reviews the current changes with security-reviewer (OWASP Top 10:2025)
+description: Rivede le modifiche in corso con security-reviewer (OWASP Top 10:2025)
 ---
 
-1. Build the list of changed files: `git status --short` (it includes new files, which `git diff` does not show) and, if the branch has commits, `git diff --name-only main...HEAD`. If there are no changes, say so and do not start the agent.
-2. Run the `security-reviewer` agent on those files, passing it the list.
+1. Costruisci l'elenco dei file cambiati: `git status --short` (comprende i file nuovi, che `git diff` non mostra) e, se il branch ha dei commit, `git diff --name-only main...HEAD`. Se non ci sono modifiche, dillo e non avviare l'agente.
+2. Avvia l'agente `security-reviewer` su quei file, passandogli l'elenco.
 
-Report the verdict, "pass" or "fail", with the problems ordered by severity: file, line, how it can be exploited and how to fix it.
+Riporta il verdetto, «passa» o «non passa», con i problemi ordinati per gravità: file, riga, come si può sfruttare e come si corregge.
 
-Area to focus on, if given: $ARGUMENTS
+Area su cui concentrarsi, se indicata: $ARGUMENTS

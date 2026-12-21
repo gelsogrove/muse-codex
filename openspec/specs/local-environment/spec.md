@@ -18,13 +18,13 @@ Il progetto MUST avviare database, backend e frontend con `docker compose up`.
 I file versionati MUST NOT contenere password o stringhe di connessione reali.
 
 #### Scenario: controllo dei file di avvio
-- **WHEN** si leggono `docker-compose.yml`, `Dockerfile` e `db/init/`
+- **WHEN** si leggono `docker-compose.yml` e `Dockerfile`
 - **THEN** non contengono password
 
 ### Requirement: Guida di avvio
-Il progetto MUST descrivere in `docs/setup.md` come avviare e verificare l'applicazione.
+Il progetto MUST descrivere in `README.md` come avviare e verificare l'applicazione.
 
 #### Scenario: primo avvio da un clone
-- **WHEN** una persona segue `docs/setup.md` su un clone nuovo
+- **WHEN** una persona segue il `README.md` su un clone nuovo
 - **THEN** arriva alla pagina che mostra `ok`
 

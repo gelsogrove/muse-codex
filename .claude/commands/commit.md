@@ -1,14 +1,14 @@
 ---
-description: Creates a commit with a message in the project format, after confirmation
+description: Crea un commit con un messaggio nel formato del progetto, dopo la tua conferma
 ---
 
-Create a commit for the requested changes, following the format of the `commit-message` skill.
+Crea un commit delle modifiche richieste, seguendo il formato della skill `commit-message`.
 
-1. Show `git status` and `git diff --staged` (or `git diff` if nothing is staged).
-2. If nothing is staged, propose which files to add. Never add sensitive files such as `.env`.
-3. Propose the commit message and wait for confirmation.
-4. Only after confirmation, create the commit. End the message with Claude's Co-Authored-By attribution line.
+1. Mostra `git status` e `git diff --staged` (o `git diff` se nulla è in stage).
+2. Se nulla è in stage, proponi quali file aggiungere. Non aggiungere mai file sensibili come `.env`.
+3. Proponi il messaggio di commit e aspetta la conferma.
+4. Solo dopo la conferma crea il commit. Termina il messaggio con la riga di attribuzione Co-Authored-By di Claude.
 
-Do not push: push only if the user asks.
+Non fare push: si fa solo se lo chiede l'utente.
 
-Changes to include, if given: $ARGUMENTS
+Modifiche da includere, se indicate: $ARGUMENTS

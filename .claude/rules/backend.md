@@ -5,7 +5,7 @@ paths:
 
 # Backend (Node.js + TypeScript + Express, architettura esagonale)
 
-Questa regola vale per i file dentro `backend/`. La cartella non esiste ancora.
+Questa regola vale per i file dentro `backend/`.
 
 ## Struttura a livelli
 - `backend/src/domain/`: regole di business e tipi. Puro TypeScript, nessun import di Express, del driver PostgreSQL o di librerie HTTP.
@@ -36,7 +36,7 @@ Questa regola vale per i file dentro `backend/`. La cartella non esiste ancora.
 
 ## API e documentazione
 - Ogni endpoint è documentato in Swagger. Modificare un'API significa aggiornare Swagger nello stesso lavoro.
-- Non modificare un'API esistente senza autorizzazione esplicita, come indicato in CLAUDE.md.
+- Non modificare un'API esistente senza autorizzazione esplicita.
 
 ## Sicurezza
 - Segreti (password, chiavi API, stringhe di connessione) solo da variabili d'ambiente. Mai nel codice e mai nei test.
@@ -44,5 +44,5 @@ Questa regola vale per i file dentro `backend/`. La cartella non esiste ancora.
 - I permessi si controllano nei casi d'uso, non solo nelle route. Il controllo nel frontend non basta.
 
 ## Test
-- I test unitari seguono `unit-testing.md`; quelli di integrazione seguono `integration-testing.md`.
-- Dominio e casi d'uso si sviluppano con TDD: prima il test che fallisce, poi il codice minimo che lo fa passare. Gli adapter si testano dopo, con i test di integrazione.
+- I test unitari seguono `unit-testing.md`.
+- Dominio e casi d'uso si sviluppano con TDD: prima il test che fallisce, poi il codice minimo che lo fa passare. Gli adapter si testano dopo, con un client finto al posto del sistema esterno.

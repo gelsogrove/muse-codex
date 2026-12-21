@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corso: Harness engineering</title>
+<style>
+  :root {
+    --bg:#f6f4f8; --card:#fff; --ink:#1d1a26; --soft:#6a6478; --line:#e3deea; --side:#1d1a26;
+    --ctx:#6b2fa0; --act:#0f766e; --ctl:#b4441f; --ext:#475569; --gold:#c9962b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui,sans-serif; background:var(--bg); color:var(--ink); display:flex; }
+  h1, h2, h3 { font-family:"Iowan Old Style",Georgia,serif; margin:0; }
+  code { background:#eee9f4; border-radius:4px; padding:0 4px; font:.9em ui-monospace,monospace; overflow-wrap:anywhere; }
+  /* a command you type is a kbd (black), a file or a name is a code (grey) */
+  kbd { display:inline-block; background:var(--side); color:#fff; border-radius:6px; padding:1px 9px; font:.88em ui-monospace,monospace; }
+  kbd::before { content:"\203A  "; color:var(--gold); }
+  button { font:inherit; cursor:pointer; }
+
+  /* sidebar */
+  nav { width:250px; flex:none; height:100vh; position:sticky; top:0; overflow-y:auto; background:var(--side); color:#fff; padding:22px 0 0; display:flex; flex-direction:column; }
+  nav h1 { font-size:19px; padding:0 20px; line-height:1.25; margin-bottom:30px; }
+  nav h1 a { display:block; padding:0; border-left:0; font-size:inherit; color:inherit; }
+  nav h1 a:hover, nav h1 a.on { background:none; color:#fff; }
+  nav h1 a.on { text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:6px; }
+  nav a { display:flex; gap:10px; align-items:center; padding:7px 20px; color:#ddd7e8; text-decoration:none; font-size:15px; border-left:3px solid transparent; }
+  nav a b { width:22px; height:22px; flex:none; border-radius:50%; background:#3a3449; font-size:12px; display:grid; place-items:center; }
+  nav a:hover { background:#2a2536; }
+  nav a.on { background:#2a2536; color:#fff; }
+  nav a.on b { background:var(--gold); color:var(--side); }
+  nav .grp { margin:0 14px 7px 12px; padding:2px 0; border-left:4px solid var(--c,#6b6480); }
+  nav .g-ext { --c:#94a3b8; }
+  nav small { display:block; padding:0 9px 2px; font:700 11px system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#f3d78d; }
+  nav .grp a { padding:3px 9px 3px 12px; font-size:14px; border-left:0; border-radius:8px; }
+  #menu { margin-bottom:18px; }
+  #deck { position:sticky; bottom:18px; margin:auto 20px 18px; box-shadow:0 0 0 18px var(--side); padding:9px 12px; border:0; border-radius:10px; background:var(--gold); color:var(--side); font-weight:700; }
+
+  main { flex:1; min-width:0; max-width:1180px; margin:0 auto; padding:22px 28px 70px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; }
+
+  /* map */
+  #map { padding:10px 10px 4px; }
+  #map .node.off, #map .edge.off { display:none; }
+  #map.building > :not(#svg):not(.label) { display:none; }
+  #map .node.new, #map .edge.new { animation:appear .9s ease-out; }
+  @keyframes appear { from { opacity:0; } }
+  svg { display:block; width:100%; height:auto; }
+  .edge { stroke:var(--c); stroke-width:2.5; fill:none; opacity:.45; transition:opacity .3s; }
+  .elabel { font:13.5px system-ui,sans-serif; fill:var(--soft); text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:5px; }
+  .node.center rect { fill:var(--c); } .node.center text { fill:#fff; } .node.center .t { font-size:26px; } .node.center .s { font-size:14px; }
+  .node.center.sel rect { stroke:var(--gold); stroke-width:5; }
+  .node { cursor:pointer; transition:opacity .3s; }
+  .node rect { fill:#fff; stroke:var(--c); stroke-width:2; transition:fill .2s; }
+  .node .t { font:600 20px system-ui,sans-serif; fill:var(--c); text-anchor:middle; }
+  .node .s { font:13.5px system-ui,sans-serif; fill:var(--soft); text-anchor:middle; }
+  .node:hover rect, .node:focus rect { fill:color-mix(in srgb, var(--c) 12%, #fff); }
+  .node:focus { outline:none; }
+  .node.sel rect { fill:var(--c); }
+  .node.sel text { fill:#fff; }
+  .g-ctx { --c:var(--ctx); } .g-act { --c:var(--act); } .g-ctl { --c:var(--ctl); } .g-ext { --c:var(--ext); } .g-who { --c:var(--ink); }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; padding:4px 12px 10px; font-size:13px; color:var(--soft); }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; background:var(--c); }
+
+  /* lesson */
+  .head { display:flex; align-items:flex-end; gap:14px; margin:26px 0 14px; flex-wrap:wrap; }
+  .head div { flex:1; min-width:240px; }
+  .head h2 { font-size:32px; line-height:1.15; }
+  .head p { margin:4px 0 0; color:var(--soft); font-size:17px; }
+  .three { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .three .card { padding:16px 18px; }
+  .label { font:700 12px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--c, var(--soft)); margin:0 0 6px; }
+  .three p:last-child { margin:0; }
+  .three ul, .sl .c3 ul { margin:8px 0; padding-left:20px; }
+  .demo { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:14px; }
+  .demo > div { min-width:0; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  h3.challenge-title { display:flex; align-items:center; gap:14px; margin-top:48px; font-size:38px; }
+  h3.challenge-title span { font-size:1.3em; line-height:1; }
+  .sl h3.challenge-title { margin-top:0; font-size:64px; gap:22px; }
+  ol.challenge { margin:0; padding:0; list-style:none; counter-reset:c; }
+  ol.challenge li { counter-increment:c; position:relative; padding:12px 16px 12px 56px; border-bottom:1px solid var(--line); }
+  ol.challenge li:last-child { border:0; }
+  ol.challenge li::before { content:counter(c); position:absolute; left:16px; top:12px; width:26px; height:26px; border-radius:50%; background:var(--gold); color:var(--side); font:700 14px system-ui,sans-serif; display:grid; place-items:center; }
+  ol.challenge pre { margin:8px 0 2px; padding:9px 12px; border-radius:8px; background:#211d2b; color:#ece8f3; font:13px/1.5 ui-monospace,monospace; overflow-x:auto; }
+  .sl ol.challenge li { padding:12px 20px 12px 66px; font-size:25px; } .sl ol.challenge li::before { left:20px; top:14px; width:34px; height:34px; font-size:18px; } .sl ol.challenge pre { font-size:20px; padding:10px 16px; }
+  .demo pre { margin:0 0 10px; padding:12px 14px; border-radius:10px; background:#211d2b; color:#ece8f3; font:14px/1.5 ui-monospace,monospace; overflow-x:auto; }
+  .demo mark { background:var(--gold); color:var(--side); border-radius:3px; }
+  .idx { display:grid; grid-template-columns:200px minmax(0,1fr); gap:8px 16px; align-items:center; }
+  .demo .idx p { font-weight:700; } .idx small { display:block; font-weight:400; font-size:.8em; color:var(--soft); } .demo .idx pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .idxbox { container-type:inline-size; }
+  @container (max-width:700px) { .idx { grid-template-columns:1fr; gap:6px; } .idx p { margin-top:10px !important; } }
+  .demo p { margin:0; } .demo p.label { margin-bottom:14px; } .demo .case{ padding:10px 12px; border-radius:10px; margin-top:8px; border-left:5px solid; }
+  .demo .yes { background:#e7f4ec; border-color:#1d6b43; } .demo .no { background:#f6f1f1; border-color:#b9b2c7; }
+  h3 { font-size:21px; margin:30px 0 10px; }
+  h3 small { font:400 14px system-ui,sans-serif; color:var(--soft); margin-left:8px; }
+
+
+
+  .files { display:grid; grid-template-columns:minmax(210px,27%) minmax(0,1fr); }
+  .filetree { padding:10px 8px; border-right:1px solid var(--line); font:13px ui-monospace,monospace; overflow:auto; max-height:520px; }
+  .filetree ul { list-style:none; margin:0; padding:0 0 0 14px; } .filetree > ul { padding-left:0; }
+  .filetree span { display:block; padding:4px 8px; color:var(--soft); overflow-wrap:anywhere; }
+  .filetree button { display:block; width:100%; text-align:left; padding:5px 8px; border:0; border-radius:8px; background:none; font:inherit; overflow-wrap:anywhere; }
+  .filetree button:hover { background:#eee9f4; }
+  .filetree button.on { background:var(--side); color:#fff; }
+  pre.code { margin:0; padding:12px 0; max-height:520px; overflow:auto; background:#211d2b; color:#ece8f3; font:13px/1.5 ui-monospace,monospace; border-radius:0 15px 15px 0; counter-reset:l; }
+  pre.code.full { max-height:none; }
+  pre.code span { display:block; padding:0 14px; white-space:pre; }
+  /* Markdown is prose: long lines wrap under the text, not under the line number */
+  pre.code.wrap span { white-space:pre-wrap; padding-left:calc(28px + 3ch); text-indent:calc(-14px - 3ch); }
+  pre.code.wrap span::before { text-indent:0; }
+  pre.code i { font-style:normal; } pre.code i.h { color:#6cb6ff; font-weight:700; } pre.code i.c { color:#79c0ff; }
+  pre.code i.m { color:#c4a7f5; } pre.code i.b { color:#fff; font-weight:700; } pre.code i.k { color:#6cb6ff; }
+  pre.code span::before { counter-increment:l; content:counter(l); display:inline-block; width:3ch; margin-right:14px; text-align:right; color:#857c98; }
+
+
+  /* /dev-orchestrator stepper */
+  #sim { padding:14px 16px; margin-top:14px; }
+  .hd { stroke-width:2.5; } .hd.you { stroke:var(--gold); fill:#fbf1d8; } .hd.orch { stroke:var(--side); fill:var(--side); } .hd.ag { stroke:var(--act); fill:#e3f1ef; }
+  .big { font:700 21px system-ui,sans-serif; text-anchor:middle; fill:var(--ink); } .big.orch { fill:#fff; font-family:ui-monospace,monospace; font-size:20px; } .big.ag { fill:var(--act); font-family:ui-monospace,monospace; font-size:17px; }
+  .hds { font:14px system-ui,sans-serif; text-anchor:middle; fill:var(--soft); } .hds.orch { fill:#cfc8dc; }
+  .msg { fill:none; stroke-width:2.5; } .msg.you { stroke:#8a6410; } .msg.ag { stroke:var(--act); } .msg.ret { stroke:#857c98; stroke-dasharray:6 4; }
+  .ml { font:600 14px system-ui,sans-serif; text-anchor:middle; } .ml.you { fill:#8a6410; } .ml.ag { fill:var(--act); } .ml.ret { fill:var(--soft); font-weight:400; }
+  .badge { fill:var(--side); stroke:var(--side); stroke-width:2; animation:fade .5s; } .badge.wait { fill:var(--gold); stroke:var(--gold); }
+  .badget { font:700 14px system-ui,sans-serif; fill:#fff; text-anchor:middle; }
+  #sim svg { cursor:pointer; }
+  .phases { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin-bottom:14px; }
+  .phases .sep { align-self:center; font-style:normal; color:var(--soft); }
+  .phase { flex:1; min-width:120px; padding:10px 8px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--soft); font:600 17px system-ui,sans-serif; }
+  .phase b { display:inline-grid; place-items:center; width:26px; height:26px; margin-right:8px; border-radius:50%; background:var(--line); color:var(--ink); font-size:14px; }
+  .phase small { display:block; margin-top:3px; font:400 13px system-ui,sans-serif; }
+  .phase.done { border-color:var(--act); color:var(--act); } .phase.done b { background:var(--act); color:#fff; }
+  .phase.on { border-color:var(--side); background:var(--side); color:#fff; } .phase.on b { background:var(--gold); color:var(--side); }
+  .ab { fill:#fff; stroke:var(--side); stroke-width:2; } .abt { font:700 16px ui-monospace,monospace; text-anchor:middle; fill:var(--ink); }
+  .abn { font:13px ui-monospace,monospace; text-anchor:middle; fill:var(--soft); }
+  .msg.act { stroke:var(--side); }
+  .tree { fill:none; stroke:#b9b2c7; stroke-width:2.5; }
+  .on .ab { fill:#fbf1d8; stroke:var(--gold); stroke-width:5; animation:fade .7s; }
+  .msg.no { stroke:var(--ctl); } .ml.no { fill:var(--ctl); } .on .msg.no { stroke-width:4; animation:fade .7s; }
+  .mono { font:700 13.5px ui-monospace,monospace; fill:var(--ink); }
+  .choice { cursor:pointer; } [data-k].chosen { opacity:1; }
+  .cb { fill:#fff; stroke:var(--gold); stroke-width:2; } .choice.chosen .cb { fill:#fbf1d8; stroke-width:4; }
+  .cbt { font:700 19px system-ui,sans-serif; fill:#8a6410; text-anchor:middle; }
+  [data-k] { transition:opacity .35s; opacity:0; pointer-events:none; } [data-k].was, [data-k].on { opacity:1; pointer-events:auto; }
+  [data-k][data-k^="card"] { opacity:0; pointer-events:none; } [data-k][data-k^="card"].on { opacity:1; pointer-events:auto; }
+  .ask-btn { cursor:pointer; } .ask-btn:hover .ask-row { stroke-width:4; }
+  .ask-box { fill:#fbf1d8; stroke:var(--gold); stroke-width:4; } .ask-row { fill:#fff; stroke:var(--gold); stroke-width:1.5; }
+  .ask-title { font:700 30px system-ui,sans-serif; text-anchor:middle; fill:var(--ink); } .ask-text { font:600 19px system-ui,sans-serif; text-anchor:middle; fill:var(--ink); }
+  .ask-answer { font:600 17px system-ui,sans-serif; text-anchor:middle; fill:#8a6410; }
+  .on .msg.ag, .on .msg.act { stroke-width:4; stroke-dasharray:360; animation:draw .7s ease-out; }
+  .on .msg.ret { stroke-width:4; animation:fade .7s; }
+  @keyframes draw { from { stroke-dashoffset:360; } to { stroke-dashoffset:0; } }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .player { display:flex; gap:14px; align-items:center; margin-top:12px; }
+  .player p { flex:1; margin:0; font-size:18px; text-align:center; min-height:2.9em; }
+  .player button { padding:9px 18px; border:2px solid var(--side); border-radius:99px; background:#fff; font-weight:700; white-space:nowrap; }
+  .player #pnext { background:var(--side); color:#fff; } .player button:disabled { opacity:.3; cursor:default; }
+  @media (max-width:700px) { .player { flex-wrap:wrap; justify-content:space-between; } .player p { order:-1; flex-basis:100%; } }
+  .go { display:inline-block; margin-top:12px; padding:8px 18px; border-radius:99px; background:var(--side); color:#fff; font-weight:700; text-decoration:none; }
+  .sl .go { margin-top:28px; padding:14px 30px; font-size:26px; }
+  .life { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .life > div { border:2px solid var(--ext); border-radius:12px; padding:12px 14px; }
+  .life b { display:block; font-size:18px; } .life > div > code, .life > div > kbd { display:inline-block; margin:4px 0 8px; }
+  .life p { margin:6px 0 0; font-size:15px; } .life i { color:var(--soft); }
+  .life img.logo { display:block; width:40px; height:40px; border-radius:9px; margin-bottom:8px; }
+  .hint { font-size:13px; color:var(--soft); margin:0 0 8px; }
+  .three[hidden] { display:none; }
+
+  #box { position:fixed; inset:0; z-index:9; background:rgba(20,17,28,.93); display:flex; align-items:center; justify-content:center; gap:14px; padding:20px; }
+  #box[hidden] { display:none; }
+  #box button { width:52px; height:52px; flex:none; border:0; border-radius:50%; background:#fff; font-size:22px; }
+  #box button:disabled { opacity:.25; cursor:default; }
+  #box .x { position:absolute; top:16px; right:16px; }
+  #box > p { position:absolute; bottom:8px; left:0; right:0; margin:0; text-align:center; color:#fff; font-size:14px; }
+  /* presentation: a 1280x720 stage, scaled to the window */
+  #bstage { flex:none; position:relative; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.16); }
+  #bslide { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; }
+  .sl { width:1280px; height:720px; padding:46px 64px 0; background:var(--bg); color:var(--ink); font-size:22px; line-height:1.4; position:relative; overflow:hidden; }
+  .sl.dark { background:var(--side); color:#fff; }
+  .sl p { margin:0; }
+  .sl .kick { margin-bottom:12px; font:700 17px system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#a87c1c; }
+  .sl.dark .kick { color:var(--gold); }
+  .sl h2 { font-size:62px; line-height:1.08; }
+  .sl h3 { font-size:38px; line-height:1.18; margin-bottom:20px; }
+  .sl u { text-decoration-color:var(--gold); text-underline-offset:6px; }
+  .sl .tag { font-size:28px; margin-top:12px; color:#cfc8dc; }
+  .sl .idea { font-size:31px; line-height:1.3; margin-top:34px; color:#f3d78d; }
+  .sl.open { display:flex; gap:56px; align-items:center; padding-bottom:60px; }
+  .stage { display:block; width:100%; max-width:860px; margin:0 auto 22px; border-radius:18px; background:var(--side); }
+  .sl .stage { position:absolute; inset:0; max-width:none; height:100%; margin:0; border-radius:0; }
+  .sl .ico { flex:none; width:230px; height:230px; border-radius:48px; background:rgba(255,255,255,.09); display:grid; place-items:center; font-size:120px; }
+  .sl .c3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .sl .c3 > div { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px 24px; font-size:24px; }
+  .sl .c3 .lb { display:block; font:700 14px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--c); margin-bottom:8px; }
+  .sl .c3.two { grid-template-columns:repeat(2,1fr); } .sl .c3.one { grid-template-columns:1fr; }
+  .sl .c3.plain > div { text-align:center; }
+  .sl .c3.recap > div > span { display:block; font-size:56px; line-height:1.2; }
+  .sl .c3.recap > div > b { display:block; font-size:25px; margin:4px 0 8px; }
+  .sl .chips { margin-top:18px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:17px; color:var(--soft); }
+  .sl .chips span { font:600 15px ui-monospace,monospace; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:9px; padding:4px 10px; }
+  .sl .dots { position:absolute; left:64px; right:64px; bottom:20px; display:flex; gap:6px; }
+  .sl .dots i { flex:1; height:6px; border-radius:3px; background:#dcd6e6; }
+  .sl.dark .dots i { background:rgba(255,255,255,.18); }
+  .sl .dots i.done { background:var(--ctx); } .sl.dark .dots i.done { background:#8f6bb5; }
+  .sl .dots i.on { background:var(--gold); }
+  .sl .flow3 { display:flex; align-items:stretch; gap:16px; margin:8px 0 22px; }
+  .sl .flow3 > div { flex:1; background:#fff; border:2px solid var(--line); border-radius:20px; padding:16px 20px; text-align:center; font-size:20px; color:var(--soft); }
+  .sl .flow3 > div > b { display:block; font-size:26px; color:var(--ink); }
+  .sl .flow3 span { display:block; font-size:52px; line-height:1.2; }
+  .sl .flow3 .mid { flex:1.5; border-color:var(--ctx); }
+  .sl .flow3 small { display:block; margin-top:10px; padding:8px 10px; border-radius:12px; background:#fbf1d8; border:2px solid var(--gold); color:var(--ink); font-size:19px; }
+  #def { padding:24px 26px 28px; margin-bottom:14px; }
+  #def .key { margin:0 0 20px; } #def > :last-child { margin-bottom:0; }
+  .deftext, .key.deftext { font-size:21px; line-height:1.45; }
+  .hx { display:flex; flex-direction:column; gap:8px; margin:20px 0 0; }
+  .hx > em { align-self:center; transform:rotate(90deg); font-style:normal; font-size:24px; line-height:1; color:var(--soft); }
+  .hx-side { align-self:center; min-width:240px; display:flex; justify-content:center; align-items:center; gap:12px; border:2px solid var(--line); border-radius:18px; padding:10px 16px; background:#fff; font-size:14px; line-height:1.4; color:var(--soft); }
+  .hx-side span { font-size:28px; line-height:1.2; }
+  .hx-side b { font-size:18px; color:var(--ink); }
+  .hx-side.out { border-color:var(--gold); background:#fbf1d8; }
+  .hx-frame { position:relative; margin-top:14px; display:grid; grid-template-columns:1fr auto 1fr; gap:18px; border:3px solid var(--ctx); border-radius:24px; padding:34px 20px 20px; background:#faf7fd; }
+  .hx-frame .lab { position:absolute; top:-16px; left:50%; transform:translateX(-50%); background:var(--ctx); color:#fff; font:700 15px system-ui,sans-serif; letter-spacing:.04em; padding:5px 24px; border-radius:999px; }
+  .hx-col { display:grid; grid-auto-rows:1fr; gap:14px; }
+  .hx-col > div { display:flex; gap:12px; align-items:center; border:1px solid var(--line); border-left:5px solid var(--c); border-radius:14px; padding:14px; background:#fff; font-size:14px; line-height:1.4; color:var(--soft); }
+  .hx-col span { font-size:26px; }
+  .hx-col b { display:block; font-size:17px; color:var(--c); margin-bottom:2px; }
+  .hx-core { align-self:center; width:124px; text-align:center; border-radius:20px; background:var(--ink); color:#fff; padding:26px 8px; font-weight:700; font-size:18px; }
+  .hx-core span { display:block; font-size:38px; line-height:1.2; }
+  .key { margin-top:14px; padding:12px 16px; border-left:5px solid var(--gold); background:#fbf1d8; border-radius:0 12px 12px 0; font-size:16px; }
+  .sl .hx { gap:6px; margin:8px 0 0; } .sl .hx > em { font-size:28px; }
+  .sl .hx-side { min-width:320px; font-size:18px; padding:4px 20px; } .sl .hx-side span { font-size:32px; } .sl .hx-side b { font-size:22px; }
+  .sl .hx-frame { margin-top:18px; padding:30px 22px 14px; } .sl .hx-frame .lab { font-size:21px; top:-22px; padding:7px 34px; }
+  .sl .hx-col { gap:12px; } .sl .hx-col > div { font-size:18px; padding:10px 16px; gap:14px; } .sl .hx-col span { font-size:32px; } .sl .hx-col b { font-size:23px; }
+  .sl .hx-core { width:140px; font-size:24px; padding:34px 10px; } .sl .hx-core span { font-size:56px; }
+  .sl .key { font-size:23px; padding:16px 22px; }
+  .tips { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:14px; }
+  .tips .key { display:flex; gap:12px; margin:0; min-width:0; overflow-wrap:anywhere; }
+  .tips .key > span { font-size:1.6em; line-height:1.2; }
+  .sl .tips { gap:16px; } .sl .tips .key { margin:0; font-size:24px; line-height:1.45; padding:16px 24px; }
+  .hx-frame, .hx-col, .hx-col > div, .hx-col > div > div { min-width:0; }
+  #def { container-type:inline-size; }
+  @container (max-width:560px) { .hx-frame { grid-template-columns:1fr; } .hx-core { width:auto; } }
+  .sl .defslide { display:flex; align-items:center; height:78%; }
+  .sl .deftext { font-size:42px; line-height:1.4; }
+  .sl .defslide .key { font-size:30px; margin:0 0 34px; }
+  .sl .defslide .key.deftext { font-size:42px; margin:0; }
+  .hero { display:block; width:100%; max-width:860px; margin:10px auto 14px; font-family:system-ui,sans-serif; }
+  .sl .hero { max-width:1000px; margin-top:0; }
+  .eq { display:flex; align-items:stretch; gap:12px; margin:18px 0; }
+  .eq > div { flex:1; border:2px solid var(--line); border-radius:16px; padding:12px 14px; text-align:center; background:#fff; color:var(--soft); font-size:15px; }
+  .eq > div small { display:block; font:700 12px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; margin-bottom:4px; }
+  .eq > div b { display:block; font-size:20px; color:var(--ink); margin-bottom:4px; }
+  .eq .h { border-color:var(--gold); background:#fbf1d8; }
+  .eq .r { border-color:var(--ink); background:var(--ink); color:#cfc8dc; }
+  .eq .r b { color:#fff; }
+  .eq em { align-self:center; font-style:normal; font-size:30px; color:var(--soft); }
+  .whyt { font:700 13px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); margin:6px 0 10px; }
+  .why { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .why > div { border:1px solid var(--line); border-top:5px solid var(--c); border-radius:14px; padding:12px 14px; background:#fff; font-size:15px; }
+  .why i { display:block; color:var(--soft); margin-bottom:8px; }
+  .why b { display:block; color:var(--c); font-size:17px; margin-bottom:4px; }
+  .key { margin-top:14px; padding:12px 16px; border-left:5px solid var(--gold); background:#fbf1d8; border-radius:0 12px 12px 0; font-size:16px; }
+  .sl .eq { gap:18px; margin:30px 0 0; }
+  .sl .eq > div { font-size:27px; line-height:1.35; padding:30px 24px; } .sl .eq > div b { font-size:38px; margin-bottom:10px; } .sl .eq > div small { font-size:17px; margin-bottom:10px; } .sl .eq em { font-size:56px; }
+  .sl .why { gap:18px; } .sl .why > div { font-size:25px; line-height:1.35; padding:24px; } .sl .why b { font-size:30px; margin-bottom:8px; } .sl .why i { margin-bottom:14px; }
+  .sl .key { font-size:27px; margin-top:26px; padding:18px 22px; }
+  @media (max-width:700px) { .eq { flex-direction:column; } .why { grid-template-columns:1fr; } }
+  @media (max-width:700px) { .files { grid-template-columns:1fr; } .filetree { border-right:0; border-bottom:1px solid var(--line); max-height:none; } pre.code { border-radius:0 0 15px 15px; } }
+  .sl .flow3 em { align-self:center; font-style:normal; font-size:40px; color:var(--soft); }
+  .sl .groups { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:20px; }
+  .sl .groups > div { background:#fff; border:1px solid var(--line); border-top:5px solid var(--c); border-radius:16px; padding:14px 14px; }
+  .sl .groups b { display:block; width:100%; font:700 14px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--c); margin-bottom:4px; }
+  .sl .groups p { margin:6px 0; font-size:18px; display:flex; align-items:center; gap:8px; }
+  .sl .groups i { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:#ece8f3; font:700 15px system-ui,sans-serif; }
+  .sl .mapbox { background:#fff; border:1px solid var(--line); border-radius:18px; padding:6px 10px; }
+  .sl .mapbox svg { width:100%; height:545px; }
+  .sl .cols5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .sl .cols5 > div { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 14px; }
+  .sl .cols5 i { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--gold); color:var(--side); font:700 20px system-ui,sans-serif; margin-bottom:8px; }
+  .sl .cols5 b { display:block; font-size:26px; }
+  .sl .cols5 small { display:block; color:var(--soft); font-size:17px; margin-bottom:10px; }
+  .sl .cols5 code, .sl .cols5 kbd { display:block; margin-top:8px; font-size:17px; padding:6px 9px; overflow-wrap:anywhere; }
+  .sl .rows > div { display:flex; gap:18px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 22px; margin-bottom:12px; font-size:23px; }
+  .sl .rows .em { flex:none; width:52px; text-align:center; font-size:36px; }
+  .sl .rows small { display:block; font:700 13px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+  .sl .demo { margin-top:0; font-size:19px; }
+  .sl .demo pre { font-size:17px; }
+  .sl .demo .life p { font-size:17px; }
+  .sl .idx { grid-template-columns:240px minmax(0,1fr); gap:10px 20px; } .sl .demo .idx p { font-size:24px; }
+  .sl .demo .idx pre { font-size:18px; line-height:1.4; padding:9px 16px; }
+
+  @media (max-width:900px) {
+    body { display:block; }
+    nav { width:auto; height:auto; position:static; padding:14px 0; }
+    main { padding:14px; }
+    .head h2 { font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <h1><a href="#mappa" id="m-mappa">Harness engineering</a></h1>
+  <div id="menu"></div>
+  <button id="deck">&#9654; Presentazione</button>
+</nav>
+<main>
+  <div id="map" class="card">
+    <p class="label" style="padding:10px 12px 0">L'harness del progetto</p>
+    <div id="svg"></div>
+    <p style="margin:4px 12px 10px;font-size:14px;color:var(--soft)">Al centro c'è <b>CLAUDE.md</b>: Claude lo legge sempre. Dal centro si diramano gli altri pezzi, e sotto ogni nome c'è scritto quando entra in gioco. Clicca un pezzo per aprire la lezione.</p>
+    <div class="legend">
+      <span class="g-ctx"><i></i>Istruzioni e contesto</span>
+      <span class="g-act"><i></i>Strumenti e workflow</span>
+      <span class="g-ctl"><i></i>Controlli</span>
+    </div>
+  </div>
+  <div class="head">
+    <div><h2 id="title"></h2><p id="tag"></p></div>
+  </div>
+  <div id="def" class="card" hidden></div>
+  <div id="sim" class="card" hidden></div>
+  <div class="three" id="three">
+    <div class="card g-ctx"><p class="label">Cos'è</p><p id="what"></p></div>
+    <div class="card g-act"><p class="label">Quando entra in gioco</p><p id="when"></p></div>
+    <div class="card g-ctl"><p class="label">Attenzione</p><p id="warn"></p></div>
+  </div>
+  <div id="rest"></div>
+</main>
+<div id="box" hidden>
+  <button id="bprev" aria-label="Slide precedente">&larr;</button>
+  <div id="bstage"><div id="bslide"></div></div>
+  <button id="bnext" aria-label="Slide successiva">&rarr;</button>
+  <button class="x" id="bclose" aria-label="Chiudi">&times;</button>
+  <p id="bcount"></p>
+</div>
+<script>
+const D = __DATA__;
+// the order of the course: the menu and the presentation group the lessons like the boxes of the diagram
+const GROUPS = [
+  { t: "Si parte", ids: ["mappa"] },
+  { t: "Istruzioni", g: "ctx", ids: ["prd", "claudemd"] },
+  { t: "Contesto", g: "ctx", ids: ["rules", "skills"] },
+  { t: "Strumenti", g: "act", ids: ["mcp"] },
+  { t: "Workflow", g: "act", ids: ["agenti", "comandi", "openspec"] },
+  { t: "Controlli", g: "ctl", ids: ["permessi", "hook"] },
+  { t: "Tutto insieme", ids: ["deliver"] },
+  { t: "Monitoraggio", g: "ext", ids: ["monitoraggio"] },
+  { t: "Per andare oltre", ids: ["plugin", "modelli", "litellm"] },
+];
+const L = GROUPS.flatMap((g) => g.ids).map((id) => D.lessons.find((l) => l.id === id));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---- map: CLAUDE.md in the middle, every other piece branches from it ----
+// l = lesson opened by the node
+const CENTER = { id: "claudemd", l: "claudemd", g: "ctx", x: 505, y: 235, w: 250, h: 104, t: "CLAUDE.md", s: "le istruzioni di Claude" };
+const NODES = [
+  { id: "rules", l: "rules", g: "ctx", t: "Rules", s: "secondo il file toccato" },
+  { id: "skills", l: "skills", g: "ctx", t: "Skills", s: "quando serve un metodo" },
+  { id: "agenti", l: "agenti", g: "act", t: "Sub-agenti", s: "un altro Claude al lavoro" },
+  { id: "comandi", l: "comandi", g: "act", t: "Comandi", s: "li lanci tu con /nome" },
+  { id: "permessi", l: "permessi", g: "ctl", t: "Permessi", s: "cosa può fare e cosa mai" },
+  { id: "hook", l: "hook", g: "ctl", t: "Hook", s: "controlli automatici, anche di Git" },
+  { id: "openspec", l: "openspec", g: "act", t: "Spec-driven", s: "con OpenSpec" },
+  { id: "mcp", l: "mcp", g: "act", t: "MCP", s: "strumenti fuori dal progetto" },
+].map((n, i) => ({ ...n, x: i < 4 ? 135 : 875, y: 55 + (i % 4) * 120, w: 250, h: 70 }));
+const box = (n) =>
+  '<g class="node g-' + n.g + (n === CENTER ? " center" : "") + '" id="n-' + n.id + '" data-l="' + n.l + '" tabindex="0" role="button" aria-label="' + n.t + '">' +
+  '<rect x="' + (n.x - n.w / 2) + '" y="' + (n.y - n.h / 2) + '" width="' + n.w + '" height="' + n.h + '" rx="16"/>' +
+  '<text class="t" x="' + n.x + '" y="' + (n.y - 3) + '">' + n.t + "</text>" +
+  '<text class="s" x="' + n.x + '" y="' + (n.y + 19) + '">' + n.s + "</text></g>";
+$("svg").innerHTML =
+  '<svg viewBox="0 0 1010 470" role="img" aria-label="CLAUDE.md al centro e gli altri pezzi intorno">' +
+  NODES.map((n) => {
+    const side = n.x < CENTER.x ? 1 : -1, x1 = CENTER.x - side * CENTER.w / 2, x2 = n.x + side * n.w / 2, mid = (x1 + x2) / 2;
+    return '<path class="edge g-' + n.g + '" data-l="' + n.l + '" d="M' + x1 + " " + CENTER.y + "C" + mid + " " + CENTER.y + " " + mid + " " + n.y + " " + x2 + " " + n.y + '"/>';
+  }).join("") +
+  NODES.map(box).join("") + box(CENTER) + "</svg>";
+// a light bulb box, for the lessons that have a tip; a tip can bring its own symbol as [symbol, text]
+// the steps of the challenge of a lesson, as a numbered list
+const challengeList = (l) => "<ol class='challenge'>" + l.challenge.map((c) => "<li>" + c + "</li>").join("") + "</ol>";
+const tipBox = (l) => l.tip ? '<div class="tips">' + l.tip.map((t) => { const [icon, text] = Array.isArray(t) ? t : ["💡", t]; return '<div class="key"><span>' + icon + "</span><div>" + text + "</div></div>"; }).join("") + "</div>" : "";
+// the vignette of the orchestrator lesson: the orchestrator on stage, one player for each of its agents
+const player = (x, name, skin, instrument) => '<g transform="translate(' + x + ',0)">' +
+  '<path d="M-34 548v-70h24v70zM10 548v-70h24v70z" fill="#0f0d18"/><path d="M-52 486c0-58 16-96 52-96s52 38 52 96z" fill="#3a3552"/><path d="M-12 392l12 30 12-30z" fill="#fff"/>' +
+  '<circle cy="358" r="30" fill="' + skin + '"/><path d="M-30 356c0-44 60-44 60 0-12-18-48-18-60 0z" fill="#3b2a20"/><circle cx="-10" cy="360" r="3" fill="#1d1a28"/><circle cx="10" cy="360" r="3" fill="#1d1a28"/>' +
+  '<path d="M-9 372q9 8 18 0" fill="none" stroke="#1d1a28" stroke-width="3" stroke-linecap="round"/>' + instrument +
+  '<rect x="-84" y="566" width="168" height="36" rx="18" fill="#f3d78d"/><text y="590" text-anchor="middle" font-size="17" font-weight="700" fill="#241b35">' + name + "</text></g>";
+const violin = '<g transform="translate(16,440) rotate(-35)" fill="#b5601f"><ellipse rx="17" ry="23"/><ellipse cy="-25" rx="13" ry="15"/><path d="M-3-72h6v40h-6z" fill="#5a3214"/></g><path d="M-44 414l94 46" stroke="#f0e4c8" stroke-width="4" stroke-linecap="round"/>';
+const trumpet = '<g transform="translate(2,377)" fill="#e2b33c"><rect y="-5" width="54" height="11" rx="5"/><path d="M52-5l28-17v45l-28-17zM12-17h6v12h-6zM26-17h6v12h-6zM40-17h6v12h-6z"/></g>';
+const cello = '<g transform="translate(0,472)" fill="#a34f1b"><ellipse cy="24" rx="34" ry="42"/><ellipse cy="-20" rx="25" ry="28"/><path d="M-4-96h8v60h-8z" fill="#4d2a10"/><path d="M-5-30v76M5-30v76" stroke="#f3d78d" stroke-width="2"/></g><path d="M-54 482l108-16" stroke="#f0e4c8" stroke-width="4" stroke-linecap="round"/>';
+const drum = '<path d="M-46 478c0 44 20 62 46 62s46-18 46-62z" fill="#b8742a"/><ellipse cy="478" rx="46" ry="12" fill="#f0e4c8"/><path d="M-44 420l30 44M44 420l-30 44" stroke="#f0e4c8" stroke-width="5" stroke-linecap="round"/>';
+const curtain = '<path d="M0 0h186c-8 210-28 370-66 455-10 22-4 42 8 62 12 30 14 76 6 123H0z" fill="#8e2432"/><path d="M48 0c-3 210-6 420-18 640M112 0c-6 200-16 360-44 455" stroke="#6d1a26" stroke-width="18" fill="none"/><rect y="446" width="122" height="22" rx="11" fill="#c9992e"/>';
+const STAGE = '<svg class="stage" viewBox="0 0 1280 720" role="img" aria-label="Un direttore d\'orchestra a teatro dirige quattro musicisti" font-family="system-ui,sans-serif">' +
+  '<path d="M0 548h1280v172H0z" fill="#6a462c"/><path d="M0 612h1280M0 668h1280" stroke="#57381f" stroke-width="4"/><path d="M596 40L380 640h520L684 40z" fill="#fff3c4" opacity=".1"/>' +
+  curtain + '<g transform="translate(1280,0) scale(-1,1)">' + curtain + "</g>" +
+  '<path d="M0 0h1280v52' + "q-80 46-160 0".repeat(8) + 'z" fill="#a82c3d"/>' +
+  '<text x="640" y="190" text-anchor="middle" font-family="Georgia,serif" font-size="68" font-weight="700" fill="#fff">Si comincia!</text>' +
+  '<g fill="#f3d78d" font-size="52"><text x="238" y="272">\u266A</text><text x="392" y="232">\u266B</text><text x="864" y="236">\u266A</text><text x="1012" y="286">\u266B</text></g>' +
+  player(265, "analyst", "#f1c7a3", violin) + player(440, "developer", "#c98f66", trumpet) + player(840, "code-reviewer", "#e8b996", cello) + player(1015, "security-reviewer", "#a97250", drum) +
+  // the conductor, seen from behind
+  '<path d="M530 626h220v16H530zM542 642h196v62H542z" fill="#3f2818"/><path d="M604 626v-90h28v90zM648 626v-90h28v90z" fill="#08070d"/>' +
+  '<path d="M678 452C722 442 746 402 754 350M602 462C570 470 544 456 530 430" fill="none" stroke="#08070d" stroke-width="24" stroke-linecap="round"/>' +
+  '<circle cx="755" cy="342" r="12" fill="#e8b996"/><circle cx="527" cy="421" r="12" fill="#e8b996"/><path d="M758 336l52-74" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+  '<path d="M582 562c4-86 22-138 58-138s54 52 58 138l-32 24-26-36-26 36z" fill="#08070d"/>' +
+  '<circle cx="640" cy="392" r="36" fill="#e8b996"/><path d="M604 396c-8-62 80-62 72 0-3 20-9 30-15 28-13-7-29-7-42 0-6 2-12-8-15-28z" fill="#2b1d14"/>' +
+  '<rect x="556" y="652" width="168" height="36" rx="18" fill="#f3d78d"/><text x="640" y="677" text-anchor="middle" font-size="20" font-weight="700" fill="#241b35">orchestratore</text></svg>';
+const DEF = '<p class="key deftext">L\'<b>harness</b> è tutto ciò che metti attorno al modello per farlo lavorare come faresti tu:</p>';
+const HX = '<div class="hx"><div class="hx-side"><span>👤</span><b>Tu</b>utente o team</div><em>→</em>' +
+  '<div class="hx-frame"><span class="lab">Harness</span><div class="hx-col">' +
+  '<div class="g-ctx"><span>📄</span><div><b>Istruzioni</b>Requisiti, ruoli, obiettivi del progetto</div></div>' +
+  '<div class="g-ctx"><span>🗄️</span><div><b>Contesto</b>Codice, regole, memoria</div></div>' +
+  '<div class="g-act"><span>🔧</span><div><b>Strumenti</b>Analizzare, scrivere codice, eseguire comandi, disegnare</div></div></div>' +
+  '<div class="hx-core"><span>🧠</span>Modello</div><div class="hx-col">' +
+  '<div class="g-act"><span>🔀</span><div><b>Workflow</b>Modalità di lavoro, agenti</div></div>' +
+  '<div class="g-ctl"><span>⚙️</span><div><b>Controlli</b>Permessi, verifiche, test, qualità, sicurezza</div></div>' +
+  '<div class="g-ext"><span>📊</span><div><b>Monitoraggio</b>Costi, log, feedback</div></div></div></div>' +
+  '<em>→</em><div class="hx-side out"><span>✅</span><b>Output</b></div></div>';
+const MAP_SVG = $("svg").innerHTML.replace(/ id="n-\w+"/g, "");  // a copy for the presentation
+const svg = $("svg").firstChild;
+document.querySelectorAll(".node").forEach((g) => {
+  g.onclick = () => { location.hash = g.dataset.l; };
+  g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); g.onclick(); } };
+});
+
+// ---- /dev-orchestrator flowchart ----
+// ---- orchestrator: one main graph (the phases) and one sub-graph per phase ----
+// A sub-graph shows only the orchestrator and what it uses in that phase.
+// part: an agent (gets / gives) or an action the orchestrator does itself.
+// step: on = parts that light up; text = what happens; solo = the orchestrator works alone.
+// the questions that pop up over the drawing: a "no" goes back to where the work must be redone.
+// back: { phase, part } step to return to; next: go to the following step; skip: jump over it on "yes".
+const CARDS = {
+  proposta: (os) => ({ title: os ? "\u270B Approvi la proposta?" : "\u270B Approvi il piano?", text: "Senza il tuo sì non si scrive codice.",
+    yes: "sì \u2192 si passa allo sviluppo", no: "no \u2192 si torna ad analyst",
+    back: { phase: 1, part: "a-go" }, said: "si torna all'agente <code>analyst</code>, che rifà l'analisi." }),
+  verify: () => ({ title: "/verify: passa tutto?", text: "build, lint, test:unit, test:e2e e test:coverage",
+    yes: "sì \u2192 si va avanti", no: "no \u2192 si torna a developer",
+    back: { phase: 2, part: "d-go" }, said: "si torna all'agente <code>developer</code>, che corregge." }),
+  review: () => ({ title: "I due verdetti sono positivi?", text: "Basta un problema per non passare.",
+    yes: "sì \u2192 tocca a te provare", no: "no \u2192 i problemi vanno a developer", skip: true, next: true }),
+  funziona: () => ({ title: "\u270B Funziona?", text: "Prova il lavoro: l'orchestratore aspetta la tua risposta.",
+    yes: "sì \u2192 documentazione, commit e pull request", no: "no \u2192 si torna a developer",
+    back: { phase: 2, part: "d-go" }, said: "si torna all'agente <code>developer</code>, che corregge." }),
+  commit: () => ({ title: "\u270B Confermi il commit?", text: "/commit ti propone il messaggio e aspetta.",
+    yes: "sì \u2192 si prepara la pull request", no: "no \u2192 il messaggio si riscrive",
+    said: "il messaggio viene riscritto e te lo ripropone." }),
+  pr: () => ({ title: "\u270B Confermi push e pull request?", text: "/create-pr ti mostra titolo e testo e aspetta.",
+    yes: "sì \u2192 pull request aperta", no: "no \u2192 la bozza si corregge",
+    said: "la bozza viene corretta e te la ripropone." }),
+};
+
+// os: the answer to "do you want OpenSpec?". The two answers give two slightly different flows.
+const flow = (os) => [
+  { name: "Prepara", who: "da solo",
+    parts: [
+      { k: "pull", action: "git pull", note: "aggiorna il codice" },
+      { k: "task", action: "Jira \u00B7 plugin", note: "legge il task" },
+      { k: "branch", action: "git checkout -b [NOMEBRANCH]", note: "crea il branch" },
+    ],
+    steps: [
+      { on: [], solo: true, text: "Parte <kbd>/dev-orchestrator</kbd> con il task: l'orchestratore dirige il lavoro." },
+      { on: ["pull"], solo: true, text: "Da solo: aggiorna il codice con <kbd>git pull</kbd>." },
+      { on: ["task"], solo: true, text: "Da solo: legge il task di Jira con il plugin Atlassian (MCP)." },
+      { on: ["branch"], solo: true, text: "Da solo: crea il branch con <kbd>git checkout -b [NOMEBRANCH]</kbd>." },
+    ] },
+  { name: "Analizza", who: "con analyst",
+    parts: [
+      { k: "si", choice: true, label: "sì", note: '<tspan class="mono">/opsx:propose</tspan> scrive 4 file in openspec/', y: 60 },
+      { k: "no", choice: false, label: "no", note: "nessun comando: un piano in chat", y: 122 },
+      { k: "a", agent: "analyst", uses: os ? "/opsx:propose" : "", gets: "il task", gives: os ? "la proposta" : "un piano", y: 240 },
+    ],
+    steps: [
+      { on: ["si", "no"], ask: true, text: "\u270B Chiede a te: vuoi usare OpenSpec per questo task? Rispondi con un clic su sì o no." },
+      { on: ["a-go", "a"], text: "Passa il task all'agente <code>analyst</code>, che usa un modello più alto rispetto agli altri agenti." },
+      { on: ["a", "a-ret"], text: os ? "L'agente <code>analyst</code> usa <kbd>/opsx:propose</kbd> e restituisce la proposta: 4 file in <code>openspec/</code>." : "L'agente <code>analyst</code> restituisce un piano in chat, senza scrivere file." },
+      { on: ["card-proposta"], card: "proposta", text: "\u270B Ti mostra " + (os ? "la proposta" : "il piano") + " e aspetta la tua approvazione." },
+    ] },
+  { name: "Sviluppa", who: "con developer",
+    parts: [
+      { k: "d", agent: "developer", uses: os ? "/opsx:apply" : "", gets: os ? "la proposta approvata" : "il piano approvato", gives: "codice e test" },
+      { k: "verify", action: "/verify", lines: ["build \u00B7 lint \u00B7 test:unit", "test:e2e \u00B7 test:coverage"] },
+    ],
+    steps: [
+      { on: ["d-go", "d"], text: "Passa " + (os ? "la proposta approvata" : "il piano approvato") + " all'agente <code>developer</code>" + (os ? ", che la sviluppa con <kbd>/opsx:apply</kbd>." : ".") },
+      { on: ["d"], text: "L'agente <code>developer</code> lavora da solo: conosce le regole del progetto e ha le skill per i lavori che si ripetono." },
+      { on: ["d", "d-ret"], text: "L'agente <code>developer</code> restituisce il codice e i test." },
+      { on: ["verify"], solo: true, text: "Da solo: lancia il comando <kbd>/verify</kbd>, che esegue build, lint, test:unit, test:e2e e test:coverage." },
+      { on: ["card-verify"], card: "verify", solo: true, text: "Guarda il risultato di <kbd>/verify</kbd>: se qualcosa fallisce, si torna indietro." },
+    ] },
+  { name: "Review", who: "con i reviewer",
+    parts: [
+      { k: "c", agent: "code-reviewer", gets: "modifiche, task, " + (os ? "proposta" : "piano"), gives: "il verdetto" },
+      { k: "s", agent: "security-reviewer", gets: "modifiche, task, " + (os ? "proposta" : "piano"), gives: "il verdetto" },
+      { k: "fix", agent: "developer", bad: true, gets: "se non passa: i problemi", gives: "le correzioni" },
+    ],
+    steps: [
+      { on: ["c-go", "c"], text: "I due reviewer partono insieme; qui li vediamo uno alla volta. Passa all'agente <code>code-reviewer</code> le modifiche, il task e " + (os ? "la proposta" : "il piano") + ". L'agente controlla tre cose: i bug, i criteri di accettazione del task uno per uno e le regole del progetto." },
+      { on: ["c", "c-ret"], text: "L'agente <code>code-reviewer</code> restituisce il verdetto: passa o non passa, con i problemi e i criteri non rispettati, con file e riga." },
+      { on: ["s-go", "s"], text: "Passa le stesse informazioni all'agente <code>security-reviewer</code>, che controlla la sicurezza con la lista OWASP Top 10 e le librerie con <kbd>npm audit</kbd>." },
+      { on: ["s", "s-ret"], text: "L'agente <code>security-reviewer</code> restituisce il verdetto: passa o non passa, con i problemi per gravità." },
+      { on: ["card-review"], card: "review", solo: true, text: "Legge i due verdetti." },
+      { on: ["fix-go", "fix", "fix-ret"], text: "Se un verdetto è negativo, i problemi tornano all'agente <code>developer</code>, che li corregge; poi si rilanciano <kbd>/verify</kbd> e <kbd>/review</kbd>, finché i verdetti sono tutti e due positivi." },
+      { on: ["card-funziona"], card: "funziona", text: "\u270B L'orchestratore si ferma e ti chiede: funziona? Provalo, poi rispondi sì o no." },
+    ] },
+  { name: "Consegna", who: "da solo",
+    parts: [
+      { k: "docs", action: os ? "update-docs \u00B7 /opsx:archive" : "update-docs", note: os ? "aggiorna la documentazione, archivia la proposta" : "aggiorna la documentazione" },
+      { k: "commit", action: "/commit", note: "crea il commit" },
+      { k: "pr", action: "/create-pr", note: "push e pull request" },
+    ],
+    steps: [
+      { on: ["docs"], solo: true, text: "Da solo: se è cambiato un comportamento o l'installazione, usa la skill <code>update-docs</code>" + (os ? " e archivia la proposta con <kbd>/opsx:archive</kbd>." : ".") },
+      { on: ["commit"], solo: true, text: "Lancia il comando <kbd>/commit</kbd>: prepara il messaggio." },
+      { on: ["commit", "card-commit"], card: "commit", text: "\u270B Ti propone il messaggio e aspetta la tua conferma." },
+      { on: ["pr"], solo: true, text: "Lancia il comando <kbd>/create-pr</kbd>: prepara titolo e testo." },
+      { on: ["pr", "card-pr"], card: "pr", text: "\u270B Ti mostra la bozza e aspetta la tua conferma." },
+      { on: [], text: "\u2713 Pull request aperta. Chi è l'orchestratore e quali passi fa sono scritti in due file: eccoli qui sotto." },
+    ] },
+];
+let openspec, PHASES, STEPS;
+function setFlow(os) {
+  openspec = os;
+  PHASES = flow(os);
+  STEPS = PHASES.flatMap((p, phase) => p.steps.map((s) => ({ ...s, phase })));
+}
+setFlow(true);
+let playAt = -1;  // -1: before the first click
+let shown = -1;   // phase whose sub-graph is drawn
+
+// a small robot: the icon of an agent
+const robot = (x, y, size, color) => '<g transform="translate(' + x + " " + y + ") scale(" + size + ')" fill="' + color + '">' +
+  '<path d="M0 -17V-10" stroke="' + color + '" stroke-width="2.5"/><circle cy="-19" r="3"/><rect x="-14" y="-10" width="28" height="22" rx="6"/>' +
+  '<circle cx="-5.5" cy="-2" r="2.1" fill="#fff"/><circle cx="5.5" cy="-2" r="2.1" fill="#fff"/>' +
+  '<path d="M-5.5 3.5Q0 9 5.5 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>';  // small eyes and a smile
+// the model of each agent is read from its file, through the inventory
+const agentModel = (name) => ((D.inv.agenti.find((a) => a.name === name) || { note: "" }).note.match(/modello: ([\w-]+)/) || [])[1] || "";
+
+// the orchestrator card: the same in the team tree and in the sub-graph (x, y: its top left corner)
+const orchCard = (x, y) => '<rect class="hd orch" x="' + x + '" y="' + y + '" width="290" height="92" rx="16"/>' + robot(x + 55, y + 48, 1.5, "#c9962b") +
+  '<text class="big orch" x="' + (x + 170) + '" y="' + (y + 42) + '">orchestratore</text><text class="hds orch" x="' + (x + 170) + '" y="' + (y + 66) + '">dirige e parla con te</text>';
+
+// the agent card: the same in the team tree and in the sub-graph (x, y: its top left corner; uses: the command it runs)
+const AGENT_JOB = { analyst: "analizza", developer: "sviluppa", "code-reviewer": "cerca i bug", "security-reviewer": "cerca le falle" };
+const agentCard = (x, y, w, name, uses) => {
+  const t = (dy, cls, s) => '<text class="' + cls + '" x="' + (x + (w + 46) / 2) + '" y="' + (y + dy) + '">' + s + "</text>";
+  const sub = AGENT_JOB[name] + " \u00B7 " + agentModel(name);
+  return '<rect class="hd ag" x="' + x + '" y="' + y + '" width="' + w + '" height="84" rx="14"/>' + robot(x + 32, y + 46, 1.05, "#0f766e") +
+    (uses ? t(33, "big ag", name) + t(53, "hds", sub) + t(73, "hds", '<tspan class="mono">' + uses + "</tspan>") : t(43, "big ag", name) + t(64, "hds", sub));
+};
+
+// the sub-graph of one phase
+function draw(p) {
+  shown = p;
+  const txt = (x, y, cls, t) => '<text class="' + cls + '" x="' + x + '" y="' + y + '">' + t + "</text>";
+  const part = (key, body) => '<g data-k="' + key + '">' + body + "</g>";
+  const line = (x1, x2, y, cls) => '<path class="msg ' + cls + '" marker-end="url(#m-' + cls + ')" d="M' + x1 + " " + y + "H" + x2 + '"/>';
+  const marker = (id, color) => '<marker id="m-' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + color + '"/></marker>';
+  // an agent: what goes to it, what comes back
+  const agentPart = (a, y) =>
+    part(a.k + "-go", line(330, 656, y - 14, a.bad ? "no" : "ag") + txt(485, y - 21, "ml " + (a.bad ? "no" : "ag"), a.gets)) +
+    part(a.k + "-ret", line(660, 334, y + 16, "ret") + txt(485, y + 33, "ml ret", a.gives)) +
+    part(a.k, agentCard(660, y - 42, 320, a.agent, a.uses));
+  // something the orchestrator does itself
+  // with "lines" the box lists the commands it runs, one row each
+  const actionPart = (a, y) => {
+    const rows = a.lines || [], h = rows.length ? 42 + rows.length * 18 : 58, top = y - h / 2;
+    return part(a.k, line(330, 556, y, "act") + '<rect class="ab" x="560" y="' + top + '" width="420" height="' + h + '" rx="12"/>' +
+      (rows.length ? txt(770, top + 26, "abt", a.action) + rows.map((r, n) => txt(770, top + 46 + n * 18, "abn", r)).join("")
+                   : txt(770, y - 2, "abt", a.action) + txt(770, y + 18, "hds", a.note)));
+  };
+  // one of the two answers to the OpenSpec question: click it to choose
+  const choicePart = (c) => '<g data-k="' + c.k + '" class="choice" data-os="' + (c.choice ? 1 : "") + '">' +
+    '<rect class="cb" x="560" y="' + (c.y - 25) + '" width="420" height="50" rx="12"/>' + txt(600, c.y + 6, "cbt", c.label) + txt(800, c.y + 5, "hds", c.note) + "</g>";
+  const parts = PHASES[p].parts;
+  const ys = { 1: [170], 2: [105, 235], 3: [70, 170, 270] }[parts.length];
+  // the trunk runs from the card to the highest and the lowest arrow of the phase
+  const rows = parts.flatMap((a, i) => "choice" in a ? [] : a.agent ? [(a.y || ys[i]) - 14, (a.y || ys[i]) + 16] : [a.y || ys[i]]);
+  const trunk = [Math.min(170, ...rows), Math.max(170, ...rows)];
+  const one = (a, i) => { const y = a.y || ys[i]; return "choice" in a ? choicePart(a) : a.agent ? agentPart(a, y) : actionPart(a, y); };
+  // a question covers the sub-graph: these are the moments that must not go unnoticed
+  const answer = (y, value, label) => '<g class="ask-btn" data-answer="' + value + '"><rect class="ask-row" x="380" y="' + y + '" width="570" height="48" rx="10"/>' + txt(665, y + 30, "ask-answer", label) + "</g>";
+  const cards = PHASES[p].steps.filter((x) => x.card).map((x) => {
+    const c = CARDS[x.card](openspec);
+    return part("card-" + x.card, '<rect class="ask-box" x="340" y="30" width="650" height="280" rx="16"/>' +
+      txt(665, 92, "ask-title", c.title) + txt(665, 132, "ask-text", c.text) + answer(168, "yes", c.yes) + answer(232, "no", c.no));
+  }).join("");
+  $("sub").innerHTML =
+    '<svg viewBox="0 0 1010 340"><defs>' + marker("ag", "#0f766e") + marker("ret", "#857c98") + marker("act", "#1d1a26") + marker("no", "#b4441f") + "</defs>" +
+    '<path class="tree" d="M310 170H330M330 ' + trunk[0] + "V" + trunk[1] + '"/>' + orchCard(20, 124) +
+    '<g id="solo"><rect class="badge" x="80" y="232" width="170" height="34" rx="17"/>' + txt(165, 254, "badget", "lavora da solo") + "</g>" +
+    '<g id="wait"><rect class="badge wait" x="80" y="232" width="170" height="34" rx="17"/>' + txt(165, 254, "badget", "\u270B aspetta te") + "</g>" +
+    parts.map(one).join("") + cards + "</svg>";
+  $("sub").firstChild.onclick = () => play(playAt + 1);
+  // yes goes on; no goes back where the work must be redone
+  $("sub").querySelectorAll("[data-answer]").forEach((g) => {
+    g.onclick = (e) => {
+      e.stopPropagation();
+      const c = CARDS[STEPS[playAt].card](openspec);
+      if (g.dataset.answer === "yes") return play(playAt + (c.skip ? 2 : 1));
+      if (c.next) return play(playAt + 1);
+      if (c.back) play(STEPS.findIndex((x) => x.phase === c.back.phase && x.on.includes(c.back.part)));
+      $("ptext").innerHTML = "Hai risposto <b>no</b>: " + c.said;
+    };
+  });
+  // choosing an answer changes the steps that follow, and goes back to the question
+  $("sub").querySelectorAll(".choice").forEach((g) => {
+    g.onclick = (e) => { e.stopPropagation(); setFlow(!!g.dataset.os); shown = -1; play(STEPS.findIndex((x) => x.ask)); };
+  });
+}
+
+function play(i) {
+  playAt = Math.max(-1, Math.min(STEPS.length - 1, i));
+  const step = STEPS[playAt] || { on: [], phase: 0 };
+  if (step.phase !== shown) draw(step.phase);
+  // everything already done in this phase stays filled in, also when you go back
+  const choices = PHASES[step.phase].parts.filter((a) => "choice" in a).map((a) => a.k);
+  const worked = STEPS.filter((s, n) => s.phase === step.phase && n <= playAt).flatMap((s) => s.on).filter((k) => !choices.includes(k));
+  $("sub").querySelectorAll("[data-k]").forEach((g) => {
+    g.classList.remove("on");
+    void g.getBoundingClientRect();  // restart the arrow animation
+    if (step.on.includes(g.dataset.k)) g.classList.add("on");
+    g.classList.toggle("was", worked.includes(g.dataset.k));
+    g.classList.toggle("chosen", g.classList.contains("choice") && !!g.dataset.os === openspec);
+  });
+  const waits = playAt >= 0 && step.text.startsWith("\u270B");
+  $("solo").style.display = playAt >= 0 && step.solo ? "" : "none";
+  $("wait").style.display = waits ? "" : "none";
+  document.querySelectorAll(".phase").forEach((b, n) => {
+    b.classList.toggle("on", n === step.phase);
+    b.classList.toggle("done", n < step.phase);
+  });
+  $("ptext").innerHTML = playAt >= 0 ? "<b>Passo " + (playAt + 1) + " di " + STEPS.length + "</b> \u00B7 " + step.text : "Clicca «Avanti» per seguire il lavoro, un passaggio alla volta.";
+  $("pprev").disabled = playAt < 0; $("pnext").disabled = playAt === STEPS.length - 1;
+}
+
+function buildChart() {
+  $("sim").innerHTML =
+    '<p class="label">Come lavorano</p>' +
+    // the main graph: the five phases
+    '<div class="phases">' + PHASES.map((p, n) => (n ? '<i class="sep">\u2192</i>' : "") +
+      '<button class="phase" data-p="' + n + '"><b>' + (n + 1) + "</b>" + p.name + "<small>" + p.who + "</small></button>").join("") + "</div>" +
+    '<div id="sub"></div>' +
+    '<div class="player"><button id="pprev">\u2190 Indietro</button><p id="ptext"></p><button id="pnext">Avanti \u2192</button></div>';
+  document.querySelectorAll(".phase").forEach((b) => { b.onclick = () => play(STEPS.findIndex((s) => s.phase === +b.dataset.p)); });
+  $("pprev").onclick = () => play(playAt - 1);
+  $("pnext").onclick = () => play(playAt + 1);
+  shown = -1;
+  play(-1);
+}
+
+// ---- lessons ----
+$("menu").innerHTML = GROUPS.map((g) => {
+  const links = g.ids.map((id) => { const i = L.findIndex((l) => l.id === id); return '<a href="#' + id + '" id="m-' + id + '">' + (i ? "<b>" + i + "</b>" : "") + L[i].title + "</a>"; }).join("");
+  // the first lesson is the title above; a box with one lesson of the same name needs no heading
+  if (g.ids[0] === "mappa") return "";
+  const same = g.ids.length === 1 && L.find((l) => l.id === g.ids[0]).title === g.t;
+  return '<div class="grp' + (g.g ? " g-" + g.g : "") + '">' + (same ? "" : "<small>" + g.t + "</small>") + links + "</div>";
+}).join("");
+
+let cur = 0;
+// colours a Markdown file as an editor does: headings, list markers, `code`, **bold**, frontmatter keys
+function markdown(lines) {
+  let front = lines[0] === "---", fence = false;
+  return lines.map((l, n) => {
+    const h = esc(l);
+    if (front) { if (n && l === "---") front = false; return h.replace(/^([\w-]+):/, '<i class="k">$1</i>:'); }
+    if (l.trimStart().startsWith("```")) { fence = !fence; return '<i class="c">' + h + "</i>"; }
+    if (fence) return '<i class="c">' + h + "</i>";
+    if (/^#{1,6} /.test(l)) return '<i class="h">' + h + "</i>";
+    return h.replace(/`[^`]+`/g, '<i class="c">$&</i>').replace(/\*\*[^*]+\*\*/g, '<i class="b">$&</i>').replace(/^(\s*)(-|\d+\.) /, '$1<i class="m">$2</i> ');
+  });
+}
+// the files of a lesson are a tree on the left: a click shows the text on the right
+let treeFiles = [];
+// a folder as a list; a folder with only one folder inside is written on one line (docs/prd)
+function branch(dir) {
+  return "<ul>" + Object.entries(dir).map(([name, child]) => {
+    if (typeof child === "string") return '<li><button data-f="' + child + '">' + esc(name) + "</button></li>";
+    while (Object.keys(child).length === 1 && typeof Object.values(child)[0] === "object") { const [next, inner] = Object.entries(child)[0]; name += "/" + next; child = inner; }
+    return "<li><span>" + esc(name) + "/</span>" + branch(child) + "</li>";
+  }).join("") + "</ul>";
+}
+function addTab(name) {
+  if (treeFiles.includes(name)) return;
+  treeFiles.push(name);
+  const root = {};
+  for (const path of treeFiles) path.split("/").reduce((dir, part, i, parts) => (dir[part] = i === parts.length - 1 ? path : dir[part] || {}), root);
+  $("tree").innerHTML = branch(root);
+  $("tree").querySelectorAll("button").forEach((b) => { b.onclick = () => showFile(b.dataset.f); });
+}
+function showFile(name) {
+  addTab(name);
+  $("tree").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === name));
+  const lines = D.files[name].replace(/\n$/, "").split("\n");
+  $("code").innerHTML = (name.endsWith(".md") ? markdown(lines) : lines.map(esc)).map((h) => "<span>" + (h || " ") + "</span>").join("");
+  $("code").classList.toggle("wrap", name.endsWith(".md"));
+  $("code").classList.toggle("full", name === "CLAUDE.md");
+  $("code").scrollTop = 0;
+}
+function show() {
+  cur = Math.max(0, L.findIndex((l) => l.id === location.hash.slice(1)));
+  const l = L[cur], inv = D.inv[l.inv] || [];
+  slide(-1);
+  $("title").textContent = l.title; $("tag").textContent = l.tag;
+  $("what").innerHTML = l.what; $("when").innerHTML = l.when; $("warn").innerHTML = l.warn;
+  $("warn").parentElement.hidden = !l.warn;
+  $("when").parentElement.hidden = !l.when;
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.id === "m-" + l.id));
+  document.querySelectorAll(".node").forEach((g) => g.classList.toggle("sel", g.dataset.l === l.id && l.id !== "mappa"));
+  // a chart lesson shows the flowchart alone, without map and cards
+  $("three").hidden = !l.what;
+  // the card on top: the definition of the harness on the overview, or the one a lesson brings
+  const lead = l.id === "mappa" ? DEF + HX : l.id === "deliver" ? STAGE : l.lead;
+  $("def").hidden = !lead;
+  if (lead) $("def").innerHTML = lead;
+  // the map builds up lesson by lesson: the overview shows it whole, then each lesson adds its own box
+  const overview = l.id === "mappa";
+  const known = (id) => overview || L.findIndex((x) => x.id === id) <= cur;
+  document.querySelectorAll("#svg .node, #svg .edge").forEach((g) => {
+    g.classList.toggle("off", !known(g.dataset.l));
+    g.classList.toggle("new", !overview && g.dataset.l === l.id);
+  });
+  const boxes = [...NODES, CENTER].map((n) => L.findIndex((x) => x.id === n.l));
+  $("map").hidden = cur < Math.min(...boxes) || cur > Math.max(...boxes);  // from the first box to the last one
+  $("map").classList.toggle("building", !overview);
+  $("sim").hidden = !l.chart;
+  if (l.chart) { playAt = -1; setFlow(true); buildChart(); }
+  const files = l.files.length || inv.some((x) => x.file);
+  $("rest").innerHTML = (l.demo || "") + (l.tip ? "<h3>Tips</h3>" + tipBox(l) : "") +
+    (files ? "<h3>" + (l.chart ? "I file dell'orchestratore<small>l'agente dice chi è, il comando quali passi fa</small>" : "I file del progetto") + "</h3><div class='card files'><div class='filetree' id='tree'></div><pre class='code' id='code'></pre></div>" : "") +
+    (l.challenge ? "<h3 class='challenge-title'><span>🏁</span> Challenge</h3><div class='card'>" + challengeList(l) + "</div>" : "");
+  treeFiles = [];
+  if (files) { [...l.files, ...inv.map((x) => x.file).filter(Boolean)].forEach(addTab); showFile(l.files[0] || inv.find((x) => x.file).file); }
+  window.scrollTo(0, 0);
+}
+// ---- presentation: a few slides for each lesson ----
+function deck() {
+  const out = [], n = L.length;
+  const bar = (i) => '<div class="dots">' + L.map((_, k) => '<i class="' + (k === i ? "on" : k < i ? "done" : "") + '"></i>').join("") + "</div>";
+  const add = (i, body, cls) => out.push({ l: i, html: '<div class="sl ' + (cls || "") + '">' + body + (i >= 0 ? bar(i) : "") + "</div>" });
+  const head = (l, extra) => '<p class="kick">' + l.icon + " " + l.title + (extra ? " \u00B7 " + extra : "") + "</p>";
+  const row = (icon, body) => '<div><span class="em">' + icon + "</span><div>" + body + "</div></div>";
+  // the blocks of a demo, to split a long one over more slides
+  const blocks = (html) => { const d = document.createElement("div"); d.innerHTML = html; return [...d.firstElementChild.children].map((c) => c.outerHTML); };
+
+
+  // what the course is about
+  add(-1, '<div class="ico">🧩</div><div><p class="kick">Il corso</p><h2>Harness engineering</h2><p class="tag">Come si insegna a Claude Code a lavorare sul tuo progetto</p>' +
+    '<p class="idea">' + (n - 1) + " punti, un pezzo alla volta, sul codice vero di un progetto.</p></div>", "dark open");
+  add(-1, '<p class="kick">Cosa stiamo facendo</p><h3>Il modello è uguale per tutti. L\'harness è ciò che lo fa lavorare bene <u>qui</u>.</h3>' +
+    '<div class="flow3"><div><span>👤</span><b>Tu</b>chiedi un lavoro</div><em>\u2192</em>' +
+    '<div class="mid"><span>🤖</span><b>Claude Code</b>il modello, uguale per tutti<small>🧩 <b>Harness</b>: come si lavora in questo progetto</small></div><em>\u2192</em>' +
+    '<div><span>🏛️</span><b>Il progetto</b>prenotare le visite guidate di un museo</div></div>' +
+    '<div class="c3 plain"><div>Claude Code non lo scriviamo: <b>lo configuriamo</b>.</div><div>Ogni pezzo entra in gioco <b>in un momento diverso</b>.</div><div>Il museo è il pretesto: vale per <b>ogni progetto</b>.</div></div>');
+  add(-1, '<p class="kick">Il percorso</p><div class="groups">' + GROUPS.map((g) => '<div class="g-' + (g.g || "who") + '"><b>' + g.t + "</b>" +
+    g.ids.map((id) => { const k = L.findIndex((l) => l.id === id); return "<p>" + (k ? "<i>" + k + "</i>" : "") + L[k].icon + " " + L[k].title + "</p>"; }).join("") + "</div>").join("") + "</div>");
+
+  L.forEach((l, i) => {
+    add(i, '<div class="ico">' + l.icon + '</div><div>' + (i ? '<p class="kick">Punto ' + i + " di " + (n - 1) + "</p>" : "") + "<h2>" + l.title + '</h2><p class="tag">' + l.tag + '</p><p class="idea">' + l.idea + "</p></div>", "dark open");
+    if (l.id === "deliver") add(i, STAGE, "dark");
+    // a lesson can bring its own slides, in place of the ones made from its texts
+    if (l.slides) { l.slides.forEach(([title, body]) => add(i, head(l, title) + body)); if (l.challenge) add(i, head(l, "challenge") + "<h3 class='challenge-title'><span>🏁</span> Challenge</h3>" + challengeList(l)); return; }
+    if (l.id === "mappa") {
+      add(i, head(l, "la definizione") + '<div class="defslide"><div>' + DEF + "</div></div>");
+      add(i, head(l, "com'è fatto") + HX);
+    }
+    if (l.what) {
+      const inv = D.inv[l.inv] || [];
+      add(i, head(l) + '<div class="c3' + (l.warn ? "" : l.when ? " two" : " one") + '"><div class="g-ctx"><b class="lb">Cos\'è</b>' + l.what + '</div>' + (l.when ? '<div class="g-act"><b class="lb">Quando entra in gioco</b>' + l.when + '</div>' : "") + (l.warn ? '<div class="g-ctl"><b class="lb">Attenzione</b>' + l.warn + "</div>" : "") + "</div>" +
+        (inv.length ? '<p class="chips">Nel progetto: ' + inv.slice(0, 12).map((x) => "<span>" + esc(x.name) + "</span>").join("") + (inv.length > 12 ? " e altri " + (inv.length - 12) : "") + "</p>" : ""));
+    }
+    if (l.chart) {
+      const phases = flow(true);
+      const stops = phases.flatMap((p) => p.steps.filter((x) => x.text.startsWith("\u270B")).map((x) => "<small>" + p.name + "</small>" + x.text.slice(1)));
+      add(i, head(l, "le fasi") + "<h3>Dal task alla pull request, in cinque fasi</h3><div class=\"cols5\">" + phases.map((p, k) => "<div><i>" + (k + 1) + "</i><b>" + p.name + "</b><small>" + p.who + "</small>" +
+        p.parts.filter((a) => !("choice" in a)).map((a) => { const t = a.agent || a.action, tag = t[0] === "/" ? "kbd" : "code"; return "<" + tag + ">" + t + "</" + tag + ">"; }).join("") + "</div>").join("") + "</div>");
+      add(i, head(l, "dove decidi tu") + "<h3>Lavora da solo, ma si ferma " + stops.length + ' volte</h3><div class="rows">' + stops.map((x) => row("\u270B", x)).join("") + "</div>");
+    }
+    if (l.demo) {
+      const b = blocks(l.demo);
+      for (let k = 0; k < b.length; k += 3) add(i, head(l, "esempio") + '<div class="demo">' + b.slice(k, k + 3).join("") + "</div>");
+    }
+    if (l.tip) add(i, head(l, "tips") + tipBox(l));
+    if (l.challenge) add(i, head(l, "challenge") + "<h3 class='challenge-title'><span>🏁</span> Challenge</h3>" + challengeList(l));
+  });
+
+  add(-1, '<p class="kick">Da ricordare</p><h3>Tre domande che tornano sempre</h3><div class="c3 recap">' +
+    "<div><span>🔐</span><b>Istruzione o lucchetto?</b><code>CLAUDE.md</code>, rules e skill sono istruzioni: Claude le segue. Permessi e hook sono lucchetti: valgono anche se se ne dimentica.</div>" +
+    "<div><span>🤖</span><b>Agente, skill o comando?</b>Serve una mente a parte? Agente. Parte solo quando lo dici tu? Comando. Può partire anche da solo? Skill.</div>" +
+    "<div><span>\u270B</span><b>Chi decide?</b>L'orchestratore lavora da solo, ma si ferma e aspetta il tuo sì: proposta, prova, commit, pull request.</div></div>");
+  add(-1, '<div class="ico">🚀</div><div><p class="kick">E adesso</p><h2>Tocca a te</h2><p class="tag">Il progetto finale</p><p class="idea">Scegli un problema vero e costruisci il tuo harness, un pezzo alla volta.</p></div>', "dark open");
+  return out;
+}
+
+// ---- slide viewer ----
+// list = the slides of the presentation, built when it starts
+let at = -1, list = [];
+function fit() {
+  const k = Math.min((innerWidth - 180) / 1280, (innerHeight - 70) / 720);
+  $("bstage").style.width = 1280 * k + "px"; $("bstage").style.height = 720 * k + "px";
+  $("bslide").style.transform = "scale(" + k + ")";
+}
+addEventListener("resize", fit);
+function slide(i) {
+  at = i;
+  $("box").hidden = i < 0;
+  if (i < 0) return;
+  const s = list[i];
+  fit();
+  $("bslide").innerHTML = s.html;
+  $("bcount").textContent = (i + 1) + " di " + list.length + (s.l >= 0 ? " \u00B7 " + L[s.l].title : "");
+  $("bprev").disabled = i === 0; $("bnext").disabled = i === list.length - 1;
+}
+const move = (d) => { if (list[at + d]) slide(at + d); };
+$("deck").onclick = () => { list = deck(); slide(0); };
+$("bprev").onclick = () => move(-1); $("bnext").onclick = () => move(1); $("bclose").onclick = () => slide(-1);
+$("box").onclick = (e) => { if (e.target.id === "box") slide(-1); };
+
+const go = (d) => { const l = L[cur + d]; if (l) location.hash = l.id; };
+addEventListener("keydown", (e) => {
+  const open = at >= 0;
+  if (e.key === "Escape") slide(-1);
+  const chart = !open && L[cur].chart;  // on the orchestrator page the arrows move through the steps
+  if (e.key === "ArrowRight") open ? move(1) : chart && playAt < STEPS.length - 1 ? play(playAt + 1) : go(1);
+  if (e.key === "ArrowLeft") open ? move(-1) : chart && playAt >= 0 ? play(playAt - 1) : go(-1);
+});
+addEventListener("hashchange", show);
+show();
+
+// served over http: reload by itself when build.mjs writes a new version
+if (location.protocol.startsWith("http")) {
+  let seen = null;
+  const check = async () => {
+    const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }).catch(() => null);
+    const now = r && r.ok && r.headers.get("last-modified");
+    if (!now) return;  // server stopped: keep the page as it is
+    if (seen && now !== seen) location.reload();
+    seen = now;
+  };
+  check();
+  setInterval(check, 3000);
+}
+</script>
+</body>
+</html>

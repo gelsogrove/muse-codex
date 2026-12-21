@@ -2,10 +2,11 @@
 
 **Stato**: Da fare
 
-**Descrizione**: l'amministratore aggiunge, modifica o disattiva le guide, e imposta in quali slot sono disponibili. Alla disattivazione, le prenotazioni future vengono riassegnate.
+**Descrizione**: l'amministratore aggiunge, modifica o disattiva le guide, e imposta le lingue che parlano e in quali slot sono disponibili. Alla disattivazione, le prenotazioni future vengono riassegnate.
 
 **Sotto-task**
 - Creare, modificare e disattivare le guide.
+- Registrare le lingue che ogni guida parla.
 - Impostare la disponibilità di una guida per slot.
 - Riassegnare le prenotazioni future quando una guida viene disattivata.
 - Rifiutare la disattivazione se per uno slot non c'è alternativa.

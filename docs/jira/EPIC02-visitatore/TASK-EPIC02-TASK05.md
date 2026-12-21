@@ -7,10 +7,11 @@
 **Sotto-task**
 - Realizzare il flusso di prenotazione responsive, mobile first.
 - Tradurre tutti i testi in italiano, inglese, spagnolo, francese e tedesco.
-- Permettere il cambio di lingua senza perdere i dati inseriti.
+- Usare la lingua del browser, senza un selettore della lingua.
 
 **Criteri di accettazione**
 - Il flusso di prenotazione si completa su uno schermo di 375 px senza scorrimento orizzontale.
 - Ogni schermata ha tutti i testi nelle cinque lingue, senza testi mancanti.
-- Il cambio di lingua non fa perdere i dati già inseriti in un form.
+- All'apertura l'interfaccia è nella lingua del browser, se è tra le cinque; altrimenti è in inglese.
+- Il visitatore non può cambiare la lingua: nessuna schermata ha un selettore.
 - L'area amministrativa è in italiano.
