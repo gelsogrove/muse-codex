@@ -8,7 +8,7 @@ Il visitatore sceglie la lingua della visita, apre il calendario e vede gli slot
 
 ## Il gruppo entra alla visita
 
-Il referente mostra il QR code. L'operatore lo scansiona, o inserisce il codice a mano, e il sistema indica se il gruppo può entrare. Se può, l'operatore registra l'ingresso. Se non può, il sistema dice perché: codice già usato, prenotazione di un altro giorno, prenotazione cancellata o codice non riconosciuto.
+Il referente mostra il QR code. L'operatore lo scansiona, o inserisce il codice a mano, e il sistema indica se il gruppo può entrare. Se può, l'operatore registra l'ingresso. Se non può, il sistema dice perché: codice già usato, prenotazione di un altro giorno o di un altro orario, prenotazione cancellata o codice non riconosciuto.
 
 ## L'amministratore gestisce il calendario
 

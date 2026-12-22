@@ -88,7 +88,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 - I messaggi di errore dell'API arrivano come codici: è il frontend a tradurli.
 - Un test verifica che tutti i file di traduzione abbiano le stesse chiavi.
 - La lingua dell'interfaccia è quella del browser se è tra le cinque, altrimenti l'inglese, e non c'è un selettore per cambiarla. La lingua della visita è un'altra cosa: è un campo della prenotazione.
-- L'area amministrativa è solo in italiano e non usa i file di traduzione.
+- L'area amministrativa e quella dell'operatore sono solo in italiano e non usano i file di traduzione.
 
 ## Test
 

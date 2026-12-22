@@ -17,4 +17,5 @@ Oggi la visita guidata si prenota per telefono o per email.
 Queste cose non sono ancora decise.
 
 - Privacy: il visitatore deve accettare l'informativa quando prenota? Da chiedere al museo, ricordando che la tariffa per le persone con disabilità rivela un dato sulla salute.
-- Lingue della visita: quali si possono scegliere? Le cinque dell'interfaccia, o tutte quelle parlate dalle guide?
+- Ingresso: con quanto anticipo rispetto all'orario prenotato un gruppo può entrare?
+- Modifica di una prenotazione dopo un cambio dei limiti di partecipanti: valgono i limiti attuali o quelli di quando è stata fatta?

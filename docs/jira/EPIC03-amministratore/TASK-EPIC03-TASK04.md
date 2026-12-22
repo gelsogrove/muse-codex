@@ -13,4 +13,7 @@
 **Criteri di accettazione**
 - Una modifica che porta il gruppo fuori dai limiti richiede conferma esplicita.
 - Cancellando una prenotazione, la guida e lo slot tornano disponibili.
+- Il nuovo totale usa i prezzi fissati nella prenotazione, non quelli attuali.
 - La modifica mostra il totale precedente, quello nuovo e la differenza, senza registrare rimborsi né incassi.
+
+**Da decidere prima di iniziare**: quali limiti di partecipanti valgono nella modifica. Vedi «Cose ancora da analizzare» nel [PRD](../../prd/prd.md).
