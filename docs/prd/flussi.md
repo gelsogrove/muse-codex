@@ -12,11 +12,16 @@ Il referente mostra il QR code. L'operatore lo scansiona, o inserisce il codice 
 
 ## L'amministratore gestisce il calendario
 
-L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeriggio e il giorno di chiusura settimanale, apre o chiude un singolo giorno e aggiunge le chiusure speciali. I valori iniziali vengono dal sito del museo: orario invernale ed estivo, chiusura il lunedì tranne ad agosto, e chiusura il 1° gennaio, a Pasqua e il 25 dicembre.
+L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeriggio e il giorno di chiusura settimanale, apre o chiude un singolo giorno e aggiunge le chiusure speciali. I valori iniziali vengono dal sito del museo:
+
+- inverno, dall'8 settembre al 30 giugno: 9:30-12:30 e 15:00-18:00, chiuso il lunedì;
+- festivi d'inverno: 10:00-12:00 e 16:00-18:00;
+- estate, dal 1° luglio al 7 settembre: 9:30-13:00 e 16:00-20:00, chiuso il lunedì tranne ad agosto;
+- chiuso il 1° gennaio, a Pasqua e il 25 dicembre.
 
 ## L'amministratore gestisce una prenotazione
 
-L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
+L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, scaricare il PDF con il QR code e darlo al gruppo, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
 
 ## L'amministratore gestisce guide e disponibilità
 
@@ -24,7 +29,7 @@ L'amministratore aggiunge, modifica o disattiva una guida, e imposta le lingue c
 
 ## L'amministratore gestisce prezzi e limiti
 
-L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi valori valgono per le nuove prenotazioni.
+L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi prezzi valgono per le nuove prenotazioni. I nuovi limiti valgono anche quando si modifica una prenotazione già fatta.
 
 ## L'amministratore consulta le statistiche
 

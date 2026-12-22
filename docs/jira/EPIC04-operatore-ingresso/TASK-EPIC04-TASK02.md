@@ -13,9 +13,8 @@
 **Criteri di accettazione**
 - Lo stesso QR code, scansionato due volte, consente un solo ingresso.
 - Un codice di un altro giorno viene rifiutato con il motivo "prenotazione di un altro giorno".
+- Un gruppo delle 10:00 entra alle 9:30, ma non alle 9:29.
 - Un codice delle 15:00 presentato alle 10:00 dello stesso giorno viene rifiutato con il motivo "prenotazione di un altro orario". Lo stesso vale per una visita già terminata.
 - Un codice di una prenotazione cancellata viene rifiutato con il motivo corrispondente.
 - L'interfaccia dell'operatore è in italiano.
 - L'interfaccia dell'operatore funziona su uno schermo da telefono senza scorrimento orizzontale.
-
-**Da decidere prima di iniziare**: con quanto anticipo un gruppo può entrare. Vedi «Cose ancora da analizzare» nel [PRD](../../prd/prd.md).

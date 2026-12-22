@@ -2,7 +2,7 @@
 
 ## Descrizione
 
-Tutto quello che fa il visitatore. Sceglie la lingua della visita e uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email.
+Tutto quello che fa il visitatore. Sceglie la lingua della visita e uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email. I suoi dati personali si eliminano 12 mesi dopo la visita.
 
 ## Obiettivo
 
@@ -15,6 +15,7 @@ Un visitatore completa da solo la prenotazione, dal proprio dispositivo e nella 
 - [TASK-EPIC02-TASK03](TASK-EPIC02-TASK03.md): Prenotazione di uno slot
 - [TASK-EPIC02-TASK04](TASK-EPIC02-TASK04.md): QR code e riepilogo
 - [TASK-EPIC02-TASK05](TASK-EPIC02-TASK05.md): Interfaccia visitatore responsive e multilingua
+- [TASK-EPIC02-TASK06](TASK-EPIC02-TASK06.md): Eliminazione dei dati personali dopo 12 mesi
 
 ## Dipendenze
 

@@ -2,7 +2,7 @@
 
 ## Descrizione
 
-Tutto quello che fa l'amministratore, dal computer e in italiano. Entra con il proprio accesso, definisce periodi, orari e chiusure, gestisce le guide e la loro disponibilità, imposta prezzi e limiti, e interviene sulle prenotazioni: le modifica o le cancella.
+Tutto quello che fa l'amministratore, dal computer e in italiano. Entra con il proprio accesso, definisce periodi, orari e chiusure, gestisce le guide e la loro disponibilità, imposta prezzi e limiti, interviene sulle prenotazioni, che crea, modifica o cancella, e consulta le statistiche.
 
 ## Obiettivo
 
@@ -15,6 +15,8 @@ Il museo governa calendario, guide e prenotazioni senza mai superare la disponib
 - [TASK-EPIC03-TASK03](TASK-EPIC03-TASK03.md): Gestione delle guide e della disponibilità
 - [TASK-EPIC03-TASK04](TASK-EPIC03-TASK04.md): Modifica e cancellazione delle prenotazioni
 - [TASK-EPIC03-TASK05](TASK-EPIC03-TASK05.md): Prezzi e limiti
+- [TASK-EPIC03-TASK06](TASK-EPIC03-TASK06.md): Elenco e creazione delle prenotazioni
+- [TASK-EPIC03-TASK07](TASK-EPIC03-TASK07.md): Statistiche
 
 ## Dipendenze
 
