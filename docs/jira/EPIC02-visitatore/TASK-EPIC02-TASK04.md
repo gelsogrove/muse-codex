@@ -13,6 +13,8 @@
 
 **Criteri di accettazione**
 - Due prenotazioni non hanno mai lo stesso QR code.
+- Il codice è casuale: da un codice non si può ricavare quello di un'altra prenotazione.
+- Il PDF non contiene email, telefono né il dettaglio delle tariffe.
 - Il riepilogo mostra codice, data, orario, totale e nome della guida.
 - Dal riepilogo il visitatore può scaricare il QR code in PDF.
 - Il riepilogo ricorda di scaricare il QR code e mostra telefoni ed email del museo.

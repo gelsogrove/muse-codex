@@ -2,7 +2,7 @@
 
 **Stato**: Da fare
 
-**Descrizione**: l'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi valori valgono per le nuove prenotazioni.
+**Descrizione**: l'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi prezzi valgono per le nuove prenotazioni. I nuovi limiti valgono anche quando si modifica una prenotazione già fatta.
 
 **Sotto-task**
 - Salvare nel database prezzi e limiti, con i valori iniziali del glossario.

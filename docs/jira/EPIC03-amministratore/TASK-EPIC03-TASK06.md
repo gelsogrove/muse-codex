@@ -14,8 +14,7 @@
 - Uno slot senza guide libere che parlano la lingua della visita viene rifiutato, anche all'amministratore.
 - Uno slot in un giorno o orario di chiusura, o con il limite di visite contemporanee raggiunto, viene rifiutato anche all'amministratore.
 - Un gruppo fuori dai limiti richiede una conferma esplicita. La stessa conferma inviata dalla prenotazione del visitatore non ha effetto.
+- Una prenotazione in un giorno già passato viene rifiutata.
 - Il totale è calcolato dal server con i prezzi attuali.
-- La prenotazione creata ha una guida assegnata e un QR code, come quelle dei visitatori.
-- Senza accesso da amministratore il server rifiuta sia l'elenco sia la creazione.
-
-**Da decidere prima di iniziare**: come si registra il pagamento di una prenotazione creata dall'amministratore, come il gruppo riceve il QR code, e se la data può essere passata. Vedi «Cose ancora da analizzare» nel [PRD](../../prd/prd.md).
+- La prenotazione creata ha una guida assegnata, risulta pagata e ha un QR code che l'amministratore può scaricare in PDF.
+- Senza accesso da amministratore il server rifiuta l'elenco, la creazione e lo scaricamento del PDF.

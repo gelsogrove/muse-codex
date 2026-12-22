@@ -21,7 +21,7 @@ L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeri
 
 ## L'amministratore gestisce una prenotazione
 
-L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
+L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, scaricare il PDF con il QR code e darlo al gruppo, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
 
 ## L'amministratore gestisce guide e disponibilità
 
@@ -29,7 +29,7 @@ L'amministratore aggiunge, modifica o disattiva una guida, e imposta le lingue c
 
 ## L'amministratore gestisce prezzi e limiti
 
-L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi valori valgono per le nuove prenotazioni.
+L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi prezzi valgono per le nuove prenotazioni. I nuovi limiti valgono anche quando si modifica una prenotazione già fatta.
 
 ## L'amministratore consulta le statistiche
 
