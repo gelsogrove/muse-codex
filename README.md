@@ -78,6 +78,8 @@ docker compose up --build
 
 I test end-to-end riusano i servizi già accesi: dopo una modifica al codice esegui prima `docker compose up --build`, altrimenti provano la versione vecchia.
 
+Su GitHub gli stessi controlli partono da soli a ogni pull request: sono in [verify.yml](.github/workflows/verify.yml).
+
 ## Problemi comuni
 
 - **Compose dice che una variabile manca:** aggiungila in `.env`.

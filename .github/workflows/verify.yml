@@ -1,0 +1,36 @@
+# The checks of /verify, on every pull request and on main.
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # A throwaway database that lives only during this run.
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci
+      POSTGRES_DB: ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      # Runs every unit test too.
+      - run: npm run test:coverage
+      - run: npx playwright install --with-deps chromium
+      # Playwright starts the services with Docker Compose.
+      - run: npm run test:e2e

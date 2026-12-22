@@ -4,7 +4,7 @@
 
 Il visitatore non ha un account.
 
-Consulta il calendario, sceglie uno slot, indica quante persone partecipano per ogni tariffa e inserisce nome, email e telefono del referente. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code e il nome della guida. Non riceve nessuna email.
+Sceglie la lingua della visita, consulta il calendario, sceglie uno slot, indica quante persone partecipano per ogni tariffa e inserisce nome, email e telefono del referente. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code e il nome della guida. Non riceve nessuna email.
 
 Non può modificare né annullare da solo una prenotazione: contatta il museo. Dalla schermata di conferma può scaricare il QR code in PDF: la schermata ricorda di farlo, perché non arriva nessuna email, e mostra i contatti del museo (0983 525263, 340 4759406, info@museocodexrossano.it). Se qualcosa cambia dopo la prenotazione, per esempio la guida, è il museo a contattarlo, e il QR code resta valido.
 

@@ -10,7 +10,8 @@ Note di lavoro sul livello agentico. Quello che è ancora da fare, e quando.
 
 ## Hook
 
-- Da decidere quando ci sarà codice: un hook che lancia il lint dopo ogni modifica in `frontend/`, e uno che blocca la lettura di `.env`.
+- Da decidere quando ci sarà codice: un hook che lancia il lint dopo ogni modifica in `frontend/`.
+- I permessi vietano a Claude di leggere `.env`, ma non a uno script lanciato con Bash: valutare un hook.
 
 ## Prima della produzione
 

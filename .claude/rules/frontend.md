@@ -87,7 +87,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 - Date, orari e numeri si formattano con la lingua dell'interfaccia (`Intl`), mai con formati scritti a mano.
 - I messaggi di errore dell'API arrivano come codici: è il frontend a tradurli.
 - Un test verifica che tutti i file di traduzione abbiano le stesse chiavi.
-- La lingua è quella del browser se è tra le cinque, altrimenti l'inglese. Non c'è un selettore della lingua.
+- La lingua dell'interfaccia è quella del browser se è tra le cinque, altrimenti l'inglese, e non c'è un selettore per cambiarla. La lingua della visita è un'altra cosa: è un campo della prenotazione.
 - L'area amministrativa è solo in italiano e non usa i file di traduzione.
 
 ## Test

@@ -62,8 +62,8 @@ export const LESSONS = [
     ],
     challenge: [
       "Fai una domanda sul PRD: <kbd>che lingua usa l'interfaccia?</kbd> Claude apre il file giusto e ti risponde.",
-      "Chiedigli di aggiungere qualcosa: <kbd>aggiungi ai requisiti che il visitatore può cambiare la lingua</kbd>. Il PRD dice che la lingua non si sceglie a mano: guarda come reagisce Claude.",
-      "Chiedi all'artifact, il canvas con i disegni delle schermate: <kbd>aggiungi alle schermate il selettore della lingua</kbd>. Il PRD decide, il disegno lo segue.",
+      "Chiedigli di aggiungere qualcosa: <kbd>aggiungi ai requisiti che il visitatore può cambiare la lingua dell'interfaccia</kbd>. Il PRD dice che quella lingua non si sceglie a mano: guarda come reagisce Claude.",
+      "Chiedi all'artifact, il canvas con i disegni delle schermate: <kbd>aggiungi alle schermate il selettore della lingua dell'interfaccia</kbd>. Il PRD decide, il disegno lo segue.",
     ],
     files: [
       "docs/prd/prd.md",

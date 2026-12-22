@@ -16,6 +16,5 @@ Oggi la visita guidata si prenota per telefono o per email.
 
 Queste cose non sono ancora decise.
 
-- Privacy: il visitatore deve accettare l'informativa quando prenota?
-- Periodo prenotabile: da oggi, fino a quale data si può prenotare?
-- Lingua della visita: come si decide? La sceglie il visitatore quando prenota, o è quella dell'interfaccia?
+- Privacy: il visitatore deve accettare l'informativa quando prenota? Da chiedere al museo, ricordando che la tariffa per le persone con disabilità rivela un dato sulla salute.
+- Lingue della visita: quali si possono scegliere? Le cinque dell'interfaccia, o tutte quelle parlate dalle guide?
