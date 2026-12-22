@@ -4,15 +4,16 @@ Gli hook sono comandi che Claude Code lancia da solo in momenti precisi del lavo
 
 ## guard-pr.sh
 
-Blocca `gh pr create` finché `/review` non ha dato due verdetti «passa» sul branch corrente. Si attiva prima di ogni comando Bash e lascia passare tutti gli altri.
+Blocca `gh pr create` finché `/review` non ha dato due verdetti «passa» sul branch indicato con `--head`. Il comando deve avere un solo `gh pr create` e un solo `--head`, altrimenti lo blocca: può girare in una cartella aperta su un altro branch. Se il testo della pull request li cita, mettilo in un file e usa `--body-file`. Si attiva prima di ogni comando Bash e lascia passare tutti gli altri.
 
-Il segno è il file `.git/review-passed`, con il nome del branch: lo scrive e lo cancella `/review`.
+Il segno è il valore `branch.<nome>.reviewed` nella configurazione locale di Git: lo scrive `/review`, vale in tutti i worktree e sparisce quando si elimina il branch.
 
 Limiti:
 
 - Il segno vale per il branch: se il codice cambia dopo la review, l'hook non se ne accorge.
 - Evita una dimenticanza, non un aggiramento: riconosce le forme comuni del comando, non tutte, e non copre le pull request aperte da GitHub o con altri strumenti.
 - Può bloccare anche un testo che cita il comando, per esempio un messaggio di commit.
+- Se `--head` manca ma ne compare uno altrove nel comando, con un branch già rivisto, il comando passa.
 
 ## guard-sensitive.sh
 
