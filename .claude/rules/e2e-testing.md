@@ -42,6 +42,7 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 
 ## 5. Dati di test
 
+- Stato: non c'è ancora un database di test, né un modo per riportarlo a uno stato noto. Il primo task con un flusso che salva dati li predispone, dopo aver chiesto conferma su come farlo.
 - Il database di test deve essere riportato a uno stato noto prima della suite, utilizzando dati seed fittizi.
 - Nessun dato reale di visitatori, nemmeno durante le prove.
 - Le credenziali devono arrivare da variabili d'ambiente o da un sistema sicuro di gestione dei segreti.

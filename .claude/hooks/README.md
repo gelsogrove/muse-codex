@@ -2,6 +2,17 @@
 
 Gli hook sono comandi che Claude Code lancia da solo in momenti precisi del lavoro di Claude. Si configurano in `.claude/settings.json`, nella sezione `hooks`.
 
+## guard-pr.sh
+
+Blocca `gh pr create` finché `/review` non ha dato due verdetti «passa» sul branch corrente. Si attiva prima di ogni comando Bash e lascia passare tutti gli altri.
+
+Il segno è il file `.git/review-passed`, con il nome del branch: lo scrive e lo cancella `/review`.
+
+Limiti:
+
+- Il segno vale per il branch: se il codice cambia dopo la review, l'hook non se ne accorge.
+- Evita una dimenticanza, non un aggiramento: non copre le pull request aperte da GitHub o con altri strumenti.
+
 ## guard-sensitive.sh
 
 ### Cosa fa

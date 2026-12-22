@@ -454,15 +454,15 @@ const CARDS = {
 const flow = (os) => [
   { name: "Prepara", who: "da solo",
     parts: [
-      { k: "pull", action: "git pull", note: "aggiorna il codice" },
-      { k: "task", action: "Jira \u00B7 plugin", note: "legge il task" },
+      { k: "pull", action: "git checkout main \u00B7 git pull", note: "parte dal codice aggiornato" },
+      { k: "task", action: "docs/jira/", note: "legge il task" },
       { k: "branch", action: "git checkout -b [NOMEBRANCH]", note: "crea il branch" },
     ],
     steps: [
       { on: [], solo: true, text: "Parte <kbd>/dev-orchestrator</kbd> con il task: l'orchestratore dirige il lavoro." },
-      { on: ["pull"], solo: true, text: "Da solo: aggiorna il codice con <kbd>git pull</kbd>." },
-      { on: ["task"], solo: true, text: "Da solo: legge il task di Jira con il plugin Atlassian (MCP)." },
-      { on: ["branch"], solo: true, text: "Da solo: crea il branch con <kbd>git checkout -b [NOMEBRANCH]</kbd>." },
+      { on: ["pull"], solo: true, text: "Da solo: torna su <code>main</code> e aggiorna il codice con <kbd>git pull</kbd>." },
+      { on: ["task"], solo: true, text: "Da solo: legge il task in <code>docs/jira/</code>, che qui simula Jira." },
+      { on: ["branch"], solo: true, text: "Da solo: crea il branch con <kbd>git checkout -b [NOMEBRANCH]</kbd> e segna il task «In corso»." },
     ] },
   { name: "Analizza", who: "con analyst",
     parts: [
@@ -500,7 +500,7 @@ const flow = (os) => [
       { on: ["s-go", "s"], text: "Passa le stesse informazioni all'agente <code>security-reviewer</code>, che controlla la sicurezza con la lista OWASP Top 10 e le librerie con <kbd>npm audit</kbd>." },
       { on: ["s", "s-ret"], text: "L'agente <code>security-reviewer</code> restituisce il verdetto: passa o non passa, con i problemi per gravità." },
       { on: ["card-review"], card: "review", solo: true, text: "Legge i due verdetti." },
-      { on: ["fix-go", "fix", "fix-ret"], text: "Se un verdetto è negativo, i problemi tornano all'agente <code>developer</code>, che li corregge; poi si rilanciano <kbd>/verify</kbd> e <kbd>/review</kbd>, finché i verdetti sono tutti e due positivi." },
+      { on: ["fix-go", "fix", "fix-ret"], text: "Se un verdetto è negativo, i problemi tornano all'agente <code>developer</code>, che li corregge; poi si rilanciano <kbd>/verify</kbd> e <kbd>/review</kbd>. Se dopo due giri un verdetto è ancora negativo, si ferma e chiede a te." },
       { on: ["card-funziona"], card: "funziona", text: "\u270B L'orchestratore si ferma e ti chiede: funziona? Provalo, poi rispondi sì o no." },
     ] },
   { name: "Consegna", who: "da solo",
@@ -510,7 +510,8 @@ const flow = (os) => [
       { k: "pr", action: "/create-pr", note: "push e pull request" },
     ],
     steps: [
-      { on: ["docs"], solo: true, text: "Da solo: se è cambiato un comportamento o l'installazione, usa la skill <code>update-docs</code>" + (os ? " e archivia la proposta con <kbd>/opsx:archive</kbd>." : ".") },
+      { on: [], solo: true, text: "Da solo: controlla i criteri di accettazione e la definition of done uno per uno, con una prova per ognuno. Se manca qualcosa, chiede a te." },
+      { on: ["docs"], solo: true, text: "Da solo: segna il task «Fatto»; se è cambiato un comportamento o l'installazione, usa la skill <code>update-docs</code>" + (os ? " e archivia la proposta con <kbd>/opsx:archive</kbd>." : ".") },
       { on: ["commit"], solo: true, text: "Lancia il comando <kbd>/commit</kbd>: prepara il messaggio." },
       { on: ["commit", "card-commit"], card: "commit", text: "\u270B Ti propone il messaggio e aspetta la tua conferma." },
       { on: ["pr"], solo: true, text: "Lancia il comando <kbd>/create-pr</kbd>: prepara titolo e testo." },

@@ -18,3 +18,4 @@ Queste cose non sono ancora decise.
 
 - Privacy: il visitatore deve accettare l'informativa quando prenota?
 - Periodo prenotabile: da oggi, fino a quale data si può prenotare?
+- Lingua della visita: come si decide? La sceglie il visitatore quando prenota, o è quella dell'interfaccia?

@@ -18,6 +18,7 @@ Questa configurazione è solo per lo sviluppo: non va usata in produzione.
 
 - Node.js 22.13 o successivo
 - Docker con `docker compose`
+- Per lavorare con Claude Code: `jq`, senza il quale gli hook bloccano ogni modifica ai file, e la CLI `openspec`, solo se usi lo spec-driven
 
 ### Primo avvio
 
@@ -80,7 +81,7 @@ I test end-to-end riusano i servizi già accesi: dopo una modifica al codice ese
 ## Problemi comuni
 
 - **Compose dice che una variabile manca:** aggiungila in `.env`.
-- **Il database dei test non esiste, o la password viene rifiutata:** il database si inizializza solo la prima volta. Per ricrearlo da zero, **cancellando tutti i dati locali**:
+- **La password del database viene rifiutata:** il database si inizializza solo la prima volta. Per ricrearlo da zero, **cancellando tutti i dati locali**:
 
   ```bash
   docker compose down -v
@@ -97,7 +98,7 @@ Il progetto è configurato per lavorare con Claude Code:
 - [Agenti](.claude/agents/): orchestrazione, analisi, sviluppo, revisione del codice e controllo di sicurezza. Per lavorare su un task: `/dev-orchestrator`.
 - [Skill](.claude/skills/): procedure che Claude usa da solo, come la creazione di un componente.
 - [Comandi](.claude/commands/): azioni che lanci tu con `/nome`, per esempio `/verify`, `/review` e `/dev-orchestrator`.
-- [Hook](.claude/hooks/README.md): controlli automatici sulle modifiche ai file `.env` e a `CLAUDE.md`.
+- [Hook](.claude/hooks/README.md): controlli automatici sulle modifiche ai file `.env` e a `CLAUDE.md`, e sull'apertura delle pull request.
 
 ```mermaid
 flowchart TD

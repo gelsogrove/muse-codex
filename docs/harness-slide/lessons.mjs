@@ -220,6 +220,7 @@ Questa regola vale per ...</pre>
     files: [
       ".claude/settings.json",
       ".claude/hooks/guard-sensitive.sh",
+      ".claude/hooks/guard-pr.sh",
       ".claude/hooks/README.md",
       ".husky/pre-commit",
       ".husky/pre-push",

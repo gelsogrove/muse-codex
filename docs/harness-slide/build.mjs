@@ -4,8 +4,8 @@
 //     npm run course
 // Build it once, without a server:
 //     node docs/harness-slide/build.mjs
-// Only Node is needed. The page is page.html, the texts of the lessons are in lessons.mjs.
-import { execFile } from 'node:child_process';
+// Only Node and Git are needed. The page is page.html, the texts of the lessons are in lessons.mjs.
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { basename, dirname, extname, join, resolve, sep } from 'node:path';
@@ -42,14 +42,17 @@ function front(name) {
   return data;
 }
 
-// Every file under a folder, as paths relative to the root, in the order of the path parts.
+// Only files known to Git enter the page: a personal rule or command must not be published by mistake.
+const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0'));
+
+// Every tracked file under a folder, as paths relative to the root, in the order of the path parts.
 function files(dir, test, deep = false) {
   const found = [];
   const walk = (current) => {
     for (const entry of readdirSync(join(ROOT, current), { withFileTypes: true })) {
       const path = `${current}/${entry.name}`;
       if (entry.isDirectory() && deep) walk(path);
-      else if (entry.isFile() && test(entry.name)) found.push(path);
+      else if (entry.isFile() && tracked.has(path) && test(entry.name)) found.push(path);
     }
   };
   if (existsSync(join(ROOT, dir))) walk(dir);
@@ -67,7 +70,7 @@ function inventory() {
       item(basename(path), 'vale su: ' + ((front(path).paths || []).length ? front(path).paths : ['tutti i file']).join(', '), path)),
     skills: readdirSync(join(ROOT, '.claude/skills'))
       .sort()
-      .filter((dir) => existsSync(join(ROOT, `.claude/skills/${dir}/SKILL.md`)))
+      .filter((dir) => tracked.has(`.claude/skills/${dir}/SKILL.md`))
       .map((dir) => item(dir, front(`.claude/skills/${dir}/SKILL.md`).description ?? '', `.claude/skills/${dir}/SKILL.md`)),
     agenti: agents
       .filter((path) => stem(path) !== 'orchestrator') // it has its own lesson
@@ -128,8 +131,14 @@ function keepFresh() {
 
 function serve(port = 8765) {
   const server = createServer((request, response) => {
-    const { pathname } = new URL(request.url, 'http://localhost');
-    const file = resolve(HERE, '.' + decodeURIComponent(pathname === '/' ? '/index.html' : pathname));
+    let file;
+    try {
+      const { pathname } = new URL(request.url, 'http://localhost');
+      file = resolve(HERE, '.' + decodeURIComponent(pathname === '/' ? '/index.html' : pathname));
+    } catch {
+      response.writeHead(400).end(); // malformed address
+      return;
+    }
     // only the files of this folder are served
     if (!file.startsWith(HERE + sep) || !existsSync(file) || !statSync(file).isFile()) {
       response.writeHead(404).end();
