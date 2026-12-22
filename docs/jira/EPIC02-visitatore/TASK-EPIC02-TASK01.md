@@ -5,7 +5,7 @@
 **Descrizione**: un gruppo deve avere un numero di partecipanti tra il minimo e il massimo configurati. L'amministratore può superare i limiti solo con conferma esplicita.
 
 **Sotto-task**
-- Validare il numero di partecipanti con i limiti configurati.
+- Validare il numero di partecipanti con i limiti configurati: 4 e 16 finché TASK-EPIC03-TASK05 non li rende modificabili.
 - Restituire un codice di errore del dominio, senza codici HTTP.
 - Gestire la conferma esplicita dell'amministratore fuori dai limiti.
 

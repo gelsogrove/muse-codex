@@ -88,7 +88,7 @@ export const LESSONS = [
     <p>Regole generali</p><pre>- Rules, skill, agenti, comandi, permessi e hook stanno in \`.claude/\`.
 - I requisiti sono in \`docs/prd/\`.
 - Commit e push solo dopo una conferma esplicita.</pre>
-    <p>Flusso di lavoro<small>✋ = aspetta il tuo ok</small></p><pre>Analisi → Piano ✋ → Unit Test → Codice → e2e → Review → Pull request</pre>
+    <p>Flusso di lavoro<small>✋ = aspetta il tuo ok</small></p><pre>Analisi → Piano ✋ → Codice con i test (TDD per la logica) → e2e → Review → Pull request</pre>
     <p>Quando è finito?</p><pre>✓ build   ✓ lint   ✓ test   ✓ copertura 80%
 ✓ review  ✓ sicurezza  ✓ documentazione  ✓ pull request</pre>
   </div>

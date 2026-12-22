@@ -17,9 +17,9 @@
 **Criteri di accettazione**
 - Uno slot senza guide libere che parlano la lingua scelta, o con il limite di visite contemporanee raggiunto, non è prenotabile.
 - Una data passata, o oltre 3 mesi da oggi, non è prenotabile.
-- Il visitatore può scegliere una lingua della visita diversa da quella dell'interfaccia.
+- Il visitatore sceglie la lingua della visita tra le cinque disponibili, anche diversa da quella dell'interfaccia.
 - Con dati validi, la prenotazione viene salvata come confermata con una guida assegnata.
-- Una quantità negativa o decimale, o una tariffa sconosciuta, viene rifiutata.
+- Il server rifiuta una quantità negativa o decimale, una tariffa sconosciuta e una lingua della visita fuori dalle cinque.
 - Un prezzo o un totale inviato dal client non cambia il totale della prenotazione.
 - Il prezzo salvato nella prenotazione non cambia quando il prezzo viene modificato dopo.
 - La tariffa per le persone con disabilità non compare nei log, negli indirizzi delle pagine né nel QR code.

@@ -30,7 +30,7 @@ Esegui i passi in ordine. Dopo ognuno dichiara lo stato: `FATTO`, `BLOCCATO` (co
 
 7. **Criteri di accettazione.** Fai una tabella con ogni criterio di accettazione del task e ogni voce della Definition of done di `CLAUDE.md`: stato (soddisfatto, parziale, mancante) e prova. Niente è soddisfatto senza prova: la copertura viene da `npm run test:coverage`, e una modifica alla struttura del database senza la sua migrazione è `mancante`. Se restano lacune, chiedimi come procedere.
 
-8. **Documentazione.** Se c'è un ID, porta lo stato del task a `Fatto`, nel suo file e in `docs/jira/README.md`. Usa la skill `update-docs` se è cambiato un comportamento o l'installazione. Se hai usato OpenSpec e tutti i suoi task sono completi, lancia `/opsx:archive`.
+8. **Documentazione.** Se c'è un ID, porta lo stato del task a `Fatto`, nel suo file e in `docs/jira/README.md`: varrà quando la pull request sarà unita. Usa la skill `update-docs` se è cambiato un comportamento o l'installazione. Se hai usato OpenSpec e tutti i suoi task sono completi, lancia `/opsx:archive`.
 
 9. **Commit.** Lancia `/commit`.
 

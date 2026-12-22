@@ -14,7 +14,7 @@ L'amministratore entra con le proprie credenziali e usa dal computer un'area sol
 
 ## L'operatore all'ingresso
 
-L'operatore entra con le proprie credenziali in un'applicazione sul telefono che serve solo alla scansione. Inquadra il QR code, oppure inserisce il codice a mano, vede se il gruppo può entrare e registra l'ingresso.
+L'operatore entra con le proprie credenziali in un'applicazione sul telefono, solo in italiano, che serve solo alla scansione. Inquadra il QR code, oppure inserisce il codice a mano, vede se il gruppo può entrare e registra l'ingresso.
 
 ## Le guide
 

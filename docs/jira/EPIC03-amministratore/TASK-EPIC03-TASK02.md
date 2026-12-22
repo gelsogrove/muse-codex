@@ -14,4 +14,5 @@
 - Nessuno slot compare in un giorno di chiusura settimanale o speciale.
 - Nessuno slot cade fuori dagli orari di apertura del periodo.
 - Dopo una chiusura di un giorno, quel giorno non è più prenotabile.
-- Un giorno che ha prenotazioni non si può chiudere.
+- Un giorno che ha prenotazioni future e non cancellate non si può chiudere.
+- Un cambio di orari o di chiusure che lascerebbe fuori una prenotazione futura e non cancellata viene rifiutato, e il messaggio elenca i giorni interessati.

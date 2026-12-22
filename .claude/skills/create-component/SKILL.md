@@ -37,7 +37,7 @@ Scrivi la scelta e il motivo nel riepilogo.
 
 - Nessun testo scritto direttamente nel componente.
 - Area visitatori: ogni testo visibile ha una chiave di traduzione, per esempio `booking.form.email`. Aggiungi la chiave a tutti e cinque i file di `frontend/src/i18n/` (`it`, `en`, `es`, `fr`, `de`). Una chiave mancante in una lingua è un errore. Se `frontend/src/i18n/` non esiste ancora, fermati e chiedi prima di predisporla.
-- Area admin: solo italiano, senza file di traduzione.
+- Area admin e area dell'operatore: solo italiano, senza file di traduzione.
 - I componenti condivisi ricevono i testi tramite prop.
 
 ## 6. Accessibilità e test

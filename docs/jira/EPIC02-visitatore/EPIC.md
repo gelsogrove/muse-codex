@@ -26,4 +26,4 @@ Pagamento reale, account del visitatore, modifica o annullamento da parte del vi
 
 ## Quando è completa
 
-Tutti i task dell'epica hanno stato "Fatto", cioè i loro criteri di accettazione sono verificati, e l'obiettivo qui sopra si può dimostrare.
+Tutti i task dell'epica hanno stato "Fatto" e l'obiettivo qui sopra si può dimostrare.
