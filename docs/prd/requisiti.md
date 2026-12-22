@@ -11,6 +11,7 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Il sistema non accetta prenotazioni oltre la disponibilità delle guide, oltre il limite di visite contemporanee o in giorni e orari di chiusura. Nemmeno l'amministratore può fare eccezioni.
 - Il sistema non invia email: la conferma è il riepilogo a video con il QR code, che il visitatore può scaricare in PDF.
 - I dati personali dei visitatori si eliminano 12 mesi dopo la visita.
+- Nel numero di partecipanti contano tutte le tariffe, anche quelle gratuite. Un gruppo di 0 persone è sempre rifiutato, anche con la conferma dell'amministratore.
 - Il totale di una prenotazione è la somma dei biglietti e della quota guida.
 - Una prenotazione creata dall'amministratore risulta pagata, come quelle dei visitatori. È lui a scaricare il PDF con il QR code e a darlo al gruppo.
 - Nemmeno l'amministratore può creare o spostare una prenotazione in un giorno già passato.

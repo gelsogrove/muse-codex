@@ -12,8 +12,12 @@
 
 **Criteri di accettazione**
 - Una modifica che porta il gruppo fuori dai limiti attuali richiede conferma esplicita.
+- Un gruppo di 0 persone viene rifiutato, anche con la conferma.
+- Il server rifiuta una quantità negativa, decimale o non numerica e una tariffa sconosciuta, anche con la conferma.
+- La conferma vale solo se è esplicita: un valore diverso da `true` non conta.
 - Una prenotazione non si può spostare in un giorno già passato.
 - Cancellando una prenotazione, la guida e lo slot tornano disponibili.
 - Dopo una modifica, per esempio della guida, lo stesso QR code resta valido.
 - Il nuovo totale usa i prezzi fissati nella prenotazione, non quelli attuali.
 - La modifica mostra il totale precedente, quello nuovo e la differenza, senza registrare rimborsi né incassi.
+- Senza accesso da amministratore il server rifiuta la modifica e la cancellazione.

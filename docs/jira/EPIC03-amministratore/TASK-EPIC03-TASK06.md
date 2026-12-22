@@ -14,6 +14,9 @@
 - Uno slot senza guide libere che parlano la lingua della visita viene rifiutato, anche all'amministratore.
 - Uno slot in un giorno o orario di chiusura, o con il limite di visite contemporanee raggiunto, viene rifiutato anche all'amministratore.
 - Un gruppo fuori dai limiti richiede una conferma esplicita. La stessa conferma inviata dalla prenotazione del visitatore non ha effetto.
+- Un gruppo di 0 persone viene rifiutato, anche con la conferma.
+- Il server rifiuta una quantità negativa, decimale o non numerica e una tariffa sconosciuta, anche con la conferma.
+- La conferma vale solo se è esplicita: un valore diverso da `true` non conta.
 - Una prenotazione in un giorno già passato viene rifiutata.
 - Il totale è calcolato dal server con i prezzi attuali.
 - La prenotazione creata ha una guida assegnata, risulta pagata e ha un QR code che l'amministratore può scaricare in PDF.

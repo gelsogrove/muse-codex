@@ -245,7 +245,7 @@ Questa regola vale per ...</pre>
       <p>La cartella si sposta in <code>openspec/changes/archive/&lt;data&gt;-&lt;nome&gt;/</code>. Le regole nuove entrano in <code>openspec/specs/</code>.</p>
       <p><i><code>specs/</code> descrive sempre il sistema com'è oggi.</i></p></div>
   </div>
-  <p style='margin-top:10px'>Nel progetto è già successo una volta: <code>openspec/changes/archive/2026-12-20-end-to-end-skeleton/</code>, da cui sono nate le specifiche in <code>openspec/specs/</code>.</p>
+  <p style='margin-top:10px'>Nel progetto è già successo. La prima volta è <code>openspec/changes/archive/2026-12-20-end-to-end-skeleton/</code>, da cui sono nate le prime specifiche in <code>openspec/specs/</code>.</p>
 </div></div>`,
     what: "Un modo di lavorare: prima si scrive cosa fare, poi si scrive il codice. Qui lo applica <b>OpenSpec</b>, uno strumento a riga di comando esterno a Claude Code. Ogni modifica nasce come proposta, design e lista di task; quando è finita viene archiviata, e le specifiche in <code>openspec/specs/</code> restano come memoria del progetto.",
     when: "Prima di scrivere codice: <kbd>/opsx:propose</kbd>, poi <kbd>/opsx:apply</kbd>, infine <kbd>/opsx:archive</kbd>. In <kbd>/dev-orchestrator</kbd> è una scelta: il comando chiede se vuoi usarlo.",
