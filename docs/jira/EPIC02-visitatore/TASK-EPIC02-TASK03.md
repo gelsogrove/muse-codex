@@ -8,6 +8,7 @@
 - Mostrare nel calendario solo gli slot prenotabili nella lingua della visita scelta, da oggi fino a 3 mesi.
 - Raccogliere lingua della visita, nome, email, telefono e partecipanti per tariffa.
 - Validare nel backend i partecipanti per tariffa: solo numeri interi da 0 in su e solo tariffe conosciute.
+- Applicare i limiti dei partecipanti con il controllo di TASK-EPIC02-TASK01, senza possibilità di conferma.
 - Calcolare prezzi e totale sul server con il calcolo di TASK-EPIC02-TASK02, senza accettarli dal client.
 - Salvare nella prenotazione i partecipanti e i prezzi unitari di ogni tariffa.
 - Eseguire il pagamento simulato e registrarne lo stato nella prenotazione.
@@ -19,7 +20,9 @@
 - Una data passata, o oltre 3 mesi da oggi, non è prenotabile.
 - Il visitatore sceglie la lingua della visita tra le cinque disponibili, anche diversa da quella dell'interfaccia.
 - Con dati validi, la prenotazione viene salvata come confermata con una guida assegnata.
-- Il server rifiuta una quantità negativa o decimale, una tariffa sconosciuta e una lingua della visita fuori dalle cinque.
+- Il server rifiuta una quantità negativa, decimale o non numerica, una tariffa sconosciuta e una lingua della visita fuori dalle cinque.
+- Il server rifiuta un gruppo fuori dai limiti, anche se la richiesta contiene una conferma.
+- Il server rifiuta un gruppo di 0 persone.
 - Un prezzo o un totale inviato dal client non cambia il totale della prenotazione.
 - Il prezzo salvato nella prenotazione non cambia quando il prezzo viene modificato dopo.
 - La tariffa per le persone con disabilità non compare nei log, negli indirizzi delle pagine né nel QR code.

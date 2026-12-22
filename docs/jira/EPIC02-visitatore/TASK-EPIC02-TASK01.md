@@ -1,6 +1,6 @@
 # TASK-EPIC02-TASK01: Limiti dei partecipanti per gruppo
 
-**Stato**: Da fare
+**Stato**: Fatto
 
 **Descrizione**: un gruppo deve avere un numero di partecipanti tra il minimo e il massimo configurati. L'amministratore può superare i limiti solo con conferma esplicita.
 
