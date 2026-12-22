@@ -18,3 +18,4 @@ Queste cose non sono ancora decise.
 
 - Privacy: il visitatore deve accettare l'informativa quando prenota? Da chiedere al museo, ricordando che la tariffa per le persone con disabilità rivela un dato sulla salute.
 - Lingue della visita: quali si possono scegliere? Le cinque dell'interfaccia, o tutte quelle parlate dalle guide?
+- Modifica di una prenotazione dopo un cambio di prezzi: valgono i prezzi della prenotazione originale o quelli nuovi?
