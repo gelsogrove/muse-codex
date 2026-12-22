@@ -70,7 +70,7 @@ function inventory() {
       item(basename(path), 'vale su: ' + ((front(path).paths || []).length ? front(path).paths : ['tutti i file']).join(', '), path)),
     skills: readdirSync(join(ROOT, '.claude/skills'))
       .sort()
-      .filter((dir) => tracked.has(`.claude/skills/${dir}/SKILL.md`))
+      .filter((dir) => tracked.has(`.claude/skills/${dir}/SKILL.md`) && existsSync(join(ROOT, `.claude/skills/${dir}/SKILL.md`)))
       .map((dir) => item(dir, front(`.claude/skills/${dir}/SKILL.md`).description ?? '', `.claude/skills/${dir}/SKILL.md`)),
     agenti: agents
       .filter((path) => stem(path) !== 'orchestrator') // it has its own lesson

@@ -213,7 +213,7 @@ Questa regola vale per ...</pre>
     title: "Hook",
     tag: "Uno script che parte da solo a un evento",
     inv: "hook",
-    what: "Un comando collegato a un evento di Claude Code. Qui, prima di ogni <code>Edit</code> o <code>Write</code> parte <code>guard-sensitive.sh</code>, che blocca le modifiche ai file <code>.env</code> e a <code>CLAUDE.md</code>.",
+    what: "Un comando collegato a un evento di Claude Code. Qui, prima di ogni <code>Edit</code> o <code>Write</code> parte <code>guard-sensitive.sh</code>, che blocca le modifiche ai file <code>.env</code> e a <code>CLAUDE.md</code>. Prima di ogni <code>Bash</code> parte <code>guard-pr.sh</code>, che ferma una pull request aperta senza review.",
     when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push.",
     warn: "Se manca <code>jq</code> lo script blocca comunque: meglio fermarsi che lasciar passare. Un exit 1 invece non bloccherebbe.",
     tip: ["Chiedi a Claude di scrivere in <code>.env</code>: l'hook lo ferma."],

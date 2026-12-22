@@ -3,8 +3,9 @@
 # /review writes the branch name in .git/review-passed when both verdicts pass.
 # Exit code 2 blocks the tool call and sends the message to Claude.
 
-# Only a real call counts, not a text that mentions the command.
-grep -qE '("command": ?"|[;&|] *|\\n *)gh pr create' || exit 0
+# Matches the raw JSON, so that jq is not needed. When in doubt it blocks:
+# a text that contains the command, such as a commit message, may match too.
+grep -qE '("command": ?"|\\n|[;&|(]|then|do|else) *([A-Za-z_]+=[^ ]* +)*gh +(-R +[^ ]+ +)?pr +(create|new)' || exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 2
 branch=$(git branch --show-current)

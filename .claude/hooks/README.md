@@ -11,7 +11,8 @@ Il segno è il file `.git/review-passed`, con il nome del branch: lo scrive e lo
 Limiti:
 
 - Il segno vale per il branch: se il codice cambia dopo la review, l'hook non se ne accorge.
-- Evita una dimenticanza, non un aggiramento: non copre le pull request aperte da GitHub o con altri strumenti.
+- Evita una dimenticanza, non un aggiramento: riconosce le forme comuni del comando, non tutte, e non copre le pull request aperte da GitHub o con altri strumenti.
+- Può bloccare anche un testo che cita il comando, per esempio un messaggio di commit.
 
 ## guard-sensitive.sh
 
@@ -74,7 +75,7 @@ Requisiti: `jq` installato (`brew install jq`).
 ### Limiti
 
 - Non copre i comandi Bash: `echo x > .env` non viene fermato da questo hook. Per la lettura di `.env` ci sono le regole di permessi.
-- Non protegge sé stesso: `.claude/settings.json` e lo script `guard-sensitive.sh` non sono nella lista, quindi Claude può modificarli con Edit e Write.
+- Non protegge sé stesso: `.claude/settings.json` e gli script degli hook non sono nella lista, quindi Claude può modificarli con Edit e Write.
 - Non copre le modifiche fatte a mano nell'editor.
 - Per proteggere altri file, si aggiunge il pattern nella lista `case` dello script.
 
@@ -84,4 +85,4 @@ Riavvia la sessione di Claude Code e chiedi a Claude di modificare `.env.local`.
 
 ### Come disattivare
 
-Rimuovi la voce `PreToolUse` dalla sezione `hooks` di `.claude/settings.json`. Fallo tu: togliere un controllo è una decisione dell'utente, e l'hook non protegge quel file.
+In `.claude/settings.json`, sotto `PreToolUse`, rimuovi solo la voce con `matcher` `Edit|Write`: l'altra è di `guard-pr.sh`. Fallo tu: togliere un controllo è una decisione dell'utente, e l'hook non protegge quel file.
