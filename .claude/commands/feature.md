@@ -1,15 +1,15 @@
 ---
-description: Plans a feature from a task in docs/jira/ or from free text, together with the PRD, before writing code
-argument-hint: task ID in docs/jira/ or a free-text description
+description: Pianifica una funzionalità da un task in docs/jira/ o da testo libero, insieme al PRD, prima di scrivere codice
+argument-hint: ID del task in docs/jira/ oppure una descrizione libera
 ---
 
-Before writing any code for: $ARGUMENTS
+Prima di scrivere codice per: $ARGUMENTS
 
-1. If the argument is a task ID, find the task under `docs/jira/` and read its description, subtasks and acceptance criteria. If it is not there, read it with the Atlassian tool if it is connected; otherwise say so and ask the user to paste it.
-2. If the argument is free text, use it as it is.
-3. Read `docs/prd/utenti.md`, `docs/prd/flussi.md`, `docs/prd/modello.md` and `docs/prd/requisiti.md`.
-4. Identify the rules, terms and flows the feature touches.
-5. Point out anything unclear, in the task or in the PRD, without inventing it: ask the user.
-6. Propose a plan: files to create or change, tests to write, agents to run at the end.
+1. Se l'argomento è l'ID di un task, cercalo in `docs/jira/` e leggi descrizione, sotto-task e criteri di accettazione. Se non c'è, leggilo con lo strumento Atlassian se è collegato; altrimenti dillo e chiedi all'utente di incollarlo.
+2. Se l'argomento è un testo libero, usalo così com'è.
+3. Leggi `docs/prd/ruoli.md`, `docs/prd/flussi.md`, `docs/prd/glossario.md` e `docs/prd/requisiti.md`.
+4. Individua le regole, i termini e i flussi che la funzionalità tocca.
+5. Segnala ciò che non è chiaro, nel task o nel PRD, senza inventarlo: chiedi all'utente.
+6. Proponi un piano: file da creare o modificare, test da scrivere, agenti da avviare alla fine.
 
-Do not write code until the user approves the plan.
+Non scrivere codice finché l'utente non approva il piano.

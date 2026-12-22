@@ -2,7 +2,7 @@
 
 ## Descrizione
 
-Tutto quello che fa il visitatore. Sceglie la lingua, sceglie uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email.
+Tutto quello che fa il visitatore. Sceglie la lingua della visita e uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email.
 
 ## Obiettivo
 

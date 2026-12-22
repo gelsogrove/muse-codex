@@ -3,7 +3,7 @@ import { createPool, createPostgresPing } from './adapters/outbound/postgres/pos
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  throw new Error('DATABASE_URL is not set: see docs/setup.md');
+  throw new Error('DATABASE_URL is not set: see README.md');
 }
 
 const port = Number(process.env.PORT ?? 3000);

@@ -1,15 +1,19 @@
-# Regole del sistema
+# Requisiti
 
-Le regole che il sistema deve rispettare, così come sono state decise. Il significato dei termini è in [modello.md](modello.md).
+Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 
-Una prenotazione ha sempre un numero di partecipanti tra il minimo e il massimo configurati, e l'amministratore può superarli solo dopo una conferma esplicita. Il sistema non accetta prenotazioni oltre la disponibilità delle guide né oltre il limite di visite contemporanee, né in giorni o orari di chiusura. Su questo nemmeno l'amministratore può fare eccezioni. Ogni gruppo ha una guida assegnata, e una guida conduce un solo gruppo per slot.
+- La lingua dell'interfaccia parte da quella del browser, se è tra italiano, inglese, spagnolo, francese e tedesco; altrimenti parte dall'inglese. Il visitatore NON può cambiarla.
 
-Se si disattiva una guida che ha prenotazioni future, il sistema le riassegna ad altre guide libere; se per uno slot non c'è alternativa, la disattivazione viene rifiutata. Quando una prenotazione cambia, il sistema non avvisa il visitatore: è il museo a farlo, con i recapiti del referente.
-
-Il QR code è univoco e permette un solo ingresso. Il gruppo entra se la prenotazione è confermata, nella data e nello slot giusti, con il pagamento risolto. Amministratore e operatore entrano con le proprie credenziali. L'operatore può solo scansionare e registrare gli ingressi: non accede all'area amministrativa.
-
-Il pagamento è simulato nella prima versione: nessuna transazione reale, ma il suo stato è registrato nella prenotazione.
-
-L'interfaccia per i visitatori è in italiano, inglese, spagnolo, francese e tedesco. I testi delle cinque lingue sono preparati nel progetto e rivisti dal museo prima della pubblicazione. L'area amministrativa è solo in italiano e si usa da computer.
-
-Il sistema non invia email: la conferma è il riepilogo a video con il QR code. I dati personali dei visitatori si eliminano 12 mesi dopo la visita.
+- Il visitatore può prenotare da oggi fino a 3 mesi.
+- Il visitatore sceglie la lingua della visita quando prenota: può essere diversa da quella dell'interfaccia.
+- Il QR code è univoco e permette un solo ingresso.
+- Il gruppo entra solo se la prenotazione è confermata, nella data e nello slot giusti, con il pagamento risolto.
+- Il sistema non accetta prenotazioni oltre la disponibilità delle guide, oltre il limite di visite contemporanee o in giorni e orari di chiusura. Nemmeno l'amministratore può fare eccezioni.
+- Il sistema non invia email: la conferma è il riepilogo a video con il QR code, che il visitatore può scaricare in PDF.
+- I dati personali dei visitatori si eliminano 12 mesi dopo la visita.
+- Il totale di una prenotazione è la somma dei biglietti e della quota guida.
+- Se una modifica dell'amministratore cambia il totale, in questa prima versione il sistema mostra solo la differenza, senza rimborsi né incassi.
+- Il pagamento è simulato in questa prima versione: quello reale si collegherà dopo, senza riscrivere la prenotazione.
+- L'interfaccia per i visitatori funziona su smartphone, tablet e computer.
+- I testi delle cinque lingue li rivede il museo prima della pubblicazione.
+- Un giorno che ha prenotazioni non si può chiudere.

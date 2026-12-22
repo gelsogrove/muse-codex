@@ -1,10 +1,10 @@
 # Flussi
 
-I termini sono definiti in [modello.md](modello.md).
+I termini sono definiti nel [glossario](glossario.md).
 
 ## Il visitatore prenota una visita
 
-Il visitatore apre il calendario e vede gli slot prenotabili. Sceglie uno slot, indica quante persone partecipano per ogni tariffa e vede il totale. Inserisce i dati del referente e completa il pagamento simulato. Il sistema controlla i limiti dei partecipanti e la disponibilità dello slot. Se tutto è in regola, salva la prenotazione, assegna una guida e mostra il riepilogo con il QR code e il nome della guida. Se lo slot si è esaurito nel frattempo, la prenotazione non viene accettata.
+Il visitatore sceglie la lingua della visita, apre il calendario e vede gli slot prenotabili in quella lingua. Sceglie uno slot, indica quante persone partecipano per ogni tariffa e vede il totale. Inserisce i dati del referente e completa il pagamento simulato. Il sistema controlla i limiti dei partecipanti e la disponibilità dello slot. Se tutto è in regola, salva la prenotazione, assegna una guida che parla la lingua della visita e mostra il riepilogo con il nome della guida e il QR code, che il visitatore può scaricare in PDF. Se lo slot si è esaurito nel frattempo, la prenotazione non viene accettata.
 
 ## Il gruppo entra alla visita
 
@@ -16,11 +16,11 @@ L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeri
 
 ## L'amministratore gestisce una prenotazione
 
-L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente e quello nuovo. Può anche cancellarla. Se lo slot non ha guide libere, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
+L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
 
 ## L'amministratore gestisce guide e disponibilità
 
-L'amministratore aggiunge, modifica o disattiva una guida, e imposta in quali slot è disponibile. Se la guida disattivata ha prenotazioni future, il sistema prova a riassegnarle ad altre guide libere. Se per uno slot non c'è alternativa, rifiuta la disattivazione e indica gli slot interessati.
+L'amministratore aggiunge, modifica o disattiva una guida, e imposta le lingue che parla e gli slot in cui è disponibile. Se la guida disattivata ha prenotazioni future, il sistema prova a riassegnarle ad altre guide libere che parlano la lingua della visita. Se per uno slot non c'è alternativa, rifiuta la disattivazione e indica gli slot interessati.
 
 ## L'amministratore gestisce prezzi e limiti
 

@@ -12,32 +12,38 @@ Applicazione web per la gestione delle prenotazioni delle visite guidate di un m
 - Unit Testing: Jest
 - E2E Testing: Playwright
 
-## RULES
+## REGOLE GENERALI
 
-- Quando parli con me salutami per nome , mi chiamo Andrea
 - Quando parli con me parla in Italiano ma i commenti nel codice scrivili in inglese
-- Gli Skill sono definiti in `.claude/skills/`.
-- Le regole specifiche di frontend e backend sono in `.claude/rules/`
-- Gli agenti specializzati sono definiti in `.claude/agents/`.
-- La documentazione tecnica del progetto deve essere mantenuta in `docs/`. Struttura e formato sono in `.claude/rules/docs.md`.
-- Le strategie e le regole relative all'utilizzo dei mock nei test sono definite in `.claude/rules/`.
+- Rules, skill, agenti, comandi, permessi e hook stanno in `.claude/`.
+- I requisiti sono in `docs/prd/`.
+- Ciò che è già realizzato è descritto in `openspec/specs/`. Se si contraddice con i requisiti, chiedi sempre.
+- La documentazione tecnica sta in `docs/`.
 - Prima di modificare il codice, analizza la struttura esistente e le dipendenze coinvolte.
-- Non introdurre funzionalità o dipendenze non richieste.
-- Evita codice duplicato, funzioni inutilizzate e file temporanei.
+- KISS: fai la cosa più semplice che funziona. Niente file, opzioni o spiegazioni in più se non servono.
+- Non introdurre funzionalità o dipendenze non richieste, né codice duplicato o funzioni inutilizzate.
 - Non modificare i test per farli passare: correggi il codice. Modifica i test solo previa autorizzazione.
-- Ogni modifica alla struttura del database deve prevedere la relativa migration.
-- Password, chiavi API e stringhe di connessione stanno solo nel file `.env`, che non va mai committato.
-- Nel repository c'è solo `.env.example`, con i nomi delle variabili e valori fittizi. Non leggere né stampare MAI `.env`.
-- Se la modifica cambia il modo di installare l'applicazione, aggiorna `README.md` nello stesso lavoro.
+- I segreti stanno solo in `.env`, che non va mai committato. Non leggere né stampare MAI `.env`. Nel repository c'è solo `.env.example`, con valori fittizi.
+- File temporanei e script di prova si scrivono nella cartella temporanea della sessione e si cancellano a fine lavoro. Gli script che servono davvero restano e si documentano.
+- Commit e push solo dopo una conferma esplicita. Le pull request usano `.github/PULL_REQUEST_TEMPLATE.md`.
+- Se una mia richiesta contraddice un requisito già scritto in docs/prd/, non modificare il file: cita il requisito (file e riga), spiega il conflitto e aspetta la mia conferma esplicita.
+
+## FLUSSO DI LAVORO
+
+Ogni task ha il suo branch e finisce con una pull request:
+Analisi → Piano ✋ → Unit Test → Codice → e2e → Review → Pull request ✋
+
+Se l'utente chiede lo spec-driven, prepara il piano con OpenSpec (`/opsx:propose`).
 
 ## DEFINITION OF DONE
 
-- Un lavoro è finito quando `npm run build` e `npm run test:unit` e `npm run test:e2e` e `npm run lint` passano.
-- Un lavoro è finito quando l'agente `code-reviewer` da il lascia passare
-- Un lavoro è finito quando l'agente `security-reviewer` da il lascia passare
-- La documentazione deve essere aggiornaata `docs/`
-- La documentazione `Swagger` deve essere aggiornata per ogni modifica alle API.
-- Test coverage `80%` sia per FE che per BE
-- la feature sviluppata rispetta gli `Acceptance Criteria del task`
-- Ogni modifica alla struttura del database deve includere la relativa migration.
-- Ogni Pull Request deve utilizzare il template definito in `.github/PULL_REQUEST_TEMPLATE.md`
+Un lavoro è finito solo quando:
+
+- `npm run build`, `npm run lint`, `npm run test:unit` e `npm run test:e2e` passano
+- la copertura dei test è almeno `80%`, sia per FE sia per BE (`npm run test:coverage`)
+- la funzionalità rispetta gli `Acceptance Criteria` del task
+- gli agenti `code-reviewer` e `security-reviewer` danno il via libera
+- la documentazione `Swagger` è aggiornata, se cambiano le API
+- `docs/` e `README.md` sono aggiornati (skill `update-docs`)
+- se hai usato OpenSpec, la modifica è archiviata (`/opsx:archive`) e `openspec/specs/` è aggiornato
+- la pull request è aperta con il template.

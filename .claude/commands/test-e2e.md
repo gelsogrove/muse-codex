@@ -1,7 +1,7 @@
 ---
-description: Runs the Playwright end-to-end tests and reports the real result
+description: Lancia i test end-to-end di Playwright e riporta il risultato vero
 ---
 
-Run `npm run test:e2e` from the project root.
+Lancia `npm run test:e2e` dalla radice del progetto.
 
-Report the real result: how many tests pass and how many fail. For each failure give the spec and the step where it stopped, and use the Playwright trace, if available, to find the cause. If the script does not exist, report it as an error. Do not rerun a test until it passes: an intermittent test must be analysed.
+Riporta il risultato vero: quanti test passano e quanti falliscono. Per ogni fallimento indica lo spec e il passo in cui si è fermato e usa la trace di Playwright, se c'è, per trovare la causa. Se lo script non esiste, segnalalo come errore. Non rilanciare un test finché passa: un test intermittente va analizzato.

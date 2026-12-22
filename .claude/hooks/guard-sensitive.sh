@@ -19,11 +19,15 @@ if [ -z "$f" ]; then
   exit 2
 fi
 
-case "$f" in
+# macOS ignores the case of file names: claude.md and CLAUDE.md are the same file.
+case "$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')" in
   *.env.example)
     exit 0 ;;
   *.env|*.env.*)
     echo "Modifica bloccata a file sensibile: $f. Questi file li modifica solo l'utente." >&2
+    exit 2 ;;
+  claude.md|*/claude.md)
+    echo "Modifica bloccata: $f contiene le istruzioni del progetto e lo modifica solo l'utente. Proponi il testo in chat." >&2
     exit 2 ;;
 esac
 

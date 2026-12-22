@@ -1,6 +1,6 @@
 # TASK-EPIC01-TASK01: Scheletro end-to-end (hello world)
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: prima di qualunque funzionalità, il progetto deve girare dall'inizio alla fine. Frontend, backend e database partono in Docker, e una chiamata attraversa tutti e tre. È la base su cui si costruiscono gli altri task.
 
@@ -10,7 +10,7 @@
 - Creare `frontend/` con una pagina che chiama `/health` e mostra il risultato.
 - Creare `.env.example` con le variabili necessarie, senza segreti reali.
 - Aggiungere al `package.json` gli script `build`, `lint`, `test:unit` e `test:e2e`.
-- Aggiornare `docs/setup.md` con i passi per avviare il progetto.
+- Aggiornare `README.md` con i passi per avviare il progetto.
 
 **Criteri di accettazione**
 - `docker compose up` avvia i tre servizi senza errori.

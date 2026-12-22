@@ -1,13 +1,14 @@
 ---
-description: Prepares a pull request with the repository template, after confirmation
+description: Prepara una pull request con il template del repository, dopo la tua conferma
 ---
 
-Prepare a pull request for the changes of the current branch.
+Prepara una pull request con le modifiche del branch corrente.
 
-1. If the current branch is `main`, stop and ask.
-2. If there are uncommitted changes that belong to the PR, ask whether to include them.
-3. Fill in the template in `.github/PULL_REQUEST_TEMPLATE.md`: every relevant section, with no box or field left empty without a reason. Copy the acceptance criteria from the task.
-4. Show the draft title and body and wait for explicit confirmation. The confirmation covers both the push and the PR.
-5. Only after confirmation: `git push -u origin <branch>`, then `gh pr create --base main` with the approved body. If the pre-push hook blocks the push, report it. Never use `--no-verify`.
+1. Se il branch corrente è `main`, fermati e chiedi.
+2. Se ci sono modifiche non committate che fanno parte della PR, chiedi se includerle.
+3. Compila il template in `.github/PULL_REQUEST_TEMPLATE.md`: ogni sezione pertinente, senza lasciare caselle o campi vuoti senza motivo. Copia i criteri di accettazione dal task. In «Tipo di modifica» tieni solo le opzioni che valgono, già spuntate, e cancella le altre.
+4. Quando il lavoro viene da un task in `docs/jira/`, il titolo è `<TASK-ID>: <titolo del task>`, per esempio `TASK-EPIC01-TASK01: Scheletro end-to-end (hello world)`.
+   Mostra la bozza di titolo e testo e aspetta una conferma esplicita. La conferma vale sia per il push sia per la PR.
+5. Solo dopo la conferma: `git push -u origin <branch>`, poi `gh pr create --base main` con il testo approvato. Se l'hook pre-push blocca il push, segnalalo. Non usare mai `--no-verify`.
 
-End the PR body with Claude's attribution line.
+Termina il testo della PR con la riga di attribuzione di Claude.

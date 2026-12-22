@@ -1,19 +1,13 @@
+import type { Pool } from 'pg';
 import { createPool, createPostgresPing } from './postgresPing';
-
-function testDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL_TEST;
-  if (!url) {
-    throw new Error('DATABASE_URL_TEST is not set: see docs/setup.md');
-  }
-  return url;
-}
 
 describe('PostgreSQL ping', () => {
   it('resolves when the database answers', async () => {
-    const pool = createPool(testDatabaseUrl());
+    // A fake client: the real database is covered by the end-to-end test.
+    const query = jest.fn().mockResolvedValue({ rows: [] });
 
-    await expect(createPostgresPing(pool).ping()).resolves.toBeUndefined();
-    await pool.end();
+    await expect(createPostgresPing({ query } as unknown as Pool).ping()).resolves.toBeUndefined();
+    expect(query).toHaveBeenCalledWith('SELECT 1');
   });
 
   it('rejects and logs the reason when the database is not reachable', async () => {

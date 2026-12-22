@@ -8,6 +8,7 @@
       "Bash(git log *)"
     ],
     "deny": [
+      "Read(./.env)",
       "Read(./.env.local)",
       "Read(./.env.production)",
       "Read(./.env.development)",
@@ -23,6 +24,15 @@
           {
             "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-sensitive.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-pr.sh\""
           }
         ]
       }
