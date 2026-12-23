@@ -1,0 +1,58 @@
+@use '../../styles/abstracts/variables' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: $space-element;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+  width: 100%;
+  max-width: $card-width;
+  padding: $space-card;
+  background: $color-surface;
+  border: $border-width solid $color-border;
+  border-radius: $radius-card;
+  // A long user name must not widen the card.
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-title;
+  font-weight: $font-weight-strong;
+  line-height: $line-height-title;
+}
+
+.text {
+  margin: 0;
+}
+
+.alert {
+  margin: 0;
+  padding-left: $space-field;
+  border-left: $alert-bar-width solid $color-accent;
+  font-weight: $font-weight-label;
+}
+
+.secondaryButton {
+  height: $button-secondary-height;
+  background: $color-surface;
+  color: $color-text;
+  border: $border-width solid $color-control-border;
+  border-radius: $radius-button;
+  font: inherit;
+  font-weight: $font-weight-strong;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: $opacity-disabled;
+    cursor: default;
+  }
+}

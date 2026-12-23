@@ -23,7 +23,7 @@ Scrivi la scelta e il motivo nel riepilogo.
 
 - `<Nome>.tsx`: un componente funzionale con Hook. Un componente per file, nome in PascalCase.
 - `<Nome>.test.tsx`: i test (passo 6), nello stesso lavoro.
-- `<Nome>.module.scss`: solo se il componente ha bisogno di stile. Usa soltanto le variabili di `frontend/src/styles/abstracts/`, nessun valore scritto a mano. Se SCSS non è ancora predisposto (mancano il pacchetto `sass` o quella cartella), fermati e chiedi prima di predisporlo.
+- `<Nome>.module.scss`: solo se il componente ha bisogno di stile. Usa soltanto le variabili di `frontend/src/styles/abstracts/`, nessun valore scritto a mano. Se manca una variabile, aggiungila lì.
 
 ## 4. Definisci le prop
 
