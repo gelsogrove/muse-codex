@@ -1,6 +1,6 @@
 # TASK-EPIC03-TASK01: Accesso dell'amministratore
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: l'amministratore entra nell'area riservata con il proprio accesso. Senza accesso nessuna funzione amministrativa è utilizzabile.
 

@@ -24,6 +24,8 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
    docker compose exec api node dist/backend/adapters/inbound/cli/createAdmin.js <nome-utente>
    ```
 
+   Entra da <http://localhost:5173/admin>, con Chrome o Firefox.
+
 ## Corso sull'harness
 
 Serve Node.js 22.13 o successivo. Lancia il comando e apri <http://localhost:8765>:

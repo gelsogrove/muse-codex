@@ -1,0 +1,36 @@
+// Values of the "Accesso amministratore" design.
+$color-page: #faf9f5;
+$color-surface: #ffffff;
+$color-text: #1f1e1d;
+$color-border: #e6e1d6;
+$color-control-border: #8f887c;
+$color-accent: #d97757;
+
+// Inter only if installed: no font is downloaded.
+$font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-size-title: 26px;
+$font-size-text: 16px;
+$font-size-label: 14px;
+$font-weight-label: 600;
+$font-weight-strong: 700;
+$line-height-title: 1.15;
+
+$space-label: 5px;
+$space-field: 12px;
+$space-element: 16px;
+$space-card: 32px;
+
+$border-width: 1px;
+$radius-field: 10px;
+$radius-button: 12px;
+$radius-card: 16px;
+
+// 380px of content, plus padding and border.
+$card-width: 446px;
+$field-height: 46px;
+$button-height: 48px;
+$button-secondary-height: 44px;
+
+$focus-width: 2px;
+$alert-bar-width: 4px;
+$opacity-disabled: 0.6;

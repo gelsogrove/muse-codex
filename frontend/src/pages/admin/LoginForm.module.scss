@@ -1,0 +1,46 @@
+@use '../../styles/abstracts/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-label;
+}
+
+.label {
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+}
+
+.input {
+  width: 100%;
+  height: $field-height;
+  padding: 0 $space-field;
+  background: $color-surface;
+  color: $color-text;
+  border: $border-width solid $color-control-border;
+  border-radius: $radius-field;
+  font: inherit;
+}
+
+.submit {
+  width: 100%;
+  height: $button-height;
+  background: $color-accent;
+  color: $color-text;
+  border: 0;
+  border-radius: $radius-button;
+  font: inherit;
+  font-weight: $font-weight-strong;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: $opacity-disabled;
+    cursor: default;
+  }
+}
