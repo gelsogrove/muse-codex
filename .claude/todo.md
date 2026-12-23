@@ -17,9 +17,11 @@ Note di lavoro sul livello agentico. Quello che è ancora da fare, e quando.
 
 Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 
-- l'API si collega al database come superutente: creare un ruolo con privilegi minimi con la prima migrazione;
+- l'API si collega al database come superutente: creare un ruolo con privilegi minimi, separato da quello che applica le migrazioni;
+- l'accesso è limitato per nome utente, non per indirizzo: aggiungere un limite nel proxy, e un tetto alle verifiche di password contemporanee, perché molte insieme rallentano anche il resto dell'API;
 - Swagger è pubblico: disattivarlo o proteggerlo;
 - il web è il server di sviluppo di Vite e l'immagine contiene le dipendenze di sviluppo;
+- gli accessi riusciti e i cambi di password dell'amministratore non sono registrati nel log;
 - immagini di base indicate per tag, non fissate per digest;
 - `/health` interroga il database a ogni chiamata, senza limite di frequenza.
 

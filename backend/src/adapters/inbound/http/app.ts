@@ -1,12 +1,24 @@
 import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
+import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
+import type { AccessStore } from '../../../ports/accessStore';
 import type { DatabasePing } from '../../../ports/databasePing';
+import { createAdminRouter } from './adminRouter';
 import { openApiDocument } from './openapi';
+import { createSessionRouter } from './sessionRouter';
 
 export interface AppDependencies {
   database: DatabasePing;
+  accessStore: AccessStore;
 }
+
+const DOMAIN_ERRORS = [
+  { type: InvalidCredentials, status: 401, code: 'INVALID_CREDENTIALS' },
+  { type: Unauthenticated, status: 401, code: 'UNAUTHENTICATED' },
+  { type: Forbidden, status: 403, code: 'FORBIDDEN' },
+  { type: TooManyAttempts, status: 429, code: 'TOO_MANY_ATTEMPTS' },
+];
 
 /** Logs the reason on the server; the client only gets a stable code. */
 const handleError: ErrorRequestHandler = (error, _request, response, next) => {
@@ -14,13 +26,21 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
     next(error);
     return;
   }
-  const status = typeof error.status === 'number' ? error.status : 500;
-  console.error('Request failed:', error.message);
+  const known = DOMAIN_ERRORS.find(({ type }) => error instanceof type);
+  const status = known?.status ?? (typeof error.status === 'number' ? error.status : 500);
+  const code = known?.code ?? (status < 500 ? 'INVALID_REQUEST' : 'INTERNAL_ERROR');
+  // The message of a client error can quote the body, password included: log only the code.
+  if (status < 500) {
+    console.error('Request refused:', code);
+  } else {
+    // Some connection errors have an empty message but still carry a code.
+    console.error('Request failed:', error.message || error.code);
+  }
   // The type may already be set by the static file that failed.
-  response.status(status).type('json').json({ code: status < 500 ? 'INVALID_REQUEST' : 'INTERNAL_ERROR' });
+  response.status(status).type('json').json({ code });
 };
 
-export function createApp({ database }: AppDependencies) {
+export function createApp({ database, accessStore }: AppDependencies) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -28,6 +48,9 @@ export function createApp({ database }: AppDependencies) {
     const health = await checkHealth(database);
     response.status(health.status === 'ok' ? 200 : 503).json(health);
   });
+
+  app.use('/session', createSessionRouter(accessStore));
+  app.use('/admin', createAdminRouter(accessStore));
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 

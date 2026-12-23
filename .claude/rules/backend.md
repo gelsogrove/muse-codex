@@ -25,12 +25,12 @@ Questa regola vale per i file dentro `backend/`.
 
 ## Database
 - Le query SQL sono sempre parametrizzate. Mai concatenare input utente nelle query.
-- Le modifiche allo schema passano da migrazioni, non da modifiche manuali.
+- Le modifiche allo schema passano da migrazioni, non da modifiche manuali. Sono file `backend/migrations/AAAA-MM-GG-nome.sql`, che l'API applica all'avvio. Una migrazione già unita non si modifica: se ne scrive un'altra.
 - Le operazioni che toccano più tabelle usano una transazione, gestita dall'adapter outbound.
 
 ## Errori e risposte
 - Il dominio restituisce errori propri (per esempio `BookingNotFound`). Non conosce i codici HTTP.
-- È l'adapter inbound a mapparli sui codici: 400 input non valido, 401 non autenticato, 403 non autorizzato, 404 non trovato, 409 conflitto, 500 errore interno.
+- È l'adapter inbound a mapparli sui codici: 400 input non valido, 401 non autenticato, 403 non autorizzato, 404 non trovato, 409 conflitto, 429 troppi tentativi, 500 errore interno.
 - Le risposte di errore contengono un codice stabile leggibile dalle macchine (per esempio `SLOT_FULL`) e non un testo in una lingua: la traduzione per i visitatori è compito del frontend.
 - Il client non riceve stack trace né messaggi del database. Gli errori interni si registrano nel log.
 
@@ -41,6 +41,8 @@ Questa regola vale per i file dentro `backend/`.
 ## Sicurezza
 - Segreti (password, chiavi API, stringhe di connessione) solo da variabili d'ambiente. Mai nel codice e mai nei test.
 - Le password si salvano solo come hash.
+- Gli endpoint amministrativi si registrano sul router `/admin` (`adminRouter.ts`), e i loro casi d'uso ricevono come primo parametro un `Admin`, che si ottiene solo superando il controllo del ruolo.
+- Nessun `GET` modifica dati: la protezione dalle richieste di altri siti conta su questo.
 - I permessi si controllano nei casi d'uso, non solo nelle route. Il controllo nel frontend non basta.
 
 ## Test

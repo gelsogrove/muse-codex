@@ -17,6 +17,7 @@ module.exports = {
     'frontend/src/**/*.{ts,tsx}',
     '!**/*.test.{ts,tsx}',
     '!backend/src/server.ts',
+    '!backend/src/adapters/inbound/cli/createAdmin.ts',
     '!frontend/src/main.tsx',
     '!**/index.ts',
   ],

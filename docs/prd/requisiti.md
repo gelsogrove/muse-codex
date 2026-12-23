@@ -4,6 +4,8 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 
 - La lingua dell'interfaccia parte da quella del browser, se è tra italiano, inglese, spagnolo, francese e tedesco; altrimenti parte dall'inglese. Il visitatore NON può cambiarla.
 
+- Gli amministratori possono essere più di uno. L'accesso dura 8 ore, e con «Esci» finisce prima.
+- Dopo 5 tentativi di accesso falliti con lo stesso nome utente, l'accesso con quel nome è bloccato fino a 15 minuti dal primo tentativo.
 - Il visitatore può prenotare da oggi fino a 3 mesi.
 - Il visitatore sceglie la lingua della visita quando prenota, tra le stesse cinque dell'interfaccia: può essere diversa da quella dell'interfaccia.
 - Il QR code è univoco, non si può indovinare e permette un solo ingresso.
