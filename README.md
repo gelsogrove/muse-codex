@@ -18,6 +18,12 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
 
 3. Apri <http://localhost:5173>: la pagina mostra `ok`.
 
+4. Crea un amministratore. Il comando mostra la password una volta sola; rilancialo per cambiarla:
+
+   ```bash
+   docker compose exec api node dist/backend/adapters/inbound/cli/createAdmin.js <nome-utente>
+   ```
+
 ## Corso sull'harness
 
 Serve Node.js 22.13 o successivo. Lancia il comando e apri <http://localhost:8765>:

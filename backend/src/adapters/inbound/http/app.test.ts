@@ -1,4 +1,5 @@
 import request from 'supertest';
+import type { AccessStore } from '../../../ports/accessStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import { createApp } from './app';
 
@@ -10,16 +11,27 @@ const unreachableDatabase: DatabasePing = {
   },
 };
 
+const accessStore: AccessStore = {
+  countLoginAttempt: jest.fn(),
+  clearLoginAttempts: jest.fn(),
+  findUserByUsername: jest.fn(),
+  createSession: jest.fn(),
+  findSession: jest.fn(),
+  deleteSession: jest.fn(),
+  deleteExpiredSessions: jest.fn(),
+  saveAdmin: jest.fn(),
+};
+
 describe('GET /health', () => {
   it('answers 200 with status ok when the database is reachable', async () => {
-    const response = await request(createApp({ database: reachableDatabase })).get('/health');
+    const response = await request(createApp({ database: reachableDatabase, accessStore })).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('answers 503 without internal details when the database is not reachable', async () => {
-    const response = await request(createApp({ database: unreachableDatabase })).get('/health');
+    const response = await request(createApp({ database: unreachableDatabase, accessStore })).get('/health');
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ status: 'unavailable' });
@@ -32,7 +44,7 @@ describe('errors', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     // A failed precondition on a static file makes Express raise an error.
-    const response = await request(createApp({ database: reachableDatabase }))
+    const response = await request(createApp({ database: reachableDatabase, accessStore }))
       .get('/api-docs/swagger-ui.css')
       .set('If-Match', '"x"');
 
@@ -45,7 +57,7 @@ describe('errors', () => {
 
 describe('API documentation', () => {
   it('serves the Swagger page', async () => {
-    const response = await request(createApp({ database: reachableDatabase })).get('/api-docs/');
+    const response = await request(createApp({ database: reachableDatabase, accessStore })).get('/api-docs/');
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('swagger-ui');
