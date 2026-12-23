@@ -1,5 +1,6 @@
 import request from 'supertest';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import { createApp } from './app';
 
@@ -22,16 +23,24 @@ const accessStore: AccessStore = {
   saveAdmin: jest.fn(),
 };
 
+const calendarStore: CalendarStore = {
+  getSettings: jest.fn(),
+  saveSettings: jest.fn(),
+  findDays: jest.fn(),
+  saveDay: jest.fn(),
+  deleteDay: jest.fn(),
+};
+
 describe('GET /health', () => {
   it('answers 200 with status ok when the database is reachable', async () => {
-    const response = await request(createApp({ database: reachableDatabase, accessStore })).get('/health');
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore })).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('answers 503 without internal details when the database is not reachable', async () => {
-    const response = await request(createApp({ database: unreachableDatabase, accessStore })).get('/health');
+    const response = await request(createApp({ database: unreachableDatabase, accessStore, calendarStore })).get('/health');
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ status: 'unavailable' });
@@ -44,7 +53,7 @@ describe('errors', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     // A failed precondition on a static file makes Express raise an error.
-    const response = await request(createApp({ database: reachableDatabase, accessStore }))
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore }))
       .get('/api-docs/swagger-ui.css')
       .set('If-Match', '"x"');
 
@@ -57,7 +66,7 @@ describe('errors', () => {
 
 describe('API documentation', () => {
   it('serves the Swagger page', async () => {
-    const response = await request(createApp({ database: reachableDatabase, accessStore })).get('/api-docs/');
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore })).get('/api-docs/');
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('swagger-ui');
