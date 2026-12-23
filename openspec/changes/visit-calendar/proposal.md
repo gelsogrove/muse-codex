@@ -30,6 +30,6 @@ Nessuna.
 - **Seconda pull request:** `frontend/src/` ed `e2e/`.
 - **API nuove:** `GET` e `PUT /admin/calendar`, `GET /admin/calendar/days`, `PUT /admin/calendar/days/{day}`. Quelle esistenti non cambiano.
 - **Database:** due tabelle nuove.
-- **Dipendenze:** nessuna, se la schermata si fa senza shadcn/ui (domanda 7 del design).
+- **Dipendenze:** nessuna: la schermata si fa senza shadcn/ui (domanda 7 del design).
 - **Test esistenti:** cambia solo la preparazione in `app.test.ts`, `admin.test.ts` e `session.test.ts` (domanda 5 del design).
 - **Requisiti:** `docs/prd/requisiti.md:25` precisato con la risposta alla domanda 1 del design.

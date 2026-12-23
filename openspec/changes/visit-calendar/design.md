@@ -119,7 +119,7 @@ Se la seconda risulta troppo grande, si può dividere ancora: prima calendario d
 
 ## Open Questions
 
-L'utente ha confermato le ipotesi delle domande 1-6 il 23 dicembre 2026: sono decisioni. Restano da confermare le domande 7-11, che servono alla seconda pull request, e la risposta del museo sui festivi (domanda 3).
+L'utente ha confermato le ipotesi delle domande 1-6 il 23 dicembre 2026 e della 7 il 24: sono decisioni. Restano da confermare le domande 8-11, che servono alla seconda pull request, e la risposta del museo sui festivi (domanda 3).
 
 1. **Da dove vengono gli inizi delle visite di un periodo nuovo o modificato?** `docs/prd/requisiti.md:25` li fissa per inverno, festivi ed estate; `docs/prd/flussi.md:15` permette di cambiare gli orari ma non dice cosa succede agli inizi. Ipotesi: sono un campo del periodo e quelli del PRD diventano i valori iniziali (decisione 5). Se confermata, si precisa `requisiti.md:25`. *Blocca il salvataggio della configurazione, prima pull request.*
 2. **I criteri sulle prenotazioni passano a `TASK-EPIC02-TASK03`?** `docs/jira/EPIC03-amministratore/TASK-EPIC03-TASK02.md:20-21`. Ipotesi: sì (decisione 7). *Non blocca il codice; senza risposta il task non si può chiudere.*

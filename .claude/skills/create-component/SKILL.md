@@ -31,7 +31,6 @@ Scrivi la scelta e il motivo nel riepilogo.
 - Le varianti (dimensione, stato) sono prop tipizzate.
 - Il contenuto variabile arriva da `children` o da slot espliciti.
 - Commenti JSDoc in inglese sulle prop pubbliche.
-- shadcn/ui si usa solo nell'area admin: un componente usato dall'area pubblica non deve importarlo.
 
 ## 5. Testi
 

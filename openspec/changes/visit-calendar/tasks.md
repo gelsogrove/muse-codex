@@ -37,7 +37,7 @@ Gruppi 1-5: prima pull request, solo server. Gruppi 6-8: seconda, dopo l'unione 
 
 ## 6. Schermata
 
-- [ ] 6.1 Avere le risposte alle domande 7-11 del design e la pagina `/admin` unita in `main`
+- [ ] 6.1 Avere le risposte alle domande 8-11 del design e la pagina `/admin` unita in `main`
 - [ ] 6.2 `frontend/src/api/calendar.ts` con test: lettura, salvataggio, rifiuto con i suoi codici, servizio non disponibile
 - [ ] 6.3 Calendario del mese con test: mesi avanti e indietro, giorno aperto e chiuso, tastiera, errore
 - [ ] 6.4 Tabella dei periodi e modulo di modifica con test: periodo cambiato, nuovo ed eliminato, messaggi di errore
@@ -51,6 +51,6 @@ Gruppi 1-5: prima pull request, solo server. Gruppi 6-8: seconda, dopo l'unione 
 
 ## 8. Chiusura
 
-- [ ] 8.1 Se confermato (domanda 7), `CLAUDE.md:7` e `.claude/rules/frontend.md` non parlano più di shadcn/ui
+- [x] 8.1 Confermato (domanda 7): `CLAUDE.md:7` e `.claude/rules/frontend.md` non parlano più di shadcn/ui
 - [ ] 8.2 `/verify`, copertura e `/review` con esito positivo
 - [ ] 8.3 Stato del task in `docs/jira/`, pagina del corso rigenerata e archiviazione della modifica OpenSpec
