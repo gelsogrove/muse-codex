@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { COMPOSE_PROJECT, PORTS } from './e2e/environment';
 
-const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173';
+const baseURL = `http://127.0.0.1:${PORTS.WEB_HOST_PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -10,16 +11,20 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  // Starts the whole stack, unless it is already running.
+  // Starts a separate stack, never the development one: always built from the current code.
   webServer: {
-    command: 'docker compose up --build',
+    command: `docker compose -p ${COMPOSE_PROJECT} up --build`,
+    env: PORTS,
     // Ready only when the whole chain answers, not just the web server.
     url: `${baseURL}/api/health`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
+    // Lets Docker Compose stop its containers at the end.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 30_000 },
     timeout: 300_000,
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // The administration area on a phone is outside the first version.
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /admin-[^/\\]*\.spec\.ts$/ },
   ],
 });

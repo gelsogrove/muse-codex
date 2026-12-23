@@ -155,6 +155,18 @@ Il frontend MUST mostrare in `/admin`, in italiano, il modulo di accesso a chi n
 - **WHEN** l'amministratore preme «Esci»
 - **THEN** torna il modulo di accesso, anche dopo aver ricaricato la pagina
 
+#### Scenario: uscita non confermata
+- **WHEN** l'amministratore preme «Esci», il server non conferma l'uscita, e la sessione risulta ancora aperta o non si può verificare
+- **THEN** un messaggio dice che l'uscita non è confermata e di riprovare
+
+#### Scenario: uscita con un errore, ma sessione chiusa nel browser
+- **WHEN** l'uscita risponde con un errore e la verifica successiva dice che la sessione non c'è più
+- **THEN** torna il modulo di accesso, senza messaggi
+
+#### Scenario: cambio di vista
+- **WHEN** l'accesso o l'uscita riescono
+- **THEN** il focus passa al titolo della nuova vista, così gli screen reader la annunciano
+
 ### Requirement: Endpoint di accesso documentati
 `POST /session`, `DELETE /session` e `GET /admin/me` MUST essere descritti nella documentazione Swagger.
 

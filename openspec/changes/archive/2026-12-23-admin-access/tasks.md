@@ -40,27 +40,27 @@ Gruppi 1-5: prima pull request. Gruppi 6-9: seconda (design, «Migration Plan»)
 
 ## 6. Stili e navigazione
 
-- [ ] 6.1 Installare `sass` e aggiungere i tipi di Vite per i file `.module.scss`
-- [ ] 6.2 `styles/main.scss`, `abstracts/_variables.scss` con i valori del disegno, `base/_base.scss`
-- [ ] 6.3 `main.tsx` sceglie tra `/` e `/admin`, caricata con `React.lazy`
+- [x] 6.1 Installare `sass` e aggiungere i tipi di Vite per i file `.module.scss`
+- [x] 6.2 `styles/main.scss`, `abstracts/_variables.scss` con i valori del disegno, `base/_base.scss`
+- [x] 6.3 `main.tsx` sceglie tra `/` e `/admin`, caricata con `React.lazy`
 
 ## 7. Pagina di accesso
 
-- [ ] 7.1 `frontend/src/api/access.ts` con test: accesso (riuscito, credenziali sbagliate, bloccato, non disponibile), sessione attuale, uscita
-- [ ] 7.2 `pages/admin/LoginForm.tsx` con stile e test: etichette, invio da tastiera, messaggi in `role="alert"`, pulsante disattivato durante l'invio
-- [ ] 7.3 `pages/admin/AdminPage.tsx` con test: caricamento, modulo, area con «Esci», servizio non disponibile; testi in italiano dentro un elemento `lang="it"`
-- [ ] 7.4 Confrontare la pagina con il disegno
+- [x] 7.1 `frontend/src/api/access.ts` con test: accesso (riuscito, credenziali sbagliate, bloccato, non disponibile), sessione attuale, uscita
+- [x] 7.2 `pages/admin/LoginForm.tsx` con stile e test: etichette, invio da tastiera, messaggi in `role="alert"`, pulsante disattivato durante l'invio
+- [x] 7.3 `pages/admin/AdminPage.tsx` con test: caricamento, modulo, area con «Esci», servizio non disponibile; testi in italiano dentro un elemento `lang="it"`
+- [x] 7.4 Confrontare la pagina con il disegno
 
 ## 8. Test end-to-end
 
-- [ ] 8.1 Porte configurabili in `docker-compose.yml`: `API_HOST_PORT` e `WEB_HOST_PORT`, con i valori di oggi se mancano
-- [ ] 8.2 Ambiente `museo-codex-e2e`: `pretest:e2e` che elimina il suo volume, `playwright.config.ts` che lo avvia sulle sue porte e lo ferma alla fine, spec amministrativi solo su `desktop`
-- [ ] 8.3 Fixture che crea un amministratore con nome casuale tramite il comando
-- [ ] 8.4 `e2e/admin-access.spec.ts`: entra, ricarica, esce; password sbagliata; blocco al sesto tentativo anche con la password giusta
-- [ ] 8.5 Lanciare la suite due volte di seguito con lo sviluppo acceso: passa, e i dati di sviluppo non cambiano
+- [x] 8.1 Porte configurabili in `docker-compose.yml`: `API_HOST_PORT` e `WEB_HOST_PORT`, con i valori di oggi se mancano
+- [x] 8.2 Ambiente `museo-codex-e2e`: `test:e2e` che elimina il suo volume, `playwright.config.ts` che lo avvia sulle sue porte e lo ferma alla fine, spec amministrativi solo su `desktop`
+- [x] 8.3 Fixture che crea un amministratore con nome casuale tramite il comando
+- [x] 8.4 `e2e/admin-access.spec.ts`: entra, ricarica, esce; password sbagliata; blocco al sesto tentativo anche con la password giusta
+- [x] 8.5 Lanciare la suite due volte di seguito con lo sviluppo acceso: passa, e i dati di sviluppo non cambiano
 
 ## 9. Chiusura
 
-- [ ] 9.1 `README.md`: indirizzo `/admin`, nuove variabili facoltative, ambiente dei test, limite di Safari in locale se confermato; `e2e-testing.md:45`, `frontend.md:39` e la skill `create-e2e-test` non dicono più che mancano stili e database di test
-- [ ] 9.2 `/verify`, copertura e `/review` con esito positivo
-- [ ] 9.3 Stato del task in `docs/jira/` e archiviazione della modifica OpenSpec
+- [x] 9.1 `README.md`: indirizzo `/admin` e browser da usare in locale; `e2e-testing.md:45`, `frontend.md:39` e la skill `create-e2e-test` non dicono più che mancano stili e database di test
+- [x] 9.2 `/verify`, copertura e `/review` con esito positivo
+- [x] 9.3 Stato del task in `docs/jira/` e archiviazione della modifica OpenSpec

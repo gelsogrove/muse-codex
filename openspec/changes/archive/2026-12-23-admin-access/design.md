@@ -75,7 +75,7 @@ Alternativa: `react-router`. Da valutare quando l'area avrà più schermate.
 
 **12. Dopo l'accesso: una pagina minima.** Titolo «Area amministrativa», nome utente e pulsante «Esci». Niente menu: le sue voci non porterebbero da nessuna parte. Lo aggiunge il task che costruisce la prima schermata.
 
-**13. Test end-to-end su un ambiente separato.** Stesso `docker-compose.yml`, altro nome di progetto (`-p museo-codex-e2e`) e altre porte (web 5174, API 3001, database 5434). Container e volume sono quindi distinti da quelli di sviluppo. Prima di ogni lancio `pretest:e2e` elimina quel volume, poi Playwright avvia tutto: ogni volta si provano anche le migrazioni, e sempre sul codice attuale.
+**13. Test end-to-end su un ambiente separato.** Stesso `docker-compose.yml`, altro nome di progetto (`-p museo-codex-e2e`) e altre porte (web 5174, API 3001; quella del database la sceglie Docker, perché i test non la usano). Container e volume sono quindi distinti da quelli di sviluppo. `test:e2e` elimina quel volume, poi Playwright avvia tutto (non uno script `pretest:e2e`, che npm salta in silenzio se è impostato `ignore-scripts`): ogni volta si provano anche le migrazioni, e sempre sul codice attuale.
 Servono due variabili facoltative nel Compose, `API_HOST_PORT` e `WEB_HOST_PORT`, come già `DB_HOST_PORT`.
 Ogni test crea il proprio amministratore con il comando della decisione 7 e un nome casuale. Così i test sono indipendenti e nessuna password sta negli spec né in `.env`.
 Gli spec amministrativi girano solo sul progetto `desktop`: l'area da telefono è fuori dalla prima versione (`docs/prd/obiettivi.md:17`).
@@ -87,7 +87,7 @@ Alternative: un secondo database nello stesso PostgreSQL (servono comunque una s
 
 - [Chi conosce il nome utente può tenerlo bloccato] → il blocco dura al massimo 15 minuti, non chiude le sessioni aperte, e il comando lo toglie. Il limite per indirizzo spetta al proxy di produzione.
 - [Tante richieste con nomi diversi occupano la CPU, perché ogni verifica costa 0,1 secondi] → come sopra; da aggiungere a «Prima della produzione» in `.claude/todo.md`.
-- [Safari, a differenza di Chrome e Firefox, non dovrebbe accettare cookie `Secure` su `http://localhost`: non verificato] → si prova durante lo sviluppo e, se è così, il `README.md` dice quale browser usare in locale. In produzione c'è HTTPS.
+- [Safari, a differenza di Chrome e Firefox, non dovrebbe accettare cookie `Secure` su `http://localhost`: non verificato] → il `README.md` dice di usare Chrome o Firefox in locale. In produzione c'è HTTPS.
 - [Le query, compreso il conteggio dei tentativi, non sono provate su un database vero dai test unitari] → le prova il test end-to-end, tranne la fine del blocco dopo 15 minuti, che resta coperta solo dalla lettura della query.
 - [Ogni lancio dei test end-to-end ricrea l'ambiente] → qualche decina di secondi in più, in cambio di uno stato noto.
 - [Due cartelle di lavoro usano lo stesso progetto Compose `museo-codex`, quindi stesse porte e stesso database] → non si accende lo sviluppo da entrambe insieme.

@@ -36,7 +36,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Stile e CSS Architecture
 
-- Stato: Sass non è ancora installato e `frontend/src/styles/` non esiste. Il primo task che ha bisogno di stili li predispone, dopo aver chiesto conferma.
+- Stato: di `frontend/src/styles/` esistono `main.scss`, `abstracts/_variables.scss` e `base/_base.scss`. Le altre cartelle si creano quando servono.
 - Utilizzare SCSS (Sass) per tutti gli stili.
 - Organizzare gli stili globali secondo la Sass 7-1 Architecture: abstracts, base, layout, components, pages, themes e vendors.
 - Utilizzare `frontend/src/styles/main.scss` come entry point degli stili globali.
@@ -48,7 +48,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 - Evitare selettori troppo annidati e selettori HTML globali non necessari.
 - Utilizzare Flexbox e CSS Grid per i layout.
 - Evitare `!important`, salvo casi eccezionali giustificati.
-- shadcn/ui si utilizza esclusivamente nell'area amministrativa.
+- shadcn/ui si utilizza esclusivamente nell'area amministrativa. Stato: non è installato. Richiede Tailwind, che non è pensato per lavorare con Sass: come usarlo si decide in TASK-EPIC03-TASK02, chiedendo conferma.
 - Non modificare direttamente il codice dei componenti shadcn/ui quando è possibile personalizzarli attraverso le API disponibili.
 
 ## Layout

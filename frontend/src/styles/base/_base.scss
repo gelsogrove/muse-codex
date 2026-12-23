@@ -1,0 +1,21 @@
+@use '../abstracts/variables' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: $color-page;
+  color: $color-text;
+  font-family: $font-family;
+  font-size: $font-size-text;
+}
+
+// Visible focus on every control.
+:focus-visible {
+  outline: $focus-width solid $color-text;
+  outline-offset: $focus-width;
+}
