@@ -1,6 +1,6 @@
 # TASK-EPIC03-TASK02: Calendario delle visite
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: il museo ha orari di apertura, giorni di chiusura settimanale e chiusure speciali. Gli slot di visita cadono solo dentro gli orari di apertura.
 

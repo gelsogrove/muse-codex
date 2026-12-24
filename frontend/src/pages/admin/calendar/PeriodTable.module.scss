@@ -1,0 +1,44 @@
+@use '../../../styles/abstracts/variables' as *;
+
+// The table scrolls inside its card on narrow screens.
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+
+  th,
+  td {
+    padding: $space-field;
+    border-bottom: $border-width solid $color-border;
+    text-align: left;
+    font-weight: normal;
+  }
+
+  thead th {
+    color: $color-muted;
+    font-size: $font-size-label;
+    font-weight: $font-weight-label;
+  }
+}
+
+.holidays {
+  display: block;
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
+.edit {
+  min-height: $button-secondary-height;
+  padding: 0;
+  background: none;
+  color: $color-link;
+  border: 0;
+  font: inherit;
+  font-weight: $font-weight-strong;
+  cursor: pointer;
+}

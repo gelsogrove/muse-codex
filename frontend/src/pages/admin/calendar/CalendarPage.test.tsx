@@ -1,0 +1,337 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  fetchCalendarDays,
+  fetchCalendarSettings,
+  saveCalendarSettings,
+  setCalendarDayOpen,
+  type CalendarDay,
+  type Loaded,
+} from '../../../api/calendar';
+import { CalendarPage } from './CalendarPage';
+import { winter } from './testData';
+
+jest.mock('../../../api/calendar');
+
+const settingsMock = jest.mocked(fetchCalendarSettings);
+const daysMock = jest.mocked(fetchCalendarDays);
+const saveMock = jest.mocked(saveCalendarSettings);
+const dayMock = jest.mocked(setCalendarDayOpen);
+
+const UNAVAILABLE = 'Il servizio non è disponibile. Riprova più tardi.';
+const EXPIRED = 'La sessione è scaduta. Ricarica la pagina per accedere di nuovo.';
+const settings = { periods: [winter], specialClosures: ['01-01'] };
+
+/** One open day in the middle of the month asked for. */
+const daysOf = (month: string, slots = ['10:00']): Loaded<CalendarDay[]> => ({
+  status: 'ok',
+  data: [{ day: `${month}-15`, slots }],
+});
+
+const day = (name = 'venerdì 15 gennaio 2027, aperto') => screen.findByRole('button', { name });
+const button = (name: string) => screen.getByRole('button', { name });
+const press = (name: string) => userEvent.click(button(name));
+
+async function openScreen() {
+  render(<CalendarPage />);
+  await day();
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date(2027, 0, 20), advanceTimers: true });
+  jest.resetAllMocks();
+  settingsMock.mockResolvedValue({ status: 'ok', data: settings });
+  daysMock.mockImplementation(async (month) => daysOf(month));
+});
+
+afterEach(() => jest.useRealTimers());
+
+describe('CalendarPage', () => {
+  it('shows periods, the month of today and the closures', async () => {
+    await openScreen();
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Calendario · aperture e orari' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader')).toHaveTextContent('Inverno');
+    expect(screen.getByRole('heading', { name: 'Gennaio 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent('1 gennaio');
+    expect(daysMock).toHaveBeenCalledWith('2027-01');
+  });
+
+  it('says that it is loading', () => {
+    settingsMock.mockReturnValue(new Promise(() => {}));
+    daysMock.mockReturnValue(new Promise(() => {}));
+
+    render(<CalendarPage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Caricamento');
+  });
+
+  it.each([
+    ['unavailable', UNAVAILABLE],
+    ['expired', EXPIRED],
+  ] as const)('shows only a message when the settings are %s', async (status, message) => {
+    settingsMock.mockResolvedValue({ status });
+
+    render(<CalendarPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('says that the month is unavailable', async () => {
+    daysMock.mockResolvedValue({ status: 'unavailable' });
+
+    render(<CalendarPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(UNAVAILABLE);
+  });
+
+  it('asks to log in again when the session ends while reading a month', async () => {
+    await openScreen();
+    daysMock.mockResolvedValue({ status: 'expired' });
+
+    await press('Mese successivo');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
+  });
+});
+
+describe('CalendarPage months', () => {
+  it('does not show the days of the old month while the new one loads', async () => {
+    await openScreen();
+    daysMock.mockReturnValue(new Promise(() => {}));
+
+    await press('Mese precedente');
+
+    expect(screen.getByRole('heading', { name: 'Dicembre 2026' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /2027, aperto/ })).not.toBeInTheDocument();
+  });
+
+  it('ignores the late answer of a month left behind', async () => {
+    await openScreen();
+    let answerLate!: (result: Loaded<CalendarDay[]>) => void;
+    daysMock.mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)));
+
+    await press('Mese successivo');
+    await press('Mese successivo');
+    await day('lunedì 15 marzo 2027, aperto');
+    await act(async () => answerLate(daysOf('2027-02')));
+
+    expect(button('lunedì 15 marzo 2027, aperto')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /febbraio/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('CalendarPage days', () => {
+  it('saves a touched day, reads the month again and keeps the focus and the other changes', async () => {
+    dayMock.mockResolvedValue('ok');
+    await openScreen();
+    await press('Togli la chiusura: 1 gennaio');
+    daysMock.mockImplementation(async (month) => daysOf(month, []));
+
+    await userEvent.click(await day());
+
+    const closed = await day('venerdì 15 gennaio 2027, chiuso');
+    expect(dayMock).toHaveBeenCalledWith('2027-01-15', false);
+    expect(closed).toHaveFocus();
+    expect(screen.getByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+  });
+
+  it('does not send a second request for a day that is being saved', async () => {
+    dayMock.mockReturnValue(new Promise(() => {}));
+    await openScreen();
+
+    await userEvent.dblClick(await day());
+
+    expect(dayMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the month again when the change of a day is not confirmed', async () => {
+    dayMock.mockResolvedValue('unavailable');
+    await openScreen();
+    // The server saved it, but the answer was lost.
+    daysMock.mockImplementation(async (month) => daysOf(month, []));
+
+    await userEvent.click(await day());
+
+    expect(await day('venerdì 15 gennaio 2027, chiuso')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La modifica di venerdì 15 gennaio 2027 non è confermata: controlla nel calendario se il giorno è aperto o chiuso.',
+    );
+  });
+
+  it('says only that the service is unavailable when the month cannot be read again either', async () => {
+    dayMock.mockResolvedValue('unavailable');
+    await openScreen();
+    daysMock.mockResolvedValue({ status: 'unavailable' });
+
+    await userEvent.click(await day());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(UNAVAILABLE);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('confermata');
+  });
+
+  it('keeps the message of a day while another one is read again', async () => {
+    daysMock.mockImplementation(async (month) => ({
+      status: 'ok',
+      data: [
+        { day: `${month}-15`, slots: ['10:00'] },
+        { day: `${month}-16`, slots: ['10:00'] },
+      ],
+    }));
+    let answerFirst!: (result: 'unavailable') => void;
+    let answerSecond!: (result: 'ok') => void;
+    dayMock
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)));
+    await openScreen();
+
+    // Both are touched before either has an answer.
+    await userEvent.click(await day());
+    await userEvent.click(await day('sabato 16 gennaio 2027, aperto'));
+    await act(async () => answerFirst('unavailable'));
+    await act(async () => answerSecond('ok'));
+
+    expect(daysMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole('alert')).toHaveTextContent('venerdì 15 gennaio 2027 non è confermata');
+  });
+
+  it.each([
+    ['the month changes', 'Mese successivo'],
+    ['«Salva» is pressed', 'Salva'],
+  ])('removes the message of a day when %s', async (_when, name) => {
+    dayMock.mockResolvedValue('unavailable');
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    await userEvent.click(await day());
+    await screen.findByRole('alert');
+
+    await press(name);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows and reads the new month when the month changes while a day is being saved', async () => {
+    let answer!: (result: 'ok') => void;
+    dayMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await openScreen();
+    await userEvent.click(await day());
+
+    await press('Mese successivo');
+    await act(async () => answer('ok'));
+
+    expect(screen.getByRole('heading', { name: 'Febbraio 2027' })).toBeInTheDocument();
+    expect(await day('lunedì 15 febbraio 2027, aperto')).toBeInTheDocument();
+    expect(daysMock).toHaveBeenLastCalledWith('2027-02');
+  });
+
+  it('asks to log in again when the session is over', async () => {
+    dayMock.mockResolvedValue('expired');
+    await openScreen();
+
+    await userEvent.click(await day());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
+  });
+});
+
+describe('CalendarPage periods', () => {
+  const form = (title: string) => within(screen.getByRole('region', { name: title }));
+
+  it('updates the table while a period is edited, and gives the focus back on close', async () => {
+    await openScreen();
+    await press('Modifica Inverno');
+
+    fireEvent.change(form('Modifica periodo').getByLabelText('Mattina alle'), { target: { value: '12:00' } });
+
+    expect(screen.getByRole('cell', { name: '9:30 - 12:00' })).toBeInTheDocument();
+    await press('Chiudi');
+    expect(screen.queryByRole('region', { name: 'Modifica periodo' })).not.toBeInTheDocument();
+    expect(button('Modifica Inverno')).toHaveFocus();
+  });
+
+  it('adds a new empty period', async () => {
+    await openScreen();
+
+    await press('+ Nuovo periodo');
+
+    expect(screen.getByRole('heading', { name: 'Nuovo periodo' })).toHaveFocus();
+    expect(form('Nuovo periodo').getByLabelText('Nome')).toHaveValue('');
+    expect(screen.getAllByRole('rowheader')).toHaveLength(2);
+    await press('Chiudi');
+    expect(button('+ Nuovo periodo')).toHaveFocus();
+  });
+
+  it('deletes a period', async () => {
+    await openScreen();
+    await press('Modifica Inverno');
+
+    await press('Elimina');
+
+    expect(screen.queryByRole('rowheader')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Modifica periodo' })).not.toBeInTheDocument();
+    expect(button('+ Nuovo periodo')).toHaveFocus();
+  });
+});
+
+describe('CalendarPage save', () => {
+  it('saves periods and closures together, then reads the month again', async () => {
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    // The region is there before the message, so that screen readers announce it.
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+    await press('Togli la chiusura: 1 gennaio');
+    daysMock.mockImplementation(async (month) => daysOf(month, []));
+
+    await press('Salva');
+
+    expect(await day('venerdì 15 gennaio 2027, chiuso')).toBeInTheDocument();
+    expect(status).toHaveTextContent('Modifiche salvate.');
+    expect(saveMock).toHaveBeenCalledWith({ periods: [winter], specialClosures: [] });
+    await press('Modifica Inverno');
+    await userEvent.type(screen.getByLabelText('Nome'), '!');
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('cannot be changed or saved again while saving', async () => {
+    saveMock.mockReturnValue(new Promise(() => {}));
+    await openScreen();
+
+    await press('Salva');
+    await press('Salva');
+
+    expect(saveMock).toHaveBeenCalledTimes(1);
+    expect(button('Salva')).toHaveAttribute('aria-disabled', 'true');
+    expect(button('+ Nuovo periodo')).toBeDisabled();
+    expect(button('Modifica Inverno')).toBeDisabled();
+    expect(button('Togli la chiusura: 1 gennaio')).toBeDisabled();
+    expect(button('Mese successivo')).toBeDisabled();
+  });
+
+  it.each([
+    ['invalid-periods', 'Controlla i periodi'],
+    ['invalid-opening-hours', 'Controlla gli orari'],
+    ['invalid-request', 'campo vuoto o non valido'],
+    ['unavailable', UNAVAILABLE],
+  ] as const)('announces the outcome %s and keeps the values', async (result, message) => {
+    saveMock.mockResolvedValue(result);
+    await openScreen();
+    await press('Togli la chiusura: 1 gennaio');
+
+    await press('Salva');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+    expect(screen.queryByText('Modifiche salvate.')).not.toBeInTheDocument();
+  });
+
+  it('asks to log in again when the session is over', async () => {
+    saveMock.mockResolvedValue('expired');
+    await openScreen();
+
+    await press('Salva');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
+  });
+});

@@ -1,0 +1,76 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+// Shared by the components of the calendar screen.
+
+.card {
+  @include card;
+  min-width: 0;
+  padding: $space-element;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: $font-size-text;
+  font-weight: $font-weight-strong;
+}
+
+%button {
+  min-height: $button-secondary-height;
+  padding: 0 $space-element;
+}
+
+.primaryButton {
+  @extend %button;
+  @include primary-button;
+}
+
+.secondaryButton {
+  @extend %button;
+  @include secondary-button;
+}
+
+.iconButton {
+  @extend .secondaryButton;
+  min-width: $button-secondary-height;
+  padding: 0;
+}
+
+.field {
+  @include field;
+  min-width: 0;
+}
+
+.label {
+  @include label;
+}
+
+// The title of a fieldset: the gap of the flex layouts does not reach it.
+.legend {
+  @extend .label;
+  padding: 0 0 $space-label;
+}
+
+.input {
+  @include input;
+  min-height: $button-secondary-height;
+
+  &:disabled {
+    opacity: $opacity-disabled;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-field;
+}
+
+// A fieldset used only to group or disable its content.
+.plainFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

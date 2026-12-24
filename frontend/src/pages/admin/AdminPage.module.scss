@@ -1,3 +1,4 @@
+@use '../../styles/abstracts/mixins' as *;
 @use '../../styles/abstracts/variables' as *;
 
 .page {
@@ -10,17 +11,48 @@
 }
 
 .card {
+  @include card;
+  width: 100%;
+  max-width: $card-width;
+  padding: $space-card;
+  // A long user name must not widen the card.
+  overflow-wrap: anywhere;
+}
+
+// Wide layout, used when the area has a screen to show.
+.pageWide {
+  justify-content: flex-start;
+}
+
+.area {
   display: flex;
   flex-direction: column;
   gap: $space-element;
   width: 100%;
-  max-width: $card-width;
-  padding: $space-card;
-  background: $color-surface;
-  border: $border-width solid $color-border;
-  border-radius: $radius-card;
-  // A long user name must not widen the card.
+  max-width: $area-width;
   overflow-wrap: anywhere;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-element;
+
+  // Pushes the user name and the button to the right.
+  .title {
+    margin-right: auto;
+  }
+
+  .secondaryButton {
+    padding: 0 $space-element;
+  }
 }
 
 .title {
@@ -42,17 +74,6 @@
 }
 
 .secondaryButton {
+  @include secondary-button;
   height: $button-secondary-height;
-  background: $color-surface;
-  color: $color-text;
-  border: $border-width solid $color-control-border;
-  border-radius: $radius-button;
-  font: inherit;
-  font-weight: $font-weight-strong;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: $opacity-disabled;
-    cursor: default;
-  }
 }

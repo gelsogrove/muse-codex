@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { fetchSession, logout, type Session } from '../../api/access';
 import styles from './AdminPage.module.scss';
 import { LoginForm } from './LoginForm';
@@ -6,8 +6,13 @@ import { UNAVAILABLE_MESSAGE } from './messages';
 
 const NOT_CONFIRMED_MESSAGE = 'Uscita non confermata. Ricarica la pagina e premi di nuovo «Esci».';
 
+interface AdminPageProps {
+  /** The screen of the area, shown only to a logged-in administrator. */
+  children?: ReactNode;
+}
+
 // Italian only: the admin area has no translation files.
-export function AdminPage() {
+export function AdminPage({ children }: AdminPageProps) {
   const [session, setSession] = useState<Session | { status: 'loading' }>({ status: 'loading' });
   const [leaving, setLeaving] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
@@ -51,9 +56,12 @@ export function AdminPage() {
     void refresh();
   }
 
+  // The login, loading and error views stay in the narrow card.
+  const wide = session.status === 'authenticated' && Boolean(children);
+
   return (
-    <main className={styles.page} lang="it">
-      <div className={styles.card}>
+    <main className={wide ? `${styles.page} ${styles.pageWide}` : styles.page} lang="it">
+      <div className={wide ? styles.area : styles.card}>
         {session.status === 'loading' && (
           <p className={styles.text} role="status">
             Caricamento…
@@ -67,23 +75,26 @@ export function AdminPage() {
         {session.status === 'anonymous' && <LoginForm onLoggedIn={handleLoggedIn} titleRef={focusTitle} />}
         {session.status === 'authenticated' && (
           <>
-            <h1 className={styles.title} ref={focusTitle} tabIndex={-1}>
-              Area amministrativa
-            </h1>
-            <p className={styles.text}>{session.username}</p>
-            {logoutFailed && (
-              <p className={styles.alert} role="alert">
-                {NOT_CONFIRMED_MESSAGE}
-              </p>
-            )}
-            <button
-              className={styles.secondaryButton}
-              type="button"
-              disabled={leaving}
-              onClick={() => void handleLogout()}
-            >
-              Esci
-            </button>
+            <div className={wide ? styles.header : styles.stack}>
+              <h1 className={styles.title} ref={focusTitle} tabIndex={-1}>
+                Area amministrativa
+              </h1>
+              <p className={styles.text}>{session.username}</p>
+              {logoutFailed && (
+                <p className={styles.alert} role="alert">
+                  {NOT_CONFIRMED_MESSAGE}
+                </p>
+              )}
+              <button
+                className={styles.secondaryButton}
+                type="button"
+                disabled={leaving}
+                onClick={() => void handleLogout()}
+              >
+                Esci
+              </button>
+            </div>
+            {children}
           </>
         )}
       </div>

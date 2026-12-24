@@ -96,6 +96,14 @@ Questo task non usa la data di oggi: il server non rifiuta di aprire o chiudere 
 **11. Schermata senza shadcn/ui.** `admin-access` ha rimandato qui la scelta. Servono una tabella, un modulo con orari e tendine, una griglia di pulsanti: bastano l'HTML e gli stili Sass che arrivano con la pagina `/admin`. shadcn/ui richiederebbe Tailwind accanto a Sass e altri pacchetti.
 La griglia del mese è fatta di pulsanti con la data per esteso e lo stato nel nome accessibile: il giorno sbarrato non basta a chi usa uno screen reader.
 
+**12. Come funziona la schermata.**
+- `AdminPage` resta il guscio con l'accesso e «Esci»: riceve la schermata come `children` e la mostra solo a chi è entrato. I test che ha già non cambiano.
+- Il modulo di un periodo lavora direttamente sui dati della pagina: non ha una sua conferma, c'è un solo «Salva». Un testo fisso ricorda che periodi e chiusure valgono dopo «Salva».
+- Il calendario del mese mostra sempre ciò che è salvato sul server: si rilegge dopo un giorno toccato e dopo «Salva». Si apre sul mese di oggi.
+- «Pasqua» si può togliere come le altre chiusure, quindi si deve anche poter rimettere: il modulo «+ Aggiungi data» la propone quando manca.
+- I controlli di coerenza restano solo nel server: la pagina ne traduce i codici.
+- Rispetto al disegno mancano il menu (domanda 11) e la nota sulle prenotazioni (decisione 7); in più ci sono la colonna degli inizi, le frecce dei mesi e i moduli.
+
 ## Risks / Trade-offs
 
 - [Il museo risponde sui festivi dopo che i visitatori hanno prenotato] → la risposta serve prima di `TASK-EPIC02-TASK03`; prima di allora cambiare `isHoliday` non tocca nessuno.
@@ -119,7 +127,7 @@ Se la seconda risulta troppo grande, si può dividere ancora: prima calendario d
 
 ## Open Questions
 
-L'utente ha confermato le ipotesi delle domande 1-6 il 23 dicembre 2026 e della 7 il 24: sono decisioni. Restano da confermare le domande 8-11, che servono alla seconda pull request, e la risposta del museo sui festivi (domanda 3).
+L'utente ha confermato le ipotesi delle domande 1-6 il 23 dicembre 2026 e delle domande 7-11 il 24: sono decisioni. Resta la risposta del museo sui festivi (domanda 3).
 
 1. **Da dove vengono gli inizi delle visite di un periodo nuovo o modificato?** `docs/prd/requisiti.md:25` li fissa per inverno, festivi ed estate; `docs/prd/flussi.md:15` permette di cambiare gli orari ma non dice cosa succede agli inizi. Ipotesi: sono un campo del periodo e quelli del PRD diventano i valori iniziali (decisione 5). Se confermata, si precisa `requisiti.md:25`. *Blocca il salvataggio della configurazione, prima pull request.*
 2. **I criteri sulle prenotazioni passano a `TASK-EPIC02-TASK03`?** `docs/jira/EPIC03-amministratore/TASK-EPIC03-TASK02.md:20-21`. Ipotesi: sì (decisione 7). *Non blocca il codice; senza risposta il task non si può chiudere.*

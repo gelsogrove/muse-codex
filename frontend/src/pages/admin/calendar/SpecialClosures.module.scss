@@ -1,0 +1,28 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-field;
+  padding: $space-label 0;
+  border-bottom: $border-width solid $color-border;
+}
+
+.name {
+  margin-right: auto;
+}
+
+.badge {
+  padding: $space-label $space-field;
+  background: $color-closed;
+  color: $color-closed-text;
+  border-radius: $radius-pill;
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+}

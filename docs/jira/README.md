@@ -23,7 +23,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Visitatore | [TASK-EPIC02-TASK05](EPIC02-visitatore/TASK-EPIC02-TASK05.md) | Interfaccia visitatore responsive e multilingua | Da fare |
 | Visitatore | [TASK-EPIC02-TASK06](EPIC02-visitatore/TASK-EPIC02-TASK06.md) | Eliminazione dei dati personali dopo 12 mesi | Da fare |
 | Amministratore | [TASK-EPIC03-TASK01](EPIC03-amministratore/TASK-EPIC03-TASK01.md) | Accesso dell'amministratore | Fatto |
-| Amministratore | [TASK-EPIC03-TASK02](EPIC03-amministratore/TASK-EPIC03-TASK02.md) | Calendario delle visite | In corso |
+| Amministratore | [TASK-EPIC03-TASK02](EPIC03-amministratore/TASK-EPIC03-TASK02.md) | Calendario delle visite | Fatto |
 | Amministratore | [TASK-EPIC03-TASK03](EPIC03-amministratore/TASK-EPIC03-TASK03.md) | Gestione delle guide e della disponibilità | Da fare |
 | Amministratore | [TASK-EPIC03-TASK04](EPIC03-amministratore/TASK-EPIC03-TASK04.md) | Modifica e cancellazione delle prenotazioni | Da fare |
 | Amministratore | [TASK-EPIC03-TASK05](EPIC03-amministratore/TASK-EPIC03-TASK05.md) | Prezzi e limiti | Da fare |

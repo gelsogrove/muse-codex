@@ -1,0 +1,55 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: $space-field;
+}
+
+.title {
+  margin: 0 auto 0 0;
+  font-size: $font-size-text;
+  font-weight: $font-weight-strong;
+}
+
+.hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $space-day;
+}
+
+.weekday {
+  color: $color-muted;
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+  text-align: center;
+}
+
+%day {
+  height: $day-height;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-pill;
+  font: inherit;
+  font-size: $font-size-day;
+  cursor: pointer;
+}
+
+.open {
+  @extend %day;
+  background: $color-day-open;
+  color: $color-text;
+}
+
+.closed {
+  @extend %day;
+  background: $color-closed;
+  color: $color-closed-text;
+  text-decoration: line-through;
+}
