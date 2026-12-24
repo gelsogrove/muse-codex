@@ -10,20 +10,87 @@ const healthResponse = (status: 'ok' | 'unavailable') => ({
   },
 });
 
-const errorResponse = (description: string, code: string) => ({
+const errorResponse = (description: string, ...codes: string[]) => ({
   description,
   content: {
     'application/json': {
       schema: {
         type: 'object',
         required: ['code'],
-        properties: { code: { type: 'string', enum: [code] } },
+        properties: { code: { type: 'string', enum: codes } },
       },
     },
   },
 });
 
 const internalError = errorResponse('Internal error', 'INTERNAL_ERROR');
+
+const adminErrors = {
+  '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
+  '403': errorResponse('The user is not an administrator', 'FORBIDDEN'),
+  '500': internalError,
+};
+
+const bodyErrors = {
+  '413': errorResponse('The body is too large', 'INVALID_REQUEST'),
+  '415': errorResponse('Unsupported charset or encoding', 'INVALID_REQUEST'),
+};
+
+const jsonContent = (schema: object) => ({ content: { 'application/json': { schema } } });
+
+const time = { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '09:30' };
+const yearlyDate = { type: 'string', pattern: '^\\d{2}-\\d{2}$', description: 'MM-DD', example: '07-01' };
+const timeRange = { type: 'object', required: ['from', 'to'], properties: { from: time, to: time } };
+
+const period = {
+  type: 'object',
+  required: [
+    'name',
+    'startsOn',
+    'endsOn',
+    'holidaysOnly',
+    'morning',
+    'afternoon',
+    'slotStarts',
+    'closedWeekday',
+    'closedWeekdayExceptMonth',
+  ],
+  properties: {
+    name: { type: 'string', minLength: 1, maxLength: 100 },
+    startsOn: yearlyDate,
+    endsOn: { ...yearlyDate, description: 'MM-DD, included; it can be before startsOn (over the new year)' },
+    holidaysOnly: { type: 'boolean', description: 'Used only on holidays' },
+    morning: timeRange,
+    afternoon: timeRange,
+    slotStarts: { type: 'array', minItems: 1, items: time, description: 'Starts of the 60 minute visits' },
+    closedWeekday: { type: 'integer', minimum: 0, maximum: 6, nullable: true, description: '0 Sunday, 1 Monday' },
+    closedWeekdayExceptMonth: {
+      type: 'integer',
+      minimum: 1,
+      maximum: 12,
+      nullable: true,
+      description: 'Month in which the weekly closing day does not apply',
+    },
+  },
+};
+
+const calendarSettings = {
+  type: 'object',
+  required: ['periods', 'specialClosures'],
+  properties: {
+    periods: {
+      type: 'array',
+      items: period,
+      description: 'Every day of the year has exactly one period with holidaysOnly false',
+    },
+    specialClosures: {
+      type: 'array',
+      uniqueItems: true,
+      items: { type: 'string', pattern: '^(easter|\\d{2}-\\d{2})$' },
+      description: 'Yearly closures: MM-DD or easter',
+    },
+  },
+};
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -101,6 +168,73 @@ export const openApiDocument = {
           '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
           '403': errorResponse('The user is not an administrator', 'FORBIDDEN'),
           '500': internalError,
+        },
+      },
+    },
+    '/admin/calendar': {
+      get: {
+        summary: 'Returns periods and special closures; the initial ones until someone changes them',
+        security: [{ session: [] }],
+        responses: {
+          '200': { description: 'The calendar settings', ...jsonContent(calendarSettings) },
+          ...adminErrors,
+        },
+      },
+      put: {
+        summary: 'Replaces periods and special closures together; the single days are not changed',
+        security: [{ session: [] }],
+        requestBody: { required: true, ...jsonContent(calendarSettings) },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse(
+            'Invalid format, days without or with two periods, or incoherent opening hours; nothing is saved',
+            'INVALID_REQUEST',
+            'INVALID_PERIODS',
+            'INVALID_OPENING_HOURS',
+          ),
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/calendar/days': {
+      get: {
+        summary: 'Returns every day of a month with the starts of its visits',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'month', in: 'query', required: true, schema: { type: 'string', example: '2027-07' } },
+        ],
+        responses: {
+          '200': {
+            description: 'The days of the month; no slots means closed',
+            ...jsonContent({
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['day', 'slots'],
+                properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
+              },
+            }),
+          },
+          '400': errorResponse('Missing or invalid month', 'INVALID_REQUEST'),
+          ...adminErrors,
+        },
+      },
+    },
+    '/admin/calendar/days/{day}': {
+      put: {
+        summary: 'Opens or closes one day; this choice wins over the rules',
+        security: [{ session: [] }],
+        parameters: [{ name: 'day', in: 'path', required: true, schema: { type: 'string', format: 'date' } }],
+        requestBody: {
+          required: true,
+          ...jsonContent({ type: 'object', required: ['open'], properties: { open: { type: 'boolean' } } }),
+        },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse('The day does not exist, or open is not a boolean', 'INVALID_REQUEST'),
+          ...adminErrors,
+          ...bodyErrors,
         },
       },
     },

@@ -1,20 +1,15 @@
-import express, { type Response } from 'express';
+import express from 'express';
 import { authenticateAdmin } from '../../../application/authenticateAdmin';
-import { Admin, Unauthenticated } from '../../../domain/access';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { CalendarStore } from '../../../ports/calendarStore';
+import { adminOf } from './adminOf';
+import { createCalendarRouter } from './calendarRouter';
 import { readSessionToken } from './sessionCookie';
 
-/** The administrator checked by the router, to pass to the use cases. */
-export function adminOf(response: Response): Admin {
-  const { admin } = response.locals;
-  if (!(admin instanceof Admin)) {
-    throw new Unauthenticated();
-  }
-  return admin;
-}
+export { adminOf };
 
 /** Every administrative endpoint is registered here, behind the same check. */
-export function createAdminRouter(store: AccessStore) {
+export function createAdminRouter(store: AccessStore, calendarStore: CalendarStore) {
   const router = express.Router();
 
   // Before the check, so that refusals are not cached either.
@@ -31,6 +26,8 @@ export function createAdminRouter(store: AccessStore) {
   router.get('/me', (_request, response) => {
     response.json({ username: adminOf(response).username });
   });
+
+  router.use('/calendar', createCalendarRouter(calendarStore));
 
   return router;
 }

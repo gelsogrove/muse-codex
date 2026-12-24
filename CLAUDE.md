@@ -4,7 +4,7 @@ Applicazione web per la gestione delle prenotazioni delle visite guidate di un m
 
 ## TECH STACK
 
-- Frontend: React con TypeScript, costruito con Vite, con SCSS (Sass); per l'area admin usa la libreria shadcn/ui (`frontend/`).
+- Frontend: React con TypeScript, costruito con Vite, con SCSS (Sass) (`frontend/`).
 - Backend: Node.js con TypeScript e Express cartella `backend/`, con architettura esagonale
 - API Documentation: `Swagger`
 - Database: PostgreSQL.

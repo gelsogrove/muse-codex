@@ -22,6 +22,7 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - L'interfaccia per i visitatori funziona su smartphone, tablet e computer.
 - I testi delle cinque lingue li rivede il museo prima della pubblicazione.
 - Un giorno che ha prenotazioni non si può chiudere. Vale anche per i cambi di orari e di chiusure che lascerebbero fuori una prenotazione: il sistema li rifiuta e indica i giorni interessati. Contano solo le prenotazioni future e non cancellate.
-- Gli slot iniziano a ore fisse: nei giorni d'inverno che non sono festivi alle 10:00, 11:30 e 15:00; nei festivi d'inverno alle 10:00 e 16:00; d'estate alle 10:00, 11:30, 16:00 e 17:30.
+- Ogni giorno dell'anno ha un solo periodo di apertura, oltre a quello dei festivi. Il sistema rifiuta periodi che lasciano un giorno scoperto o doppio, orari che mettono una visita fuori dall'apertura, e visite che iniziano a meno di 60 minuti l'una dall'altra.
+- Ogni periodo ha le ore di inizio dei suoi slot, che l'amministratore può cambiare insieme agli orari. Quelle iniziali sono: nei giorni d'inverno che non sono festivi alle 10:00, 11:30 e 15:00; nei festivi d'inverno alle 10:00 e 16:00; d'estate alle 10:00, 11:30, 16:00 e 17:30.
 - Le statistiche non contano le prenotazioni cancellate, guardano la data della visita e usano il totale aggiornato delle prenotazioni modificate.
 - Prezzi e limiti accettano solo valori validi: prezzi da 0 in su, numeri interi da 1 in su per il minimo e il massimo di partecipanti e per il limite di visite contemporanee, un minimo non più alto del massimo.

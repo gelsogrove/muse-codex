@@ -1,6 +1,7 @@
 import { createApp } from './adapters/inbound/http/app';
 import { migrateDatabase } from './adapters/outbound/postgres/migrate';
 import { createPostgresAccessStore } from './adapters/outbound/postgres/postgresAccessStore';
+import { createPostgresCalendarStore } from './adapters/outbound/postgres/postgresCalendarStore';
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
 
 /** A failed migration stops the process before it accepts any request. */
@@ -9,7 +10,11 @@ async function start(databaseUrl: string): Promise<void> {
 
   const port = Number(process.env.PORT ?? 3000);
   const pool = createPool(databaseUrl);
-  const app = createApp({ database: createPostgresPing(pool), accessStore: createPostgresAccessStore(pool) });
+  const app = createApp({
+    database: createPostgresPing(pool),
+    accessStore: createPostgresAccessStore(pool),
+    calendarStore: createPostgresCalendarStore(pool),
+  });
 
   app.listen(port, (error) => {
     // Without this check a busy port would be reported as a successful start.

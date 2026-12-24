@@ -2,6 +2,7 @@ import request from 'supertest';
 import { hashToken, type User } from '../../../domain/access';
 import { hashPassword } from '../../../domain/password';
 import type { AccessStore, Session } from '../../../ports/accessStore';
+import type { CalendarStore } from '../../../ports/calendarStore';
 import { createApp } from './app';
 
 let anna: User;
@@ -16,6 +17,15 @@ beforeEach(() => {
 });
 
 afterEach(() => log.mockRestore());
+
+// No test of this file reaches the calendar.
+const calendarStore: CalendarStore = {
+  getSettings: jest.fn(),
+  saveSettings: jest.fn(),
+  findDays: jest.fn(),
+  saveDay: jest.fn(),
+  deleteDay: jest.fn(),
+};
 
 /** A fake store that keeps the sessions of one user in memory. */
 function setup({ attempts = 1 } = {}) {
@@ -33,7 +43,7 @@ function setup({ attempts = 1 } = {}) {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  const app = createApp({ database: { ping: async () => {} }, accessStore: store });
+  const app = createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore });
   return { app, store, sessions };
 }
 

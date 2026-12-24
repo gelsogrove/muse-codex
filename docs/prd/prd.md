@@ -17,4 +17,4 @@ Oggi la visita guidata si prenota per telefono o per email.
 Queste cose non sono ancora decise.
 
 - Privacy: il visitatore deve accettare l'informativa quando prenota? Da chiedere al museo, ricordando che la tariffa per le persone con disabilità rivela un dato sulla salute, che si prenota anche al telefono, e che dopo 12 mesi, tolti nome, email e telefono, il resto della prenotazione può ancora far riconoscere un gruppo.
-- Festivi d'inverno: sono solo le feste nazionali, o anche le domeniche? Se un festivo cade di lunedì, il museo apre?
+- Festivi d'inverno: sono solo le feste nazionali, o anche le domeniche? Se un festivo cade di lunedì, il museo apre? Finché il museo non risponde valgono le sole feste nazionali, e il museo apre.

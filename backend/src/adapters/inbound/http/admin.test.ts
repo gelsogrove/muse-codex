@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { hashToken, type Role, Unauthenticated } from '../../../domain/access';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { CalendarStore } from '../../../ports/calendarStore';
 import { adminOf } from './adminRouter';
 import { createApp } from './app';
 import { openApiDocument } from './openapi';
@@ -12,6 +13,15 @@ beforeEach(() => {
 });
 
 afterEach(() => log.mockRestore());
+
+// No test of this file reaches the calendar.
+const calendarStore: CalendarStore = {
+  getSettings: jest.fn(),
+  saveSettings: jest.fn(),
+  findDays: jest.fn(),
+  saveDay: jest.fn(),
+  deleteDay: jest.fn(),
+};
 
 /** A store with at most one session, for the cookie value "token". */
 function setup(role?: Role, expiresAt = new Date(Date.now() + 60_000)) {
@@ -27,7 +37,7 @@ function setup(role?: Role, expiresAt = new Date(Date.now() + 60_000)) {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  return createApp({ database: { ping: async () => {} }, accessStore: store });
+  return createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore });
 }
 
 describe('administrative area', () => {

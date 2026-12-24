@@ -14,10 +14,16 @@
 - Eseguire il pagamento simulato e registrarne lo stato nella prenotazione.
 - Assegnare automaticamente una guida libera nello slot, che parla la lingua della visita.
 - Gestire lo slot esaurito nel frattempo.
+- Rifiutare le modifiche al calendario (TASK-EPIC03-TASK02) che lascerebbero fuori una prenotazione, con la nota del disegno «Un giorno che ha prenotazioni non si può chiudere.».
 
 **Criteri di accettazione**
 - Uno slot senza guide libere che parlano la lingua scelta, o con il limite di visite contemporanee raggiunto, non è prenotabile.
 - Una data passata, o oltre 3 mesi da oggi, non è prenotabile.
+- Uno slot in un giorno chiuso, o a un'ora che non è un inizio, non è prenotabile.
+- Un giorno che ha prenotazioni future e non cancellate non si può chiudere.
+- Un cambio di orari o di chiusure che lascerebbe fuori una prenotazione futura e non cancellata viene rifiutato, e il messaggio elenca i giorni interessati.
+- Una prenotazione e una chiusura dello stesso giorno che arrivano insieme non passano entrambe.
+- Se un amministratore salva gli orari mentre un altro apre o chiude un giorno, nessuna delle due modifiche va persa.
 - Il visitatore sceglie la lingua della visita tra le cinque disponibili, anche diversa da quella dell'interfaccia.
 - Con dati validi, la prenotazione viene salvata come confermata con una guida assegnata.
 - Il server rifiuta una quantità negativa, decimale o non numerica, una tariffa sconosciuta e una lingua della visita fuori dalle cinque.

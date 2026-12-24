@@ -48,8 +48,6 @@ Questa regola vale per tutti i file dentro `frontend/`.
 - Evitare selettori troppo annidati e selettori HTML globali non necessari.
 - Utilizzare Flexbox e CSS Grid per i layout.
 - Evitare `!important`, salvo casi eccezionali giustificati.
-- shadcn/ui si utilizza esclusivamente nell'area amministrativa. Stato: non è installato. Richiede Tailwind, che non è pensato per lavorare con Sass: come usarlo si decide in TASK-EPIC03-TASK02, chiedendo conferma.
-- Non modificare direttamente il codice dei componenti shadcn/ui quando è possibile personalizzarli attraverso le API disponibili.
 
 ## Layout
 

@@ -2,7 +2,9 @@ import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
+import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import { createAdminRouter } from './adminRouter';
 import { openApiDocument } from './openapi';
@@ -11,6 +13,7 @@ import { createSessionRouter } from './sessionRouter';
 export interface AppDependencies {
   database: DatabasePing;
   accessStore: AccessStore;
+  calendarStore: CalendarStore;
 }
 
 const DOMAIN_ERRORS = [
@@ -18,6 +21,8 @@ const DOMAIN_ERRORS = [
   { type: Unauthenticated, status: 401, code: 'UNAUTHENTICATED' },
   { type: Forbidden, status: 403, code: 'FORBIDDEN' },
   { type: TooManyAttempts, status: 429, code: 'TOO_MANY_ATTEMPTS' },
+  { type: InvalidPeriods, status: 400, code: 'INVALID_PERIODS' },
+  { type: InvalidOpeningHours, status: 400, code: 'INVALID_OPENING_HOURS' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code. */
@@ -40,7 +45,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
   response.status(status).type('json').json({ code });
 };
 
-export function createApp({ database, accessStore }: AppDependencies) {
+export function createApp({ database, accessStore, calendarStore }: AppDependencies) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -50,7 +55,7 @@ export function createApp({ database, accessStore }: AppDependencies) {
   });
 
   app.use('/session', createSessionRouter(accessStore));
-  app.use('/admin', createAdminRouter(accessStore));
+  app.use('/admin', createAdminRouter(accessStore, calendarStore));
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
