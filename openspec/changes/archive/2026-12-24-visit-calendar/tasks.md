@@ -37,20 +37,20 @@ Gruppi 1-5: prima pull request, solo server. Gruppi 6-8: seconda, dopo l'unione 
 
 ## 6. Schermata
 
-- [ ] 6.1 Avere le risposte alle domande 8-11 del design e la pagina `/admin` unita in `main`
-- [ ] 6.2 `frontend/src/api/calendar.ts` con test: lettura, salvataggio, rifiuto con i suoi codici, servizio non disponibile
-- [ ] 6.3 Calendario del mese con test: mesi avanti e indietro, giorno aperto e chiuso, tastiera, errore
-- [ ] 6.4 Tabella dei periodi e modulo di modifica con test: periodo cambiato, nuovo ed eliminato, messaggi di errore
-- [ ] 6.5 Chiusure speciali e «Salva» con test
-- [ ] 6.6 La schermata compare nell'area amministrativa; confronto con il disegno
+- [x] 6.1 Avere le risposte alle domande 8-11 del design e la pagina `/admin` unita in `main`
+- [x] 6.2 `frontend/src/api/calendar.ts` con test: lettura, salvataggio, rifiuto con i suoi codici, servizio non disponibile
+- [x] 6.3 Calendario del mese con test: mesi avanti e indietro, giorno aperto e chiuso, tastiera, errore
+- [x] 6.4 Tabella dei periodi e modulo di modifica con test: periodo cambiato, nuovo ed eliminato, messaggi di errore
+- [x] 6.5 Chiusure speciali e «Salva» con test
+- [x] 6.6 La schermata compare nell'area amministrativa; confronto con il disegno
 
 ## 7. Test end-to-end
 
-- [ ] 7.1 `e2e/visit-calendar.spec.ts`: chiude un giorno, ricarica e lo ritrova chiuso; aggiunge una chiusura speciale, salva e la vede nel calendario; una configurazione rifiutata mostra il messaggio
-- [ ] 7.2 Ogni test usa un mese diverso: la suite passa due volte di seguito, anche in parallelo
+- [x] 7.1 `e2e/admin-calendar.spec.ts` (il nome `admin-` lo esclude dalla prova su telefono): chiude un giorno, ricarica e lo ritrova chiuso; aggiunge una chiusura speciale, salva e la vede nel calendario; una configurazione rifiutata mostra il messaggio
+- [x] 7.2 Ogni test usa un mese diverso: la suite passa due volte di seguito, anche in parallelo
 
 ## 8. Chiusura
 
 - [x] 8.1 Confermato (domanda 7): `CLAUDE.md:7` e `.claude/rules/frontend.md` non parlano più di shadcn/ui
-- [ ] 8.2 `/verify`, copertura e `/review` con esito positivo
-- [ ] 8.3 Stato del task in `docs/jira/`, pagina del corso rigenerata e archiviazione della modifica OpenSpec
+- [x] 8.2 `/verify`, copertura e `/review` con esito positivo
+- [x] 8.3 Stato del task in `docs/jira/`, pagina del corso rigenerata e archiviazione della modifica OpenSpec

@@ -1,0 +1,58 @@
+@use 'variables' as *;
+
+// Parts shared by the module styles: sizes and spaces stay where they are used.
+
+@mixin card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+  background: $color-surface;
+  border: $border-width solid $color-border;
+  border-radius: $radius-card;
+}
+
+@mixin button {
+  color: $color-text;
+  border-radius: $radius-button;
+  font: inherit;
+  font-weight: $font-weight-strong;
+  cursor: pointer;
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: $opacity-disabled;
+    cursor: default;
+  }
+}
+
+@mixin primary-button {
+  @include button;
+  background: $color-accent;
+  border: 0;
+}
+
+@mixin secondary-button {
+  @include button;
+  background: $color-surface;
+  border: $border-width solid $color-control-border;
+}
+
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-label;
+}
+
+@mixin label {
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+}
+
+@mixin input {
+  padding: 0 $space-field;
+  background: $color-surface;
+  color: $color-text;
+  border: $border-width solid $color-control-border;
+  border-radius: $radius-field;
+  font: inherit;
+}

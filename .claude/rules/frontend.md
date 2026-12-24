@@ -36,7 +36,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Stile e CSS Architecture
 
-- Stato: di `frontend/src/styles/` esistono `main.scss`, `abstracts/_variables.scss` e `base/_base.scss`. Le altre cartelle si creano quando servono.
+- Stato: di `frontend/src/styles/` esistono `main.scss`, `abstracts/_variables.scss`, `abstracts/_mixins.scss` e `base/_base.scss`. Le altre cartelle si creano quando servono.
 - Utilizzare SCSS (Sass) per tutti gli stili.
 - Organizzare gli stili globali secondo la Sass 7-1 Architecture: abstracts, base, layout, components, pages, themes e vendors.
 - Utilizzare `frontend/src/styles/main.scss` come entry point degli stili globali.

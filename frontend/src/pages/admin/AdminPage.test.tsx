@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fetchSession, login, logout } from '../../api/access';
 import { AdminPage } from './AdminPage';
@@ -186,5 +186,35 @@ describe('AdminPage', () => {
     await pressLogout();
 
     expect(screen.getByRole('button', { name: 'Esci' })).toBeDisabled();
+  });
+});
+
+describe('AdminPage with a screen', () => {
+  const screenText = 'schermata di prova';
+
+  it('shows the screen to a logged-in administrator', async () => {
+    fetchSessionMock.mockResolvedValue(signedIn);
+
+    render(
+      <AdminPage>
+        <p>{screenText}</p>
+      </AdminPage>,
+    );
+
+    expect(await screen.findByText(screenText)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Area amministrativa' })).toBeInTheDocument();
+  });
+
+  it.each([signedOut, { status: 'unavailable' } as const])('does not show the screen when the session is %o', async (session) => {
+    fetchSessionMock.mockResolvedValue(session);
+
+    render(
+      <AdminPage>
+        <p>{screenText}</p>
+      </AdminPage>,
+    );
+
+    await waitForElementToBeRemoved(() => screen.queryByText('Caricamento…'));
+    expect(screen.queryByText(screenText)).not.toBeInTheDocument();
   });
 });

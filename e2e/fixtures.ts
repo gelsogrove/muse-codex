@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 import { COMPOSE_PROJECT } from './environment';
 
 interface Admin {
@@ -24,5 +24,13 @@ export const test = base.extend<{ admin: Admin }>({
     await use({ username, password });
   },
 });
+
+/** Opens the administration area and logs in through the form. */
+export async function signIn(page: Page, { username, password }: Admin) {
+  await page.goto('/admin');
+  await page.getByLabel('Nome utente').fill(username);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Entra' }).click();
+}
 
 export { expect } from '@playwright/test';
