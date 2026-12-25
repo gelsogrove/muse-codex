@@ -1,4 +1,6 @@
 import { LANGUAGES } from '../../../domain/guides';
+import { bookableDays, museumTime } from '../../../domain/museumTime';
+import { TARIFFS } from '../../../domain/pricing';
 import { MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
 
 const healthResponse = (status: 'ok' | 'unavailable') => ({
@@ -75,6 +77,12 @@ const period = {
       description: 'Month in which the weekly closing day does not apply',
     },
   },
+};
+
+const calendarDay = {
+  type: 'object',
+  required: ['day', 'slots'],
+  properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
 };
 
 const calendarSettings = {
@@ -184,6 +192,92 @@ const pricesAndLimits = {
   },
 };
 
+// A Tuesday at least a week ahead, so that «Try it out» works whenever the server was started.
+const exampleDay = bookableDays(museumTime(new Date()).day)
+  .slice(7)
+  .find((day) => new Date(day).getUTCDay() === 2);
+
+const tariff = { type: 'string', enum: [...TARIFFS] };
+const cents = { type: 'integer', minimum: 0, description: 'Euro cents' };
+
+const tariffList = {
+  type: 'object',
+  required: ['tariffs', 'groupLimits'],
+  properties: {
+    tariffs: {
+      type: 'array',
+      description: 'Every tariff, always in this order',
+      items: {
+        type: 'object',
+        required: ['tariff', 'ticketPrice', 'guideFee'],
+        properties: { tariff, ticketPrice: cents, guideFee: cents },
+      },
+    },
+    groupLimits: {
+      type: 'object',
+      required: ['min', 'max'],
+      properties: { min: count, max: count },
+    },
+  },
+};
+
+const bookingRequest = {
+  type: 'object',
+  required: ['requestId', 'day', 'start', 'language', 'participants', 'contact', 'total'],
+  properties: {
+    requestId: {
+      type: 'string',
+      format: 'uuid',
+      description: 'A UUID v4 of the client: the same one sent again returns the booking already made, with 200',
+    },
+    day: { type: 'string', format: 'date' },
+    start: time,
+    language: { type: 'string', enum: [...LANGUAGES] },
+    participants: {
+      type: 'object',
+      description: 'People per tariff, a missing one is 0; at least one person in all',
+      additionalProperties: false,
+      properties: Object.fromEntries(TARIFFS.map((name) => [name, { type: 'integer', minimum: 0 }])),
+    },
+    contact: {
+      type: 'object',
+      required: ['name', 'email', 'phone'],
+      properties: {
+        name: guideName,
+        email: { type: 'string', format: 'email', maxLength: 254 },
+        phone: {
+          type: 'string',
+          pattern: '^(?=.*\\d)\\+?[\\d ]{6,20}$',
+          description: '6-20 digits and spaces after an optional +',
+        },
+      },
+    },
+    total: { ...cents, description: 'Euro cents the visitor has seen: compared with the server total, never saved' },
+  },
+  example: {
+    requestId: '3f8b2c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c',
+    day: exampleDay,
+    start: '10:00',
+    language: 'it',
+    participants: { full: 3, reduced: 1 },
+    contact: { name: 'Anna Prova', email: 'anna.prova@example.com', phone: '+39 333 1234567' },
+    total: 4600,
+  },
+};
+
+const booking = {
+  type: 'object',
+  required: ['day', 'start', 'language', 'participants', 'total', 'guideName'],
+  properties: {
+    day: { type: 'string', format: 'date' },
+    start: time,
+    language: { type: 'string', enum: [...LANGUAGES] },
+    participants: { type: 'integer', minimum: 1, description: 'People in all' },
+    total: cents,
+    guideName: { type: 'string', description: 'First name only' },
+  },
+};
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: { title: 'Museum guided tours API', version: '1.0.0' },
@@ -197,6 +291,56 @@ export const openApiDocument = {
         responses: {
           '200': { description: 'The database is reachable', ...healthResponse('ok') },
           '503': { description: 'The database is not reachable', ...healthResponse('unavailable') },
+        },
+      },
+    },
+    '/slots': {
+      get: {
+        summary: 'Returns the visits a visitor can book in one language, from today to three months later',
+        parameters: [
+          { name: 'language', in: 'query', required: true, schema: { type: 'string', enum: [...LANGUAGES] } },
+        ],
+        responses: {
+          '200': {
+            description: 'Every day of the window in the time of Rossano; no slots means nothing to book',
+            ...jsonContent({ type: 'array', items: calendarDay }),
+          },
+          '400': errorResponse('Missing, repeated or unknown language', 'INVALID_REQUEST'),
+          '500': internalError,
+        },
+      },
+    },
+    '/tariffs': {
+      get: {
+        summary: 'Returns what a visitor pays per person, and how big a group can be',
+        responses: {
+          '200': { description: 'Tariffs and group limits', ...jsonContent(tariffList) },
+          '500': internalError,
+        },
+      },
+    },
+    '/bookings': {
+      post: {
+        summary: 'Books a visit, assigns a guide and records the simulated payment',
+        requestBody: { required: true, ...jsonContent(bookingRequest) },
+        responses: {
+          '200': {
+            description: 'The booking made earlier by the same requestId, as it was; nothing new is saved',
+            ...jsonContent(booking),
+          },
+          '201': { description: 'Booked now', ...jsonContent(booking) },
+          '400': errorResponse(
+            'Missing or invalid data, or a group outside the limits; nothing is saved',
+            'INVALID_REQUEST',
+            'GROUP_SIZE_OUT_OF_LIMITS',
+          ),
+          '409': errorResponse(
+            'The visit cannot be booked any more, or the total is not the one of the current prices',
+            'SLOT_NOT_AVAILABLE',
+            'TOTAL_CHANGED',
+          ),
+          ...bodyErrors,
+          '500': internalError,
         },
       },
     },
@@ -299,14 +443,7 @@ export const openApiDocument = {
         responses: {
           '200': {
             description: 'The days of the month; no slots means closed',
-            ...jsonContent({
-              type: 'array',
-              items: {
-                type: 'object',
-                required: ['day', 'slots'],
-                properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
-              },
-            }),
+            ...jsonContent({ type: 'array', items: calendarDay }),
           },
           '400': errorResponse('Missing or invalid month', 'INVALID_REQUEST'),
           ...adminErrors,

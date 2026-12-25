@@ -1,0 +1,38 @@
+@use '../../styles/abstracts/variables' as *;
+
+.header {
+  padding: $space-header 0;
+  background: $color-accent;
+
+  p {
+    margin: 0;
+  }
+}
+
+// A single column, centred on wider screens.
+.column {
+  width: 100%;
+  max-width: $visitor-width;
+  margin: 0 auto;
+  padding: 0 $space-visitor;
+  overflow-wrap: break-word;
+}
+
+.brand {
+  font-size: $font-size-brand;
+  font-weight: $font-weight-label;
+  line-height: $line-height-title;
+}
+
+.city {
+  font-size: $font-size-city;
+  letter-spacing: $letter-spacing-city;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+  padding-top: $space-visitor;
+  padding-bottom: $space-visitor;
+}

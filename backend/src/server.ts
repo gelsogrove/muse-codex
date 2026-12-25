@@ -1,10 +1,14 @@
 import { createApp } from './adapters/inbound/http/app';
 import { migrateDatabase } from './adapters/outbound/postgres/migrate';
 import { createPostgresAccessStore } from './adapters/outbound/postgres/postgresAccessStore';
+import { createPostgresBookingStore } from './adapters/outbound/postgres/postgresBookingStore';
 import { createPostgresCalendarStore } from './adapters/outbound/postgres/postgresCalendarStore';
 import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresGuideStore';
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
 import { createPostgresPricesAndLimitsStore } from './adapters/outbound/postgres/postgresPricesAndLimitsStore';
+import { createPostgresTransaction } from './adapters/outbound/postgres/postgresTransaction';
+
+const BOOKING_CONNECTIONS = 3;
 
 /** A failed migration stops the process before it accepts any request. */
 async function start(databaseUrl: string): Promise<void> {
@@ -12,12 +16,16 @@ async function start(databaseUrl: string): Promise<void> {
 
   const port = Number(process.env.PORT ?? 3000);
   const pool = createPool(databaseUrl);
+  // Bookings wait for each other: their own few connections keep the rest of the API answering.
+  const bookingPool = createPool(databaseUrl, BOOKING_CONNECTIONS);
   const app = createApp({
     database: createPostgresPing(pool),
     accessStore: createPostgresAccessStore(pool),
     calendarStore: createPostgresCalendarStore(pool),
     guideStore: createPostgresGuideStore(pool),
     pricesAndLimitsStore: createPostgresPricesAndLimitsStore(pool),
+    bookingStore: createPostgresBookingStore(pool),
+    inTransaction: createPostgresTransaction(bookingPool),
   });
 
   app.listen(port, (error) => {

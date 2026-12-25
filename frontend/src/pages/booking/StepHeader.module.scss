@@ -1,0 +1,36 @@
+@use '../../styles/abstracts/variables' as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-cell;
+}
+
+.bars {
+  display: flex;
+  gap: $space-day;
+}
+
+.bar {
+  flex: 1;
+  height: $progress-height;
+  border-radius: $radius-pill;
+  background: $color-border;
+}
+
+.done {
+  @extend .bar;
+  background: $color-accent;
+}
+
+.progress {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-title;
+  line-height: $line-height-title;
+}

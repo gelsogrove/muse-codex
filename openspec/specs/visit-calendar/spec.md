@@ -1,7 +1,7 @@
 # visit-calendar Specification
 
 ## Purpose
-Dire quali visite si possono fare in un giorno, e permettere all'amministratore di cambiare periodi, orari, chiusure e singoli giorni. Non è ancora collegato alle prenotazioni.
+Dire quali visite si possono fare in un giorno, e permettere all'amministratore di cambiare periodi, orari, chiusure e singoli giorni. Le prenotazioni si fanno solo in questi orari; il calendario non controlla ancora quelle già fatte.
 ## Requirements
 ### Requirement: Slot di un giorno di apertura
 Il dominio MUST restituire, per un giorno di apertura, gli inizi delle visite di 60 minuti del periodo che contiene quel giorno. In un giorno festivo MUST usare il periodo riservato ai festivi che lo contiene, se c'è, altrimenti quello normale.

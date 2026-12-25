@@ -5,6 +5,9 @@ import type { DatabasePing } from '../../../ports/databasePing';
 import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
 
+// Never used by these tests.
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, inTransaction: jest.fn() };
+
 const reachableDatabase: DatabasePing = { ping: async () => {} };
 
 const unreachableDatabase: DatabasePing = {
@@ -41,14 +44,14 @@ const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
 
 describe('GET /health', () => {
   it('answers 200 with status ok when the database is reachable', async () => {
-    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore })).get('/health');
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore, ...bookingDependencies })).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('answers 503 without internal details when the database is not reachable', async () => {
-    const response = await request(createApp({ database: unreachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore })).get('/health');
+    const response = await request(createApp({ database: unreachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore, ...bookingDependencies })).get('/health');
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ status: 'unavailable' });
@@ -61,7 +64,7 @@ describe('errors', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     // A failed precondition on a static file makes Express raise an error.
-    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore }))
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore, ...bookingDependencies }))
       .get('/api-docs/swagger-ui.css')
       .set('If-Match', '"x"');
 
@@ -74,7 +77,7 @@ describe('errors', () => {
 
 describe('API documentation', () => {
   it('serves the Swagger page', async () => {
-    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore })).get('/api-docs/');
+    const response = await request(createApp({ database: reachableDatabase, accessStore, calendarStore, guideStore, pricesAndLimitsStore, ...bookingDependencies })).get('/api-docs/');
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('swagger-ui');

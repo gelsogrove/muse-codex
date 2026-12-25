@@ -1,8 +1,13 @@
 # TASK-EPIC02-TASK03: Prenotazione di uno slot
 
-**Stato**: Da fare
+**Stato**: In corso
 
 **Descrizione**: il visitatore sceglie la lingua della visita e uno slot, indica i partecipanti per tariffa, inserisce i dati del referente e completa il pagamento simulato. Il sistema assegna una guida libera che parla la lingua della visita.
+
+Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione, ma prima che il museo usi il sistema.
+1. Il visitatore prenota dal browser: lingua, giorno e orario, partecipanti, dati, pagamento simulato, conferma.
+2. Il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
+3. Le guide: riassegnazione delle visite, o rifiuto se non c'è alternativa.
 
 **Sotto-task**
 - Mostrare nel calendario solo gli slot prenotabili nella lingua della visita scelta, da oggi fino a 3 mesi.
@@ -23,7 +28,7 @@
 - Senza un limite di visite contemporanee impostato contano solo le guide libere.
 - Una prenotazione nuova usa i prezzi e i limiti salvati in quel momento dall'amministratore. Se il totale è cambiato rispetto a quello mostrato, il visitatore vede quello nuovo e deve confermare di nuovo.
 - Se l'amministratore abbassa il limite di visite contemporanee, le prenotazioni già fatte restano.
-- Una data passata, o oltre 3 mesi da oggi, non è prenotabile.
+- Una data passata, una visita già cominciata, o una data oltre 3 mesi da oggi, non è prenotabile.
 - Uno slot in un giorno chiuso, o a un'ora che non è un inizio, non è prenotabile.
 - Un giorno che ha prenotazioni future e non cancellate non si può chiudere.
 - Un cambio di orari o di chiusure che lascerebbe fuori una prenotazione futura e non cancellata viene rifiutato, e il messaggio elenca i giorni interessati.

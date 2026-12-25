@@ -77,7 +77,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Lingue (i18n)
 
-- Stato: le traduzioni non sono ancora predisposte e `frontend/src/i18n/` non esiste. Il primo task con testi per i visitatori le predispone, dopo aver chiesto conferma su come farlo.
+- Stato: le traduzioni sono in `frontend/src/i18n/`, senza librerie: un file per lingua e la funzione `t(chiave)`. `en.ts` definisce le chiavi, e il compilatore segnala quelle che mancano negli altri. I testi li scrive Claude e li rivede il museo prima della pubblicazione.
 - L'interfaccia per i visitatori è disponibile in cinque lingue: italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`) e tedesco (`de`).
 - Nessun testo visibile scritto direttamente nei componenti: ogni testo usa una chiave di traduzione. I file di traduzione stanno in `frontend/src/i18n/`, uno per lingua.
 - Ogni chiave esiste in tutte e cinque le lingue: aggiungere una chiave significa aggiungerla a tutti i file.

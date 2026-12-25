@@ -6,7 +6,9 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 
 - Gli amministratori possono essere più di uno. L'accesso dura 8 ore, e con «Esci» finisce prima.
 - Dopo 5 tentativi di accesso falliti con lo stesso nome utente, l'accesso con quel nome è bloccato fino a 15 minuti dal primo tentativo.
-- Il visitatore può prenotare da oggi fino a 3 mesi.
+- Il visitatore può prenotare da oggi fino a 3 mesi, ultimo giorno compreso. Se tra 3 mesi quel giorno non esiste, vale l'ultimo del mese: dal 30 novembre si arriva al 28 febbraio.
+- Una visita già cominciata non si può prenotare, nemmeno dall'amministratore. Valgono la data e l'ora di Rossano.
+- Il visitatore vede solo gli orari che può prenotare: non quanti gruppi possono ancora prenotare, né gli orari esauriti.
 - Il visitatore sceglie la lingua della visita quando prenota, tra le stesse cinque dell'interfaccia: può essere diversa da quella dell'interfaccia.
 - Il QR code è univoco, non si può indovinare e permette un solo ingresso.
 - Il gruppo entra solo se la prenotazione è confermata, nella data e nello slot giusti, con il pagamento risolto. Può entrare da 30 minuti prima dell'orario prenotato, fino alla fine della visita.
@@ -24,6 +26,7 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Un giorno che ha prenotazioni non si può chiudere. Vale anche per i cambi di orari e di chiusure che lascerebbero fuori una prenotazione: il sistema li rifiuta e indica i giorni interessati. Contano solo le prenotazioni future e non cancellate.
 - Ogni giorno dell'anno ha un solo periodo di apertura, oltre a quello dei festivi. Il sistema rifiuta periodi che lasciano un giorno scoperto o doppio, orari che mettono una visita fuori dall'apertura, e visite che iniziano a meno di 60 minuti l'una dall'altra.
 - Ogni periodo ha le ore di inizio dei suoi slot, che l'amministratore può cambiare insieme agli orari. Quelle iniziali sono: nei giorni d'inverno che non sono festivi alle 10:00, 11:30 e 15:00; nei festivi d'inverno alle 10:00 e 16:00; d'estate alle 10:00, 11:30, 16:00 e 17:30.
+- Se in uno slot sono libere più guide, il sistema assegna quella che parla meno lingue: chi ne parla molte resta libera per altri gruppi.
 - Una guida ha un nome, un cognome e almeno una lingua tra le cinque. Telefono ed email sono facoltativi. Due guide possono avere lo stesso nome.
 - Le assenze di una guida sono di giorni interi. Se nel calendario cambia l'ora di inizio di una visita, una guida è disponibile nell'ora nuova solo dopo che l'amministratore lo ha indicato.
 - I festivi sono le feste nazionali: le domeniche seguono gli orari normali. Con i valori iniziali il museo è chiuso nei festivi d'inverno che cadono di lunedì, come Pasquetta, ma l'amministratore può aprirli.

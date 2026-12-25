@@ -1,0 +1,29 @@
+import type { BookedVisit, Contact } from '../domain/bookings';
+import type { Language, Slot } from '../domain/guides';
+import type { BookingLine } from '../domain/pricing';
+
+export interface NewBooking extends Slot {
+  requestId: string;
+  language: Language;
+  guideId: number;
+  contact: Contact;
+  lines: BookingLine[];
+  total: number;
+  status: 'confirmed' | 'cancelled';
+  paymentStatus: 'paid';
+}
+
+export interface SavedBooking extends Slot {
+  language: Language;
+  lines: BookingLine[];
+  total: number;
+  /** The first name only. */
+  guideName: string;
+}
+
+export interface BookingStore {
+  findByRequestId(requestId: string): Promise<SavedBooking | undefined>;
+  /** The confirmed bookings between the two days, both included. */
+  findConfirmed(from: string, to: string): Promise<BookedVisit[]>;
+  create(booking: NewBooking): Promise<void>;
+}

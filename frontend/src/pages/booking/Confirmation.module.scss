@@ -1,0 +1,34 @@
+@use '../../styles/abstracts/mixins' as *;
+@use '../../styles/abstracts/variables' as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-day;
+  text-align: center;
+}
+
+.check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: $check-size;
+  height: $check-size;
+  border-radius: $radius-pill;
+  background: $color-active;
+  color: $color-active-text;
+  font-size: $font-size-heading;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-title;
+  line-height: $line-height-title;
+}
+
+.card {
+  @include card;
+  padding: $space-element;
+  border-top: $space-day solid $color-accent;
+}

@@ -21,7 +21,7 @@ function valuesOf({ firstName, lastName, phone, email, languages, availability, 
   return [firstName, lastName, phone, email, languages, JSON.stringify(availability), JSON.stringify(absences)];
 }
 
-export function createPostgresGuideStore(pool: Pool): GuideStore {
+export function createPostgresGuideStore(pool: Pick<Pool, 'query'>): GuideStore {
   return {
     findAll: async () => {
       const { rows } = await pool.query<Guide>(FIND_ALL);

@@ -1,0 +1,25 @@
+@use '../../styles/abstracts/variables' as *;
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: $space-day;
+  padding: $space-field $space-element;
+  background: $color-summary;
+  border-radius: $radius-button;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-field;
+  margin: 0;
+}
+
+.total {
+  @extend .line;
+  padding-top: $space-cell;
+  border-top: $border-width solid $color-summary-border;
+  font-size: $font-size-total;
+  font-weight: $font-weight-strong;
+}

@@ -1,5 +1,6 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BookingPage } from './pages/booking/BookingPage';
 import { HealthPage } from './pages/HealthPage';
 import './styles/main.scss';
 
@@ -43,8 +44,10 @@ createRoot(document.getElementById('root')!).render(
           </Suspense>
         </AdminPage>
       </Suspense>
-    ) : (
+    ) : path === '/stato' ? (
       <HealthPage />
+    ) : (
+      <BookingPage />
     )}
   </StrictMode>,
 );

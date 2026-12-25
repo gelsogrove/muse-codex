@@ -1,0 +1,80 @@
+@use '../../styles/abstracts/variables' as *;
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: $space-group;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-field;
+}
+
+.month {
+  margin: 0;
+  font-size: $font-size-month;
+  font-weight: $font-weight-label;
+  text-align: center;
+}
+
+.arrow {
+  flex: none;
+  width: $touch-size;
+  height: $touch-size;
+  background: $color-surface;
+  color: $color-text;
+  border: $border-width solid $color-border;
+  border-radius: $radius-pill;
+  font: inherit;
+  font-size: $font-size-month;
+  cursor: pointer;
+
+  &[aria-disabled='true'] {
+    opacity: $opacity-disabled;
+    cursor: default;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $space-calendar;
+}
+
+.weekday {
+  height: $weekday-height;
+  color: $color-muted;
+  font-size: $font-size-city;
+  font-weight: $font-weight-label;
+  text-align: center;
+}
+
+%day {
+  height: $touch-size;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-pill;
+  font: inherit;
+}
+
+.open {
+  @extend %day;
+  background: $color-day-open;
+  color: $color-text;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: $color-accent;
+    font-weight: $font-weight-strong;
+  }
+}
+
+.closed {
+  @extend %day;
+  background: transparent;
+  color: $color-past-day;
+  text-decoration: line-through;
+}
