@@ -10,11 +10,12 @@ interface Admin {
 
 /**
  * Each test gets its own administrator: independent data, no password in the specs.
- * `guide` leads visits on Thursdays at 10:00 and is deactivated after the test; its value is the name,
- * in Italian, of the only language it speaks.
+ * `guide` leads visits at 10:00 on `guideWeekday`, Thursday unless a spec says otherwise, and is
+ * deactivated after the test; its value is the name, in Italian, of the only language it speaks.
  */
-export const test = base.extend<{ admin: Admin; guide: string }>({
-  guide: async ({ admin, request }, use, testInfo) => {
+export const test = base.extend<{ admin: Admin; guide: string; guideWeekday: number }>({
+  guideWeekday: [4, { option: true }],
+  guide: async ({ admin, request, guideWeekday }, use, testInfo) => {
     // Desktop and mobile run at the same time, each with its own language: no other spec creates guides
     // in them. Nobody creates guides in Spanish.
     const language =
@@ -31,7 +32,7 @@ export const test = base.extend<{ admin: Admin; guide: string }>({
         phone: '',
         email: '',
         languages: [language.code],
-        availability: [{ weekday: 4, start: '10:00' }],
+        availability: [{ weekday: guideWeekday, start: '10:00' }],
         absences: [],
       },
     });
@@ -63,6 +64,37 @@ export async function signIn(page: Page, { username, password }: Admin) {
   await page.getByLabel('Nome utente').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Entra' }).click();
+}
+
+/**
+ * The second day of next month that falls on the weekday (0 is Sunday): never a day of the special
+ * closures of the initial calendar, and the administrator's specs only close Wednesdays.
+ */
+export function nextMonthDay(weekday: number) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+  const [year, month] = today.split('-').map(Number);
+  const first = new Date(Date.UTC(year, month, 1));
+  const date = new Date(Date.UTC(year, month, 1 + ((weekday - first.getUTCDay() + 7) % 7) + 7));
+  const write = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('it-IT', { ...options, timeZone: 'UTC' }).format(date);
+  return {
+    month: new RegExp(`^${write({ month: 'long', year: 'numeric' })}$`, 'i'),
+    /** As the calendar names its buttons. */
+    name: write({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+  };
+}
+
+/** Opens the visitors' page, in Italian, on the month and the visit language given. */
+export async function openCalendar(page: Page, visitLanguage: string, month: RegExp) {
+  await page.goto('/');
+  await page.getByLabel('Lingua della visita').selectOption({ label: visitLanguage });
+  // The calendar opens on this month or on the next one, depending on the day the test runs.
+  const next = page.getByRole('button', { name: 'Mese successivo' });
+  await expect(next).toBeVisible();
+  if (!(await page.getByRole('heading', { name: month }).isVisible())) {
+    await next.click();
+  }
+  await expect(page.getByRole('heading', { name: month })).toBeVisible();
 }
 
 export { expect } from '@playwright/test';

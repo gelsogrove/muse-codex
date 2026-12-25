@@ -1,11 +1,15 @@
 import type { Absence, AvailableStart, GuideDetails } from '../../../domain/guides';
-import { fieldsOf, isDay, isIntegerBetween, isLanguage, isName, isTime } from './inputChecks';
+import {
+  fieldsOf,
+  isDay,
+  isEmail,
+  isIntegerBetween,
+  isLanguage,
+  isName,
+  isPhone,
+  isTime,
+} from './inputChecks';
 
-// 6-20 digits and spaces after an optional plus, at least one of them a digit.
-const PHONE = /^(?=.*\d)\+?[\d ]{6,20}$/;
-// The two sides cannot contain '@', so the match takes linear time.
-const EMAIL = /^[^@\s\p{Cc}\p{Surrogate}]+@[^@\s\p{Cc}\p{Surrogate}]+$/u;
-const EMAIL_MAX_LENGTH = 254;
 // The largest number of an integer column.
 const MAX_ID = 2_147_483_647;
 
@@ -14,12 +18,9 @@ export function parseGuideId(value: string): number | undefined {
   return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= MAX_ID ? Number(value) : undefined;
 }
 
-function isPhone(value: unknown): value is string {
-  return typeof value === 'string' && (value === '' || PHONE.test(value));
-}
-
-function isEmail(value: unknown): value is string {
-  return typeof value === 'string' && (value === '' || (value.length <= EMAIL_MAX_LENGTH && EMAIL.test(value)));
+/** A contact of a guide can be left empty. */
+function isEmptyOr(value: unknown, check: (value: unknown) => value is string): value is string {
+  return value === '' || check(value);
 }
 
 function areDistinct(values: string[]): boolean {
@@ -54,8 +55,8 @@ export function parseGuideDetails(body: unknown): GuideDetails | undefined {
   if (
     !isName(firstName) ||
     !isName(lastName) ||
-    !isPhone(phone) ||
-    !isEmail(email) ||
+    !isEmptyOr(phone, isPhone) ||
+    !isEmptyOr(email, isEmail) ||
     !Array.isArray(languages) ||
     languages.length === 0 ||
     !languages.every(isLanguage) ||

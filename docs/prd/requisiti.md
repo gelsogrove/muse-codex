@@ -26,6 +26,7 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Un giorno che ha prenotazioni non si può chiudere. Vale anche per i cambi di orari e di chiusure che lascerebbero fuori una prenotazione: il sistema li rifiuta e indica i giorni interessati. Contano solo le prenotazioni future e non cancellate.
 - Ogni giorno dell'anno ha un solo periodo di apertura, oltre a quello dei festivi. Il sistema rifiuta periodi che lasciano un giorno scoperto o doppio, orari che mettono una visita fuori dall'apertura, e visite che iniziano a meno di 60 minuti l'una dall'altra.
 - Ogni periodo ha le ore di inizio dei suoi slot, che l'amministratore può cambiare insieme agli orari. Quelle iniziali sono: nei giorni d'inverno che non sono festivi alle 10:00, 11:30 e 15:00; nei festivi d'inverno alle 10:00 e 16:00; d'estate alle 10:00, 11:30, 16:00 e 17:30.
+- Se in uno slot sono libere più guide, il sistema assegna quella che parla meno lingue: chi ne parla molte resta libera per altri gruppi.
 - Una guida ha un nome, un cognome e almeno una lingua tra le cinque. Telefono ed email sono facoltativi. Due guide possono avere lo stesso nome.
 - Le assenze di una guida sono di giorni interi. Se nel calendario cambia l'ora di inizio di una visita, una guida è disponibile nell'ora nuova solo dopo che l'amministratore lo ha indicato.
 - I festivi sono le feste nazionali: le domeniche seguono gli orari normali. Con i valori iniziali il museo è chiuso nei festivi d'inverno che cadono di lunedì, come Pasquetta, ma l'amministratore può aprirli.

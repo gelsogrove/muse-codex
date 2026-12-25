@@ -1,53 +1,79 @@
-import { useEffect, useState } from 'react';
-import { type BookableDays, fetchSlots } from '../../api/slots';
-import { language, type Language, LANGUAGES, t } from '../../i18n/translate';
+import { useEffect } from 'react';
+import { language, t } from '../../i18n/translate';
 import styles from './BookingPage.module.scss';
-import { Contacts } from './Contacts';
-import { SlotList } from './SlotList';
-import { VisitCalendar } from './VisitCalendar';
-import { languageName } from './visitText';
+import { Confirmation } from './Confirmation';
+import { ContactStep } from './ContactStep';
+import { ParticipantsStep } from './ParticipantsStep';
+import { StepHeader } from './StepHeader';
+import shared from './steps.module.scss';
+import { useBooking } from './useBooking';
+import { visitDetails } from './visitDetails';
+import { WhenStep } from './WhenStep';
 
-/** The first page of the visitors: what can be booked, in the language chosen for the visit. */
+const HEADERS = {
+  when: { number: 1, name: 'step.when', title: 'booking.title' },
+  participants: { number: 2, name: 'step.participants', title: 'participants.title' },
+  contact: { number: 3, name: 'step.contact', title: 'contact.title' },
+} as const;
+
+const NOTICES = {
+  slotTaken: 'slots.taken',
+  limitsChanged: 'participants.limitsChanged',
+  changesNotIncluded: 'confirmation.changesNotIncluded',
+} as const;
+
+/** The pages of the visitors: a booking in three steps, then its confirmation. */
 export function BookingPage() {
-  const [visitLanguage, setVisitLanguage] = useState<Language>(language);
-  const [loaded, setLoaded] = useState<{ language: Language; result: BookableDays } | null>(null);
-  // Kept when the visit language changes.
-  const [month, setMonth] = useState<string | null>(null);
-  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const state = useBooking();
+  const { step, goTo, when, summary } = state;
+  const header = step === 'done' ? null : HEADERS[step];
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = t('page.title');
   }, []);
 
-  useEffect(() => {
-    // False once the language is left: a late answer must not replace the new one.
-    let current = true;
-    void fetchSlots(visitLanguage).then((result) => {
-      if (current) {
-        setLoaded({ language: visitLanguage, result });
-      }
-    });
-    return () => {
-      current = false;
-    };
-  }, [visitLanguage]);
-
-  const result = loaded?.language === visitLanguage ? loaded.result : null;
-  const days = result?.status === 'ok' ? result.data : [];
-  const openDays = new Map(days.filter(({ slots }) => slots.length > 0).map(({ day, slots }) => [day, slots]));
-  const months = [...new Set(days.map(({ day }) => day.slice(0, 7)))];
-  const [firstOpenDay] = openDays.keys();
-  // Until the visitor chooses one, the calendar opens on the first month with visits.
-  const shown = firstOpenDay && month && months.includes(month) ? month : firstOpenDay?.slice(0, 7);
-  const index = months.indexOf(shown ?? '');
-  const chosen = chosenDay && shown && chosenDay.startsWith(shown) && openDays.has(chosenDay) ? chosenDay : null;
-
-  function status() {
-    if (!result) {
-      return t('booking.loading');
+  function body() {
+    if (step === 'participants') {
+      return (
+        <ParticipantsStep
+          tariffList={state.tariffList}
+          failed={state.tariffsFailed}
+          participants={state.participants}
+          summary={summary}
+          checkAtOnce={state.notice === 'limitsChanged'}
+          onChange={state.setParticipants}
+          onContinue={() => goTo('contact')}
+          onBack={() => goTo('when')}
+        />
+      );
     }
-    return result.status === 'ok' && !shown ? t('booking.noVisits') : null;
+    if (step === 'contact' && when.slot) {
+      return (
+        <ContactStep
+          contact={state.contact}
+          details={visitDetails(when.slot.day, when.slot.start, when.visitLanguage, summary.people)}
+          summary={summary}
+          sending={state.sending}
+          problem={state.problem}
+          onChange={state.setContact}
+          onPay={() => void state.pay()}
+          onBack={() => goTo('participants')}
+        />
+      );
+    }
+    if (step === 'done' && state.booking) {
+      return <Confirmation booking={state.booking} />;
+    }
+    return (
+      <WhenStep
+        when={when}
+        onContinue={() => {
+          void state.readTariffs();
+          goTo('participants');
+        }}
+      />
+    );
   }
 
   return (
@@ -59,47 +85,21 @@ export function BookingPage() {
         </div>
       </header>
       <main className={`${styles.column} ${styles.main}`}>
-        <h1 className={styles.title}>{t('booking.title')}</h1>
-        <div className={styles.language}>
-          <label className={styles.label} htmlFor="visit-language">
-            {t('booking.visitLanguage')}
-          </label>
-          <select
-            className={styles.select}
-            id="visit-language"
-            value={visitLanguage}
-            onChange={(event) => setVisitLanguage(event.target.value as Language)}
-          >
-            {LANGUAGES.map((code) => (
-              <option key={code} value={code}>
-                {languageName(language, code)}
-              </option>
-            ))}
-          </select>
-        </div>
-        {/* The regions are always there: some screen readers do not announce one that appears already filled. */}
-        <p className={styles.status} role="status">
-          {status()}
-        </p>
-        <div className={styles.errors} role="alert">
-          {result?.status === 'unavailable' && <p className={styles.alert}>{t('booking.unavailable')}</p>}
-        </div>
-        {shown && (
-          <VisitCalendar
-            month={shown}
-            openDays={openDays}
-            chosenDay={chosen}
-            previousMonth={months[index - 1]}
-            nextMonth={months[index + 1]}
-            onMonth={setMonth}
-            onChoose={(day) => {
-              setMonth(shown);
-              setChosenDay(day);
-            }}
+        {header && (
+          // A new header at every step, so that its title takes the focus.
+          <StepHeader
+            key={step}
+            step={header.number}
+            name={t(header.name)}
+            title={t(header.title)}
+            focus={state.moved}
           />
         )}
-        <SlotList choosing={Boolean(shown)} day={chosen} slots={chosen ? openDays.get(chosen)! : []} />
-        <Contacts />
+        {/* Here through the steps, so that what is said on a step just reached is announced. */}
+        <div className={shared.errors} role="alert">
+          {state.notice && <p className={shared.alert}>{t(NOTICES[state.notice])}</p>}
+        </div>
+        {body()}
       </main>
     </>
   );

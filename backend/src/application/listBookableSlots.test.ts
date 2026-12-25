@@ -1,7 +1,10 @@
 import { INITIAL_CALENDAR } from '../domain/calendar';
 import type { Guide } from '../domain/guides';
+import { INITIAL_PRICES_AND_LIMITS } from '../domain/pricesAndLimits';
+import type { BookingStore } from '../ports/bookingStore';
 import type { CalendarDayChoice, CalendarStore } from '../ports/calendarStore';
 import type { GuideStore } from '../ports/guideStore';
+import type { PricesAndLimitsStore } from '../ports/pricesAndLimitsStore';
 import { listBookableSlots } from './listBookableSlots';
 
 /** Tuesday 12 January 2027, 09:00 in Rossano. */
@@ -35,24 +38,33 @@ function stores(guides: Guide[] = [guide], choices: CalendarDayChoice[] = []) {
     update: jest.fn(),
     setActive: jest.fn(),
   };
-  return { calendar, guideStore };
+  const bookings: jest.Mocked<BookingStore> = {
+    findByRequestId: jest.fn(),
+    findConfirmed: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+  };
+  const pricesAndLimits: jest.Mocked<PricesAndLimitsStore> = {
+    get: jest.fn().mockResolvedValue(INITIAL_PRICES_AND_LIMITS),
+    save: jest.fn(),
+  };
+  return { calendar, guides: guideStore, bookings, pricesAndLimits };
 }
 
-async function slotsOf(day: string, { calendar, guideStore } = stores(), language: 'it' | 'es' = 'it', now = NOW) {
-  const days = await listBookableSlots(calendar, guideStore, language, now);
+async function slotsOf(day: string, data = stores(), language: 'it' | 'es' = 'it', now = NOW) {
+  const days = await listBookableSlots(data, language, now);
   return days.find((entry) => entry.day === day)?.slots;
 }
 
 describe('listBookableSlots', () => {
   it('returns every day from today to three months later', async () => {
-    const { calendar, guideStore } = stores();
+    const data = stores();
 
-    const days = await listBookableSlots(calendar, guideStore, 'it', NOW);
+    const days = await listBookableSlots(data, 'it', NOW);
 
     expect(days[0].day).toBe('2027-01-12');
     expect(days.at(-1)?.day).toBe('2027-04-12');
     expect(days).toHaveLength(91);
-    expect(calendar.findDays).toHaveBeenCalledWith('2027-01-12', '2027-04-12');
+    expect(data.calendar.findDays).toHaveBeenCalledWith('2027-01-12', '2027-04-12');
   });
 
   it('returns the starts of an open day that a guide can lead', async () => {
@@ -119,5 +131,28 @@ describe('listBookableSlots', () => {
 
   it('keeps the early times of the following days', async () => {
     await expect(slotsOf('2027-01-13', stores(), 'it', new Date('2027-01-12T22:00:00Z'))).resolves.toContain('10:00');
+  });
+
+  it('reads the bookings of the whole window at once', async () => {
+    const data = stores();
+
+    await listBookableSlots(data, 'it', NOW);
+
+    expect(data.bookings.findConfirmed.mock.calls).toEqual([['2027-01-12', '2027-04-12']]);
+  });
+
+  it('leaves out the slot whose only guide has already a group', async () => {
+    const data = stores();
+    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1 }]);
+
+    await expect(slotsOf('2027-01-13', data)).resolves.toEqual(['10:00', '15:00']);
+  });
+
+  it('leaves out a slot that has used up the simultaneous visits, although a guide is free', async () => {
+    const data = stores([guide, { ...guide, id: 2 }]);
+    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1 }]);
+    data.pricesAndLimits.get.mockResolvedValue({ ...INITIAL_PRICES_AND_LIMITS, maxSimultaneousVisits: 1 });
+
+    await expect(slotsOf('2027-01-13', data)).resolves.toEqual(['10:00', '15:00']);
   });
 });

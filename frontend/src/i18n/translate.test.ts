@@ -3,7 +3,7 @@ import en from './en';
 import es from './es';
 import fr from './fr';
 import it_ from './it';
-import { interfaceLanguage, translate } from './translate';
+import { interfaceLanguage, plural, translate } from './translate';
 
 describe('interfaceLanguage', () => {
   it.each([
@@ -60,5 +60,17 @@ describe('translate', () => {
 
   it('fills in the values', () => {
     expect(translate('en', 'calendar.noVisitsDay', { day: 'Monday' })).toBe('Monday, no tours available');
+  });
+});
+
+describe('plural', () => {
+  it.each([
+    ['it', 1, '1 persona'],
+    ['it', 4, '4 persone'],
+    // In French zero is singular.
+    ['fr', 0, '0 personne'],
+    ['en', 0, '0 people'],
+  ] as const)('writes, in %s, %i', (language, count, text) => {
+    expect(plural(language, count, 'people.one', 'people.other')).toBe(text);
   });
 });

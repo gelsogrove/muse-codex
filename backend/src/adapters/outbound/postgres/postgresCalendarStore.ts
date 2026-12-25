@@ -15,7 +15,7 @@ const SAVE_DAY = `
   INSERT INTO calendar_days (day, open) VALUES ($1, $2)
   ON CONFLICT (day) DO UPDATE SET open = excluded.open`;
 
-export function createPostgresCalendarStore(pool: Pool): CalendarStore {
+export function createPostgresCalendarStore(pool: Pick<Pool, 'query'>): CalendarStore {
   return {
     getSettings: async () => {
       const { rows } = await pool.query<{ settings: CalendarSettings }>('SELECT settings FROM calendar_settings');

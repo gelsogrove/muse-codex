@@ -1,7 +1,7 @@
 # guide-management Specification
 
 ## Purpose
-Tenere le guide del museo, le lingue che parlano e quando sono disponibili. Non sono ancora assegnate alle prenotazioni.
+Tenere le guide del museo, le lingue che parlano e quando sono disponibili. Ogni prenotazione riceve una guida libera; le visite non si riassegnano ancora quando una guida si ferma.
 ## Requirements
 ### Requirement: Elenco delle guide
 Il backend MUST restituire con `GET /admin/guides` tutte le guide, comprese quelle disattivate, ognuna con nome, cognome, telefono, email, lingue, stato, disponibilità e assenze. Le guide attive MUST venire prima, e a parità di stato MUST essere in ordine di cognome e nome.

@@ -25,3 +25,9 @@ export function translate(language: Language, key: MessageKey, values: Record<st
 export const language = interfaceLanguage(navigator.language);
 
 export const t = (key: MessageKey, values?: Record<string, string>) => translate(language, key, values);
+
+/** The text for a number of things: the five languages only need one and other. */
+export function plural(language: Language, count: number, one: MessageKey, other: MessageKey): string {
+  const key = new Intl.PluralRules(language).select(count) === 'one' ? one : other;
+  return translate(language, key, { count: String(count) });
+}

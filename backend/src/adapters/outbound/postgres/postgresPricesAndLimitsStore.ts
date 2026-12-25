@@ -6,7 +6,7 @@ const SAVE = `
   INSERT INTO prices_and_limits (id, configuration) VALUES (true, $1)
   ON CONFLICT (id) DO UPDATE SET configuration = excluded.configuration`;
 
-export function createPostgresPricesAndLimitsStore(pool: Pool): PricesAndLimitsStore {
+export function createPostgresPricesAndLimitsStore(pool: Pick<Pool, 'query'>): PricesAndLimitsStore {
   return {
     get: async () => {
       const { rows } = await pool.query<{ configuration: PricesAndLimits }>(

@@ -1,0 +1,25 @@
+@use '../../styles/abstracts/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-day;
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 $space-field;
+}
+
+.name {
+  color: $color-muted;
+}
+
+.value {
+  margin: 0 0 0 auto;
+  font-weight: $font-weight-strong;
+  text-align: right;
+}

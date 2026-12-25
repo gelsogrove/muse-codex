@@ -2,18 +2,23 @@ import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
+import { GroupSizeOutOfLimits, SlotNotAvailable, TotalChanged } from '../../../domain/bookings';
 import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
 import { InvalidGroupLimits } from '../../../domain/groupLimits';
 import { GuideNotFound } from '../../../domain/guides';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { BookingStore } from '../../../ports/bookingStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import type { GuideStore } from '../../../ports/guideStore';
+import type { InTransaction } from '../../../ports/inTransaction';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
+import { createBookingsRouter } from './bookingsRouter';
 import { openApiDocument } from './openapi';
 import { createSessionRouter } from './sessionRouter';
 import { createSlotsRouter } from './slotsRouter';
+import { createTariffsRouter } from './tariffsRouter';
 
 export interface AppDependencies {
   database: DatabasePing;
@@ -21,6 +26,8 @@ export interface AppDependencies {
   calendarStore: CalendarStore;
   guideStore: GuideStore;
   pricesAndLimitsStore: PricesAndLimitsStore;
+  bookingStore: BookingStore;
+  inTransaction: InTransaction;
 }
 
 const DOMAIN_ERRORS = [
@@ -32,6 +39,9 @@ const DOMAIN_ERRORS = [
   { type: InvalidOpeningHours, status: 400, code: 'INVALID_OPENING_HOURS' },
   { type: InvalidGroupLimits, status: 400, code: 'INVALID_GROUP_LIMITS' },
   { type: GuideNotFound, status: 404, code: 'GUIDE_NOT_FOUND' },
+  { type: GroupSizeOutOfLimits, status: 400, code: 'GROUP_SIZE_OUT_OF_LIMITS' },
+  { type: SlotNotAvailable, status: 409, code: 'SLOT_NOT_AVAILABLE' },
+  { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code. */
@@ -56,6 +66,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
 
 export function createApp(dependencies: AppDependencies) {
   const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
+  const { bookingStore, inTransaction } = dependencies;
   const app = express();
   app.disable('x-powered-by');
 
@@ -64,7 +75,17 @@ export function createApp(dependencies: AppDependencies) {
     response.status(health.status === 'ok' ? 200 : 503).json(health);
   });
 
-  app.use('/slots', createSlotsRouter(calendarStore, guideStore));
+  app.use(
+    '/slots',
+    createSlotsRouter({
+      calendar: calendarStore,
+      guides: guideStore,
+      bookings: bookingStore,
+      pricesAndLimits: pricesAndLimitsStore,
+    }),
+  );
+  app.use('/tariffs', createTariffsRouter(pricesAndLimitsStore));
+  app.use('/bookings', createBookingsRouter(inTransaction, bookingStore));
   app.use('/session', createSessionRouter(accessStore));
   app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore));
 

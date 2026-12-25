@@ -4,12 +4,10 @@
 
 **Descrizione**: il visitatore sceglie la lingua della visita e uno slot, indica i partecipanti per tariffa, inserisce i dati del referente e completa il pagamento simulato. Il sistema assegna una guida libera che parla la lingua della visita.
 
-Si fa in cinque pull request. La schermata per prenotare è l'ultima: così nessuno prenota prima che calendario e guide siano protetti.
-1. Il visitatore vede le visite possibili nella lingua scelta.
-2. Il server accetta la prenotazione, sceglie la guida e registra il pagamento simulato.
-3. Il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
-4. Le guide: riassegnazione delle visite, o rifiuto se non c'è alternativa.
-5. Le schermate della prenotazione.
+Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione, ma prima che il museo usi il sistema.
+1. Il visitatore prenota dal browser: lingua, giorno e orario, partecipanti, dati, pagamento simulato, conferma.
+2. Il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
+3. Le guide: riassegnazione delle visite, o rifiuto se non c'è alternativa.
 
 **Sotto-task**
 - Mostrare nel calendario solo gli slot prenotabili nella lingua della visita scelta, da oggi fino a 3 mesi.

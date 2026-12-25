@@ -7,10 +7,12 @@ interface SlotListProps {
   choosing: boolean;
   day: string | null;
   slots: string[];
+  chosen: string | null;
+  onChoose: (slot: string) => void;
 }
 
-/** The times of the chosen day: only shown, booking online comes later. */
-export function SlotList({ choosing, day, slots }: SlotListProps) {
+/** The times of the chosen day, one of which can be chosen. */
+export function SlotList({ choosing, day, slots, chosen, onChoose }: SlotListProps) {
   return (
     // Always in the page, so that screen readers announce the times of the day just chosen.
     <div className={styles.region} aria-live="polite">
@@ -19,8 +21,15 @@ export function SlotList({ choosing, day, slots }: SlotListProps) {
           <h3 className={styles.title}>{t('slots.title', { day: dayName(language, day) })}</h3>
           <ul className={styles.list}>
             {slots.map((slot) => (
-              <li className={styles.slot} key={slot}>
-                {clockTime(language, slot)}
+              <li key={slot}>
+                <button
+                  className={styles.slot}
+                  type="button"
+                  aria-pressed={slot === chosen}
+                  onClick={() => onChoose(slot)}
+                >
+                  {clockTime(language, slot)}
+                </button>
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 # group-size-limits Specification
 
 ## Purpose
-Accettare o rifiutare un gruppo in base al numero di partecipanti. È una regola di dominio, non ancora collegata a una prenotazione.
+Accettare o rifiutare un gruppo in base al numero di partecipanti. Vale per ogni prenotazione nuova.
 ## Requirements
 ### Requirement: Limiti dei partecipanti
 Senza la conferma dell'amministratore, la regola di dominio MUST accettare un gruppo solo se il numero di partecipanti è compreso tra il minimo e il massimo ricevuti, estremi inclusi. Altrimenti MUST restituire il codice `GROUP_SIZE_OUT_OF_LIMITS`. I limiti iniziali MUST essere 4 e 16.

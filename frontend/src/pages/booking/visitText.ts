@@ -3,10 +3,11 @@ import { capitalize } from '../../month';
 
 // Days and times are those of the museum: they are written as they are, in UTC.
 
+// British English: day before month and 24 hours, as at the museum.
+const localeOf = (language: Language) => (language === 'en' ? 'en-GB' : language);
+
 function format(language: Language, options: Intl.DateTimeFormatOptions, date: string): string {
-  // British English: day before month and 24 hours, as at the museum.
-  const locale = language === 'en' ? 'en-GB' : language;
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
+  return new Intl.DateTimeFormat(localeOf(language), { ...options, timeZone: 'UTC' }).format(new Date(date));
 }
 
 export function monthTitle(language: Language, month: string): string {
@@ -33,4 +34,15 @@ export function clockTime(language: Language, time: string): string {
 
 export function languageName(language: Language, visitLanguage: Language): string {
   return capitalize(new Intl.DisplayNames(language, { type: 'language' }).of(visitLanguage) ?? visitLanguage);
+}
+
+/** Euro cents, with the decimals only when there are cents. */
+export function money(language: Language, cents: number): string {
+  const digits = cents % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat(localeOf(language), {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(cents / 100);
 }

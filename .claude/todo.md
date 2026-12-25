@@ -25,6 +25,10 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - impedire che altri siti mostrino `/admin` dentro una loro pagina: `Content-Security-Policy: frame-ancestors 'none'` nel server di produzione;
 - immagini di base indicate per tag, non fissate per digest;
 - `/health` e `/slots` interrogano il database a ogni chiamata, senza accesso e senza limite di frequenza: aggiungerlo nel proxy, perché molte richieste insieme bloccano anche l'amministratore;
+- il pagamento è simulato, quindi chiunque può riempire il calendario di prenotazioni finte: limitare nel proxy le richieste a `POST /bookings` per indirizzo. Serve anche perché le prenotazioni passano una alla volta: chi ne manda molte insieme fa aspettare gli altri visitatori;
+- HTTPS obbligatorio (con HSTS) nel proxy: nome, email, telefono e tariffa per la disabilità viaggiano dal browser;
+- PostgreSQL: `log_error_verbosity = terse`, perché un vincolo violato può scrivere nel suo log i dati della riga;
+- quando nasceranno esportazioni ed email: neutralizzare le formule nei nomi (`=…`) e codificare gli indirizzi;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 
 ## Infrastruttura

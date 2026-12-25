@@ -1,7 +1,9 @@
 import request from 'supertest';
 import { INITIAL_CALENDAR } from '../../../domain/calendar';
 import type { Guide } from '../../../domain/guides';
+import { INITIAL_PRICES_AND_LIMITS } from '../../../domain/pricesAndLimits';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { BookingStore } from '../../../ports/bookingStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
@@ -59,8 +61,21 @@ function setup() {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore, pricesAndLimitsStore });
+  const pricesAndLimitsStore = { get: jest.fn().mockResolvedValue(INITIAL_PRICES_AND_LIMITS), save: jest.fn() };
+  const bookingStore: jest.Mocked<BookingStore> = {
+    findByRequestId: jest.fn(),
+    findConfirmed: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+  };
+  const app = createApp({
+    database: { ping: async () => {} },
+    accessStore,
+    calendarStore,
+    guideStore,
+    pricesAndLimitsStore,
+    bookingStore,
+    inTransaction: jest.fn(),
+  });
   return { app, calendarStore, guideStore };
 }
 

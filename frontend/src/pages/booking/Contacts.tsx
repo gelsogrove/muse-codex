@@ -7,11 +7,11 @@ const PHONES = [
 ];
 const EMAIL = 'info@museocodexrossano.it';
 
-export function Contacts() {
+export function Contacts({ title = t('contacts.title') }: { title?: string }) {
   return (
     <section className={styles.contacts} aria-labelledby="contacts-title">
       <h2 className={styles.title} id="contacts-title">
-        {t('contacts.title')}
+        {title}
       </h2>
       <dl className={styles.list}>
         <dt>{t('contacts.phone')}</dt>

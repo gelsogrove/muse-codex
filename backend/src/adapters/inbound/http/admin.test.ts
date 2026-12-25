@@ -7,6 +7,9 @@ import { adminOf } from './adminRouter';
 import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
+// Never used by these tests.
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, inTransaction: jest.fn() };
+
 let log: jest.SpyInstance;
 
 beforeEach(() => {
@@ -45,7 +48,7 @@ function setup(role?: Role, expiresAt = new Date(Date.now() + 60_000)) {
     saveAdmin: jest.fn(),
   };
   const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
-  return createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore, pricesAndLimitsStore });
+  return createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore, pricesAndLimitsStore, ...bookingDependencies });
 }
 
 describe('administrative area', () => {
@@ -120,7 +123,14 @@ describe('administrative area', () => {
   });
 });
 
-const PUBLIC_ENDPOINTS = ['get /health', 'post /session', 'delete /session', 'get /slots'];
+const PUBLIC_ENDPOINTS = [
+  'get /health',
+  'post /session',
+  'delete /session',
+  'get /slots',
+  'get /tariffs',
+  'post /bookings',
+];
 
 const protectedEndpoints = Object.entries(openApiDocument.paths)
   .flatMap(([path, operations]) => Object.keys(operations).map((method) => [method, path] as const))

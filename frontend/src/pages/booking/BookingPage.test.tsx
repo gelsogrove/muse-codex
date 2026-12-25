@@ -159,7 +159,7 @@ describe('BookingPage', () => {
     const user = await open();
     await user.click(day('30 January'));
     const status = screen.getByRole('status');
-    const alert = screen.getByRole('alert');
+    const alerts = screen.getAllByRole('alert');
     const times = screen.getByRole('list').closest('[aria-live]');
     let answerLater: (result: BookableDays) => void = () => {};
     fetchSlotsMock.mockReturnValueOnce(new Promise((resolve) => (answerLater = resolve)));
@@ -179,7 +179,7 @@ describe('BookingPage', () => {
     fetchSlotsMock.mockResolvedValueOnce({ status: 'unavailable' });
     await user.selectOptions(visitLanguage(), 'fr');
 
-    expect(alert).toHaveTextContent('The service is not available');
+    expect(alerts.some((alert) => alert.textContent?.includes('The service is not available'))).toBe(true);
   });
 
   it('says when there are no visits at all in the language, instead of the calendar', async () => {
@@ -209,14 +209,25 @@ describe('BookingPage', () => {
     render(<BookingPage />);
 
     expect(await screen.findByText(/The service is not available/)).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('The service is not available');
+    expect(screen.getByText(/The service is not available/).parentElement).toHaveAttribute('role', 'alert');
     expect(screen.queryByRole('button', { name: 'Next month' })).not.toBeInTheDocument();
   });
 
-  it('gives the contacts of the museum to book', async () => {
+  it('does not send to the museum who can find a visit', async () => {
     await open();
 
-    expect(screen.getByRole('heading', { name: 'To book, please contact the museum' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['there are no visits in the language', answer({})],
+    ['the service is not available', { status: 'unavailable' } as const],
+  ])('gives the contacts of the museum when %s', async (_case, result) => {
+    fetchSlotsMock.mockResolvedValue(result);
+
+    render(<BookingPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Contact the museum' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '+39 0983 525263' })).toHaveAttribute('href', 'tel:+390983525263');
     expect(screen.getByRole('link', { name: '+39 340 4759406' })).toHaveAttribute('href', 'tel:+393404759406');
     expect(screen.getByRole('link', { name: 'info@museocodexrossano.it' })).toHaveAttribute(

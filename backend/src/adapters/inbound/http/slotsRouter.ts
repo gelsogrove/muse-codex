@@ -1,11 +1,10 @@
 import express from 'express';
 import { listBookableSlots } from '../../../application/listBookableSlots';
-import type { CalendarStore } from '../../../ports/calendarStore';
-import type { GuideStore } from '../../../ports/guideStore';
+import type { Stores } from '../../../ports/inTransaction';
 import { isLanguage } from './inputChecks';
 
 /** Public: the visitors have no account. */
-export function createSlotsRouter(calendarStore: CalendarStore, guideStore: GuideStore) {
+export function createSlotsRouter(stores: Stores) {
   const router = express.Router();
 
   router.get('/', async (request, response) => {
@@ -16,7 +15,7 @@ export function createSlotsRouter(calendarStore: CalendarStore, guideStore: Guid
       response.status(400).json({ code: 'INVALID_REQUEST' });
       return;
     }
-    response.json(await listBookableSlots(calendarStore, guideStore, language));
+    response.json(await listBookableSlots(stores, language));
   });
 
   return router;

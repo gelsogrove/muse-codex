@@ -28,13 +28,24 @@
 .slot {
   display: flex;
   align-items: center;
+  width: 100%;
   min-height: $slot-height;
   padding: 0 $space-visitor;
   background: $color-surface;
   border: $border-width solid $color-border;
   border-radius: $radius-button;
   font-size: $font-size-slot;
+  color: $color-text;
+  font-family: inherit;
   font-weight: $font-weight-strong;
+  cursor: pointer;
+
+  // A second line inside the border: the button does not move when chosen.
+  &[aria-pressed='true'] {
+    background: $color-day-open;
+    border-color: $color-accent;
+    box-shadow: inset 0 0 0 $border-width $color-accent;
+  }
 }
 
 .hint {

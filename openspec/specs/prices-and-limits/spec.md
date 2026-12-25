@@ -1,7 +1,7 @@
 # prices-and-limits Specification
 
 ## Purpose
-Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti e quante visite si possono fare insieme. I valori non sono ancora collegati alle prenotazioni.
+Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti e quante visite si possono fare insieme. Valgono per le prenotazioni nuove.
 ## Requirements
 ### Requirement: Lettura e modifica di prezzi e limiti
 L'amministratore MUST poter leggere con `GET /admin/prices-and-limits` i prezzi dei biglietti, la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee, e sostituirli tutti insieme con `PUT /admin/prices-and-limits`. I prezzi MUST essere in centesimi di euro. Finché nessuno li cambia MUST valere quelli iniziali.

@@ -7,6 +7,9 @@ import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
+// Never used by these tests.
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, inTransaction: jest.fn() };
+
 let log: jest.SpyInstance;
 let info: jest.SpyInstance;
 let warn: jest.SpyInstance;
@@ -74,7 +77,7 @@ function setup(role: Role = 'admin') {
     deleteDay: jest.fn(),
   };
   const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store, pricesAndLimitsStore });
+  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store, pricesAndLimitsStore, ...bookingDependencies });
   return { app, store };
 }
 

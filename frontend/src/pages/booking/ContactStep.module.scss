@@ -1,0 +1,13 @@
+@use '../../styles/abstracts/variables' as *;
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: $space-group;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-group;
+  font-weight: $font-weight-label;
+}
