@@ -1,17 +1,21 @@
 # TASK-EPIC03-TASK03: Gestione delle guide e della disponibilità
 
-**Stato**: Da fare
+**Stato**: In corso
 
-**Descrizione**: l'amministratore aggiunge, modifica o disattiva le guide, e imposta le lingue che parlano e in quali slot sono disponibili. Alla disattivazione, le prenotazioni future vengono riassegnate.
+**Descrizione**: l'amministratore aggiunge, modifica, disattiva o riattiva le guide, e imposta le lingue che parlano, quando sono disponibili e quando sono assenti.
 
 **Sotto-task**
-- Creare, modificare e disattivare le guide.
+- Creare, modificare, disattivare e riattivare le guide.
 - Registrare le lingue che ogni guida parla.
-- Impostare la disponibilità di una guida per slot.
-- Riassegnare le prenotazioni future quando una guida viene disattivata, a guide che parlano la lingua della visita.
-- Rifiutare la disattivazione se per uno slot non c'è alternativa.
+- Impostare la disponibilità di una guida: i giorni della settimana e le ore di inizio, uguali tutte le settimane.
+- Impostare le assenze di una guida, dal primo all'ultimo giorno.
+- Aggiungere il menu dell'area amministrativa, con le sole schermate che esistono, e un avviso per chi esce senza salvare.
 
 **Criteri di accettazione**
-- Una guida disattivata non viene assegnata a nuove prenotazioni.
-- Disattivando una guida con prenotazioni future, queste vengono riassegnate ad altre guide libere nello stesso slot, che parlano la lingua della visita.
-- Se per uno slot non c'è alternativa, la disattivazione viene rifiutata e il messaggio elenca gli slot interessati.
+- L'amministratore crea una guida con nome, cognome e almeno una lingua, e la ritrova nell'elenco come attiva.
+- Dati, lingue, disponibilità e assenze di una guida si possono cambiare, e restano dopo aver ricaricato la pagina.
+- Una guida si può disattivare e riattivare senza perdere i suoi dati.
+- Il server rifiuta una guida senza nome, cognome o lingue, una lingua fuori dalle cinque, e un telefono o un'email non validi.
+- Il server rifiuta ogni richiesta sulle guide a chi non è amministratore.
+
+L'assegnazione delle guide e i controlli sulle prenotazioni già fatte sono in TASK-EPIC02-TASK03.

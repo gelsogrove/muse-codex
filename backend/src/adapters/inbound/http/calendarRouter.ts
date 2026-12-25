@@ -5,7 +5,8 @@ import { saveCalendarSettings } from '../../../application/saveCalendarSettings'
 import { setCalendarDay } from '../../../application/setCalendarDay';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import { adminOf } from './adminOf';
-import { isDay, isMonth, parseCalendarSettings, parseOpen } from './calendarInput';
+import { isMonth, parseCalendarSettings, parseOpen } from './calendarInput';
+import { isDay } from './inputChecks';
 
 const BODY_LIMIT = '16kb';
 

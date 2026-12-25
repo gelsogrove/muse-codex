@@ -25,7 +25,7 @@ L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorn
 
 ## L'amministratore gestisce guide e disponibilità
 
-L'amministratore aggiunge, modifica o disattiva una guida, e imposta le lingue che parla e gli slot in cui è disponibile. Se la guida disattivata ha prenotazioni future, il sistema prova a riassegnarle ad altre guide libere che parlano la lingua della visita. Se per uno slot non c'è alternativa, rifiuta la disattivazione e indica gli slot interessati.
+L'amministratore aggiunge, modifica, disattiva o riattiva una guida, e imposta le lingue che parla, i giorni e le ore in cui è disponibile ogni settimana, e le assenze. Se la guida disattivata ha prenotazioni future, il sistema prova a riassegnarle ad altre guide libere che parlano la lingua della visita. Se per uno slot non c'è alternativa, rifiuta la disattivazione e indica gli slot interessati. Lo stesso vale se a una guida con prenotazioni future si toglie una lingua o un orario, o si aggiunge un'assenza.
 
 ## L'amministratore gestisce prezzi e limiti
 

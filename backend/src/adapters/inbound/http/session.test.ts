@@ -3,6 +3,7 @@ import { hashToken, type User } from '../../../domain/access';
 import { hashPassword } from '../../../domain/password';
 import type { AccessStore, Session } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
+import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
 
 let anna: User;
@@ -26,6 +27,12 @@ const calendarStore: CalendarStore = {
   saveDay: jest.fn(),
   deleteDay: jest.fn(),
 };
+const guideStore: GuideStore = {
+  findAll: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  setActive: jest.fn(),
+};
 
 /** A fake store that keeps the sessions of one user in memory. */
 function setup({ attempts = 1 } = {}) {
@@ -43,7 +50,7 @@ function setup({ attempts = 1 } = {}) {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  const app = createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore });
+  const app = createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore });
   return { app, store, sessions };
 }
 

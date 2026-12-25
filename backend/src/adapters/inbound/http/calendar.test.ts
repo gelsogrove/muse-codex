@@ -3,6 +3,7 @@ import { hashToken, type Role } from '../../../domain/access';
 import { type CalendarSettings, INITIAL_CALENDAR } from '../../../domain/calendar';
 import type { AccessStore } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
+import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
@@ -42,7 +43,8 @@ function setup(role: Role = 'admin') {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore: store });
+  const guideStore: GuideStore = { findAll: jest.fn(), create: jest.fn(), update: jest.fn(), setActive: jest.fn() };
+  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore: store, guideStore });
   return { app, store };
 }
 

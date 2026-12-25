@@ -2,14 +2,16 @@ import express from 'express';
 import { authenticateAdmin } from '../../../application/authenticateAdmin';
 import type { AccessStore } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
+import type { GuideStore } from '../../../ports/guideStore';
 import { adminOf } from './adminOf';
 import { createCalendarRouter } from './calendarRouter';
+import { createGuidesRouter } from './guidesRouter';
 import { readSessionToken } from './sessionCookie';
 
 export { adminOf };
 
 /** Every administrative endpoint is registered here, behind the same check. */
-export function createAdminRouter(store: AccessStore, calendarStore: CalendarStore) {
+export function createAdminRouter(store: AccessStore, calendarStore: CalendarStore, guideStore: GuideStore) {
   const router = express.Router();
 
   // Before the check, so that refusals are not cached either.
@@ -28,6 +30,7 @@ export function createAdminRouter(store: AccessStore, calendarStore: CalendarSto
   });
 
   router.use('/calendar', createCalendarRouter(calendarStore));
+  router.use('/guides', createGuidesRouter(guideStore));
 
   return router;
 }
