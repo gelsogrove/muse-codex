@@ -73,7 +73,8 @@ function setup(role: Role = 'admin') {
     saveDay: jest.fn(),
     deleteDay: jest.fn(),
   };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store });
+  const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
+  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store, pricesAndLimitsStore });
   return { app, store };
 }
 

@@ -21,6 +21,28 @@ export function send(method: 'POST' | 'PUT', path: string, body: unknown): Promi
   });
 }
 
+/** A save whose refusals are told apart by the code in the answer. */
+export async function save<T extends string>(
+  path: string,
+  body: unknown,
+  errors: Readonly<Record<string, T>>,
+): Promise<'ok' | T | Failure> {
+  try {
+    const response = await send('PUT', path, body);
+    if (response.ok) {
+      return 'ok';
+    }
+    const failure = failureOf(response.status);
+    if (failure === 'expired') {
+      return failure;
+    }
+    const { code = '' } = (await response.json()) as { code?: string };
+    return errors[code] ?? failure;
+  } catch {
+    return 'unavailable';
+  }
+}
+
 export async function read<T>(path: string, isExpected: (body: T) => boolean): Promise<Loaded<T>> {
   try {
     const response = await fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) });

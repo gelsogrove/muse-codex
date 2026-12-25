@@ -1,0 +1,55 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.columns {
+  display: grid;
+  gap: $space-element;
+
+  @media (min-width: $breakpoint-wide) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: $space-field;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: $font-size-section;
+  font-weight: $font-weight-strong;
+}
+
+// The long names wrap: the table must not scroll on a phone.
+.table {
+  white-space: normal;
+
+  td {
+    white-space: nowrap;
+  }
+}
+
+.number {
+  width: $number-field-width;
+  // Less than the common inputs: «nessuno» must fit.
+  padding: 0 $space-cell;
+  text-align: right;
+}
+
+.unit {
+  margin-left: $space-day;
+}
+
+.hidden {
+  @include visually-hidden;
+}
+
+.note {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}

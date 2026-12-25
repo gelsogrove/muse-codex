@@ -182,11 +182,15 @@ Ogni schermata dell'area amministrativa MUST avere un suo indirizzo, protetto co
 
 #### Scenario: menu
 - **WHEN** l'amministratore apre `/admin`
-- **THEN** vede il calendario e un menu con «Calendario», indicato come pagina corrente, e «Guide»
+- **THEN** vede il calendario e un menu con «Calendario», indicato come pagina corrente, «Guide» e «Prezzi e limiti»
 
 #### Scenario: cambio di schermata
 - **WHEN** l'amministratore sceglie «Guide»
 - **THEN** si apre `/admin/guide`, che resta la schermata aperta anche dopo aver ricaricato la pagina
+
+#### Scenario: prezzi e limiti
+- **WHEN** l'amministratore sceglie «Prezzi e limiti»
+- **THEN** si apre `/admin/prezzi-e-limiti`, che resta la schermata aperta anche dopo aver ricaricato la pagina
 
 #### Scenario: senza sessione
 - **WHEN** si apre `/admin/guide` senza una sessione valida

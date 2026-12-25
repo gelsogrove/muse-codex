@@ -3,15 +3,22 @@ import { authenticateAdmin } from '../../../application/authenticateAdmin';
 import type { AccessStore } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { GuideStore } from '../../../ports/guideStore';
+import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { adminOf } from './adminOf';
 import { createCalendarRouter } from './calendarRouter';
 import { createGuidesRouter } from './guidesRouter';
+import { createPricesAndLimitsRouter } from './pricesAndLimitsRouter';
 import { readSessionToken } from './sessionCookie';
 
 export { adminOf };
 
 /** Every administrative endpoint is registered here, behind the same check. */
-export function createAdminRouter(store: AccessStore, calendarStore: CalendarStore, guideStore: GuideStore) {
+export function createAdminRouter(
+  store: AccessStore,
+  calendarStore: CalendarStore,
+  guideStore: GuideStore,
+  pricesAndLimitsStore: PricesAndLimitsStore,
+) {
   const router = express.Router();
 
   // Before the check, so that refusals are not cached either.
@@ -31,6 +38,7 @@ export function createAdminRouter(store: AccessStore, calendarStore: CalendarSto
 
   router.use('/calendar', createCalendarRouter(calendarStore));
   router.use('/guides', createGuidesRouter(guideStore));
+  router.use('/prices-and-limits', createPricesAndLimitsRouter(pricesAndLimitsStore));
 
   return router;
 }

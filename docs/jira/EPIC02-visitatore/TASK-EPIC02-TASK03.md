@@ -10,6 +10,7 @@
 - Validare nel backend i partecipanti per tariffa: solo numeri interi da 0 in su e solo tariffe conosciute.
 - Applicare i limiti dei partecipanti con il controllo di TASK-EPIC02-TASK01, senza possibilità di conferma.
 - Calcolare prezzi e totale sul server con il calcolo di TASK-EPIC02-TASK02, senza accettarli dal client.
+- Usare i prezzi e i limiti salvati dall'amministratore (TASK-EPIC03-TASK05).
 - Salvare nella prenotazione i partecipanti e i prezzi unitari di ogni tariffa.
 - Eseguire il pagamento simulato e registrarne lo stato nella prenotazione.
 - Assegnare automaticamente una guida libera nello slot, che parla la lingua della visita.
@@ -19,6 +20,9 @@
 
 **Criteri di accettazione**
 - Uno slot senza guide libere che parlano la lingua scelta, o con il limite di visite contemporanee raggiunto, non è prenotabile.
+- Senza un limite di visite contemporanee impostato contano solo le guide libere.
+- Una prenotazione nuova usa i prezzi e i limiti salvati in quel momento dall'amministratore. Se il totale è cambiato rispetto a quello mostrato, il visitatore vede quello nuovo e deve confermare di nuovo.
+- Se l'amministratore abbassa il limite di visite contemporanee, le prenotazioni già fatte restano.
 - Una data passata, o oltre 3 mesi da oggi, non è prenotabile.
 - Uno slot in un giorno chiuso, o a un'ora che non è un inizio, non è prenotabile.
 - Un giorno che ha prenotazioni future e non cancellate non si può chiudere.

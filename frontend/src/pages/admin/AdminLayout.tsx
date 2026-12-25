@@ -5,6 +5,7 @@ import styles from './AdminLayout.module.scss';
 const SCREENS = [
   { path: '/admin', name: 'Calendario' },
   { path: '/admin/guide', name: 'Guide' },
+  { path: '/admin/prezzi-e-limiti', name: 'Prezzi e limiti' },
 ] as const;
 
 export type ScreenPath = (typeof SCREENS)[number]['path'];

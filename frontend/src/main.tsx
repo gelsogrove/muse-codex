@@ -15,6 +15,10 @@ const GuidesPage = lazy(async () => ({
   default: (await import('./pages/admin/guides/GuidesPage')).GuidesPage,
 }));
 
+const PricesAndLimitsPage = lazy(async () => ({
+  default: (await import('./pages/admin/prices/PricesAndLimitsPage')).PricesAndLimitsPage,
+}));
+
 // A few pages only: no routing library is needed.
 const path = window.location.pathname.replace(/\/$/, '');
 const adminScreen =
@@ -22,7 +26,9 @@ const adminScreen =
     ? { current: path, Screen: CalendarPage } as const
     : path === '/admin/guide'
       ? { current: path, Screen: GuidesPage } as const
-      : null;
+      : path === '/admin/prezzi-e-limiti'
+        ? { current: path, Screen: PricesAndLimitsPage } as const
+        : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

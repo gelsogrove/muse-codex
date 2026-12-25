@@ -1,4 +1,5 @@
 import { LANGUAGES } from '../../../domain/guides';
+import { MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
 
 const healthResponse = (status: 'ok' | 'unavailable') => ({
   content: {
@@ -160,6 +161,28 @@ const guideId = {
 };
 
 const guideNotFound = errorResponse('There is no such guide', 'GUIDE_NOT_FOUND');
+
+const price = { type: 'integer', minimum: 0, maximum: MAX_PRICE, description: 'Euro cents' };
+const count = { type: 'integer', minimum: 1, maximum: MAX_COUNT };
+
+const pricesAndLimits = {
+  type: 'object',
+  required: ['prices', 'groupLimits', 'maxSimultaneousVisits'],
+  properties: {
+    prices: {
+      type: 'object',
+      required: ['full', 'reduced', 'youth', 'school', 'guideFee'],
+      properties: { full: price, reduced: price, youth: price, school: price, guideFee: price },
+    },
+    groupLimits: {
+      type: 'object',
+      required: ['min', 'max'],
+      description: 'Participants of a group; min is not higher than max',
+      properties: { min: count, max: count },
+    },
+    maxSimultaneousVisits: { ...count, nullable: true, description: 'null: only the free guides count' },
+  },
+};
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -356,6 +379,31 @@ export const openApiDocument = {
           '204': { description: 'Saved' },
           '400': errorResponse('Invalid number, or active is not a boolean', 'INVALID_REQUEST'),
           '404': guideNotFound,
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/prices-and-limits': {
+      get: {
+        summary: 'Returns prices and limits; the initial ones until someone changes them',
+        security: [{ session: [] }],
+        responses: {
+          '200': { description: 'Prices and limits', ...jsonContent(pricesAndLimits) },
+          ...adminErrors,
+        },
+      },
+      put: {
+        summary: 'Replaces prices and limits together',
+        security: [{ session: [] }],
+        requestBody: { required: true, ...jsonContent(pricesAndLimits) },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse(
+            'Invalid format, or a minimum higher than the maximum; nothing is saved',
+            'INVALID_REQUEST',
+            'INVALID_GROUP_LIMITS',
+          ),
           ...adminErrors,
           ...bodyErrors,
         },

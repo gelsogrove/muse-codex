@@ -29,4 +29,6 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Se una guida ha prenotazioni future, togliere una lingua o un orario, o aggiungere un'assenza, segue la regola della disattivazione: le visite che non può più condurre passano ad altre guide libere che parlano la lingua della visita. Se per uno slot non c'è alternativa, il sistema rifiuta la modifica e indica gli slot interessati.
 - Il visitatore vede solo il nome della guida: non il cognome, né il telefono o l'email.
 - Le statistiche non contano le prenotazioni cancellate, guardano la data della visita e usano il totale aggiornato delle prenotazioni modificate.
-- Prezzi e limiti accettano solo valori validi: prezzi da 0 in su, numeri interi da 1 in su per il minimo e il massimo di partecipanti e per il limite di visite contemporanee, un minimo non più alto del massimo.
+- Prezzi e limiti accettano solo valori validi: prezzi da 0 a 100 euro, anche con i centesimi; numeri interi da 1 a 100 per il minimo e il massimo di partecipanti e per il limite di visite contemporanee; un minimo non più alto del massimo. Il limite di visite contemporanee si può anche togliere.
+- Se il limite di visite contemporanee si abbassa, le prenotazioni già fatte restano. Uno slot che ha già raggiunto il limite nuovo non ne accetta altre.
+- Se un prezzo cambia mentre il visitatore sta prenotando e il totale è diverso da quello che ha visto, il sistema mostra il totale nuovo e chiede di confermare di nuovo.

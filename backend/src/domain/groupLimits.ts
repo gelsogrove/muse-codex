@@ -7,6 +7,14 @@ export interface GroupLimits {
 
 export const INITIAL_GROUP_LIMITS: GroupLimits = { min: 4, max: 16 };
 
+export class InvalidGroupLimits extends Error {}
+
+export function checkGroupLimits({ min, max }: GroupLimits): void {
+  if (min > max) {
+    throw new InvalidGroupLimits('The minimum is higher than the maximum');
+  }
+}
+
 export type GroupSizeError = 'GROUP_SIZE_OUT_OF_LIMITS';
 
 export function checkGroupSize(
