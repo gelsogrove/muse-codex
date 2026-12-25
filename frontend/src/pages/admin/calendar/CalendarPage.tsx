@@ -26,6 +26,8 @@ import { SpecialClosures } from './SpecialClosures';
 const notConfirmedMessage = (day: string) =>
   `La modifica di ${longDay(day)} non è confermata: controlla nel calendario se il giorno è aperto o chiuso.`;
 
+const CLOSURES_NOT_CONFIRMED = 'La modifica alle chiusure speciali non è confermata';
+
 type SaveError = Exclude<SaveResult, 'ok' | 'expired'>;
 
 const SAVE_MESSAGES: Record<SaveError, string> = {
@@ -33,7 +35,7 @@ const SAVE_MESSAGES: Record<SaveError, string> = {
     'Non è stato salvato niente. Controlla i periodi: ogni giorno dell’anno deve avere un solo periodo normale, e i periodi festivi non si sovrappongono.',
   'invalid-opening-hours':
     'Non è stato salvato niente. Controlla gli orari: mattina e pomeriggio devono essere in ordine, ogni visita dura 60 minuti e deve stare tutta nella mattina o nel pomeriggio, e tra due inizi servono almeno 60 minuti.',
-  'invalid-request': 'Non è stato salvato niente. C’è un campo vuoto o non valido nei periodi o nelle chiusure.',
+  'invalid-request': 'Non è stato salvato niente. C’è un campo vuoto o non valido nei periodi.',
   unavailable: `Salvataggio non confermato. ${UNAVAILABLE_MESSAGE}`,
 };
 
@@ -49,7 +51,7 @@ const EMPTY_PERIOD: Period = {
   closedWeekdayExceptMonth: null,
 };
 
-/** The "Aperture e orari" screen. It owns the data; only «Salva» and a touched day write them. */
+/** The "Aperture e orari" screen. Days and closures are saved at once, the periods by «Salva». */
 export function CalendarPage() {
   const [settings, setSettings] = useState<CalendarSettings | null>(null);
   const [savedSettings, setSavedSettings] = useState<CalendarSettings | null>(null);
@@ -58,9 +60,10 @@ export function CalendarPage() {
   const [monthDays, setMonthDays] = useState<{ month: string; days: CalendarDay[] } | null>(null);
   const [calendarError, setCalendarError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ index: number; isNew: boolean } | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState<'periods' | 'closures' | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
+  const [closuresError, setClosuresError] = useState<string | null>(null);
 
   const shownMonth = useRef(month);
   const lastRequest = useRef(0);
@@ -107,7 +110,7 @@ export function CalendarPage() {
     void loadMonth(month);
   }, [month, loadMonth]);
 
-  // A touched day is saved at once: only periods and closures wait for «Salva».
+  // Days and closures are saved at once: only the periods wait for «Salva».
   useUnsavedChanges(!failure && JSON.stringify(settings) !== JSON.stringify(savedSettings));
 
   if (failure) {
@@ -123,9 +126,60 @@ export function CalendarPage() {
 
   const current = settings;
 
-  function change(changes: Partial<CalendarSettings>) {
-    setSettings({ ...current, ...changes });
-    setSaved(false);
+  function changePeriods(periods: Period[]) {
+    setSettings({ ...current, periods });
+    setSaved(null);
+  }
+
+  function keepClosures(specialClosures: string[]) {
+    setSettings((settings) => settings && { ...settings, specialClosures });
+    setSavedSettings((settings) => settings && { ...settings, specialClosures });
+  }
+
+  /** Changes only the closures: the periods being edited still wait for «Salva». */
+  async function saveClosures(wanted: string[]) {
+    setSaving('closures');
+    setSaved(null);
+    setClosuresError(null);
+    setCalendarError(null);
+    await sendClosures(wanted);
+    setSaving(null);
+    await loadMonth(shownMonth.current);
+  }
+
+  async function sendClosures(wanted: string[]) {
+    // Read first: someone may have saved since the page was opened, and that must not be undone.
+    const before = await fetchCalendarSettings();
+    if (before.status !== 'ok') {
+      failClosures(before.status, UNAVAILABLE_MESSAGE);
+      return;
+    }
+    const removed = current.specialClosures.filter((closure) => !wanted.includes(closure));
+    const added = wanted.filter((closure) => !current.specialClosures.includes(closure));
+    const kept = before.data.specialClosures.filter((closure) => ![...removed, ...added].includes(closure));
+    const specialClosures = [...kept, ...added];
+    const result = await saveCalendarSettings({ ...before.data, specialClosures });
+    if (result === 'ok') {
+      keepClosures(specialClosures);
+      setSaved('Chiusure speciali salvate.');
+      return;
+    }
+    // Without an answer the server may have saved the change anyway: read the closures again.
+    const after = result === 'expired' ? { status: result } : await fetchCalendarSettings();
+    if (after.status === 'ok') {
+      keepClosures(after.data.specialClosures);
+      setClosuresError(`${CLOSURES_NOT_CONFIRMED}: controlla l’elenco.`);
+    } else {
+      failClosures(after.status, `${CLOSURES_NOT_CONFIRMED}. ${UNAVAILABLE_MESSAGE}`);
+    }
+  }
+
+  function failClosures(reason: Failure, message: string) {
+    if (reason === 'expired') {
+      setFailure('expired');
+    } else {
+      setClosuresError(message);
+    }
   }
 
   function edit(index: number, button: HTMLButtonElement) {
@@ -136,7 +190,7 @@ export function CalendarPage() {
   function addPeriod(button: HTMLButtonElement) {
     opener.current = button;
     setEditing({ index: current.periods.length, isNew: true });
-    change({ periods: [...current.periods, EMPTY_PERIOD] });
+    changePeriods([...current.periods, EMPTY_PERIOD]);
   }
 
   function closeForm() {
@@ -145,7 +199,7 @@ export function CalendarPage() {
   }
 
   function deletePeriod(position: number) {
-    change({ periods: current.periods.filter((_, index) => index !== position) });
+    changePeriods(current.periods.filter((_, index) => index !== position));
     setEditing(null);
     newButton.current?.focus();
   }
@@ -156,7 +210,7 @@ export function CalendarPage() {
     }
     pendingDays.current.add(day);
     setCalendarError(null);
-    setSaved(false);
+    setSaved(null);
     const result = await setCalendarDayOpen(day, open);
     if (result === 'ok') {
       await loadMonth(shownMonth.current);
@@ -172,15 +226,15 @@ export function CalendarPage() {
     if (saving) {
       return;
     }
-    setSaving(true);
-    setSaved(false);
+    setSaving('periods');
+    setSaved(null);
     // Removed first, so that the same message is announced again.
     setSaveError(null);
     setCalendarError(null);
     const result = await saveCalendarSettings(current);
-    setSaving(false);
+    setSaving(null);
     if (result === 'ok') {
-      setSaved(true);
+      setSaved('Modifiche salvate.');
       setSavedSettings(current);
       await loadMonth(shownMonth.current);
     } else if (result === 'expired') {
@@ -199,7 +253,7 @@ export function CalendarPage() {
 
   return (
     <div className={screen.screen}>
-      <fieldset className={`${controls.plainFieldset} ${styles.content}`} disabled={saving}>
+      <fieldset className={`${controls.plainFieldset} ${styles.content}`} disabled={saving === 'periods'}>
         <div className={screen.header}>
           <h2 className={screen.title}>Calendario · aperture e orari</h2>
           <button
@@ -218,7 +272,7 @@ export function CalendarPage() {
             title={editing.isNew ? 'Nuovo periodo' : 'Modifica periodo'}
             period={edited}
             onChange={(period) =>
-              change({ periods: current.periods.map((other, index) => (index === editing.index ? period : other)) })
+              changePeriods(current.periods.map((other, index) => (index === editing.index ? period : other)))
             }
             onDelete={() => deletePeriod(editing.index)}
             onClose={closeForm}
@@ -234,7 +288,9 @@ export function CalendarPage() {
           />
           <SpecialClosures
             closures={current.specialClosures}
-            onChange={(specialClosures) => change({ specialClosures })}
+            busy={saving === 'closures'}
+            error={closuresError}
+            onChange={(specialClosures) => void saveClosures(specialClosures)}
           />
         </div>
       </fieldset>
@@ -245,14 +301,14 @@ export function CalendarPage() {
       )}
       {/* Always there: some screen readers do not announce a region that appears already filled. */}
       <p className={screen.status} role="status">
-        {saved && 'Modifiche salvate.'}
+        {saved}
       </p>
       <div className={styles.footer}>
         {/* aria-disabled, not disabled: the focus stays on the button while saving. */}
-        <button className={controls.primaryButton} type="button" aria-disabled={saving} onClick={() => void save()}>
+        <button className={controls.primaryButton} type="button" aria-disabled={saving !== null} onClick={() => void save()}>
           Salva
         </button>
-        <p className={styles.note}>Le modifiche a periodi e chiusure speciali valgono dopo «Salva».</p>
+        <p className={styles.note}>Le modifiche ai periodi valgono dopo «Salva».</p>
       </div>
     </div>
   );

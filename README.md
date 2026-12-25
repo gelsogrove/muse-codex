@@ -26,6 +26,12 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
 
    Entra da <http://localhost:5173/admin>, con Chrome o Firefox.
 
+5. Se vuoi, aggiungi cinque guide di esempio. Sono inventate: solo per lo sviluppo. Se lo rilanci non le duplica:
+
+   ```bash
+   docker compose exec api node dist/backend/adapters/inbound/cli/seedGuides.js
+   ```
+
 ## Corso sull'harness
 
 Serve Node.js 22.13 o successivo. Lancia il comando e apri <http://localhost:8765>:

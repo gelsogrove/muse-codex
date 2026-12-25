@@ -37,6 +37,16 @@ async function openScreen() {
   await day();
 }
 
+/** A change that waits for «Salva». */
+async function renameThePeriod() {
+  await press('Modifica Inverno');
+  await userEvent.type(screen.getByLabelText('Nome'), '!');
+}
+const renamed = { ...winter, name: 'Inverno!' };
+
+/** True when the page asks the browser to warn before leaving. */
+const leavingIsStopped = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2027, 0, 20), advanceTimers: true });
   jest.resetAllMocks();
@@ -126,7 +136,7 @@ describe('CalendarPage days', () => {
   it('saves a touched day, reads the month again and keeps the focus and the other changes', async () => {
     dayMock.mockResolvedValue('ok');
     await openScreen();
-    await press('Togli la chiusura: 1 gennaio');
+    await renameThePeriod();
     daysMock.mockImplementation(async (month) => daysOf(month, []));
 
     await userEvent.click(await day());
@@ -134,7 +144,7 @@ describe('CalendarPage days', () => {
     const closed = await day('venerdì 15 gennaio 2027, chiuso');
     expect(dayMock).toHaveBeenCalledWith('2027-01-15', false);
     expect(closed).toHaveFocus();
-    expect(screen.getByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Inverno!');
   });
 
   it('does not send a second request for a day that is being saved', async () => {
@@ -275,21 +285,20 @@ describe('CalendarPage periods', () => {
 });
 
 describe('CalendarPage save', () => {
-  it('saves periods and closures together, then reads the month again', async () => {
+  it('saves the periods with the closures as they are, then reads the month again', async () => {
     saveMock.mockResolvedValue('ok');
     await openScreen();
     // The region is there before the message, so that screen readers announce it.
     const status = screen.getByRole('status');
     expect(status).toBeEmptyDOMElement();
-    await press('Togli la chiusura: 1 gennaio');
+    await renameThePeriod();
     daysMock.mockImplementation(async (month) => daysOf(month, []));
 
     await press('Salva');
 
     expect(await day('venerdì 15 gennaio 2027, chiuso')).toBeInTheDocument();
     expect(status).toHaveTextContent('Modifiche salvate.');
-    expect(saveMock).toHaveBeenCalledWith({ periods: [winter], specialClosures: [] });
-    await press('Modifica Inverno');
+    expect(saveMock).toHaveBeenCalledWith({ periods: [renamed], specialClosures: ['01-01'] });
     await userEvent.type(screen.getByLabelText('Nome'), '!');
     expect(status).toBeEmptyDOMElement();
   });
@@ -317,12 +326,12 @@ describe('CalendarPage save', () => {
   ] as const)('announces the outcome %s and keeps the values', async (result, message) => {
     saveMock.mockResolvedValue(result);
     await openScreen();
-    await press('Togli la chiusura: 1 gennaio');
+    await renameThePeriod();
 
     await press('Salva');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.getByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Inverno!');
     expect(screen.queryByText('Modifiche salvate.')).not.toBeInTheDocument();
   });
 
@@ -336,26 +345,171 @@ describe('CalendarPage save', () => {
   });
 });
 
-describe('CalendarPage warning on leaving', () => {
-  /** True when the page asks the browser to warn before leaving. */
-  const leavingIsStopped = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+describe('CalendarPage closures', () => {
+  const remove = 'Togli la chiusura: 1 gennaio';
+  const NOT_CONFIRMED = 'La modifica alle chiusure speciali non è confermata';
 
-  /** A change that waits for «Salva». */
-  async function changeAClosure() {
+  it('saves an added date at once and reads the month again', async () => {
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    daysMock.mockImplementation(async (month) => daysOf(month, []));
+
+    await press('+ Aggiungi data');
+    await userEvent.selectOptions(screen.getByLabelText('Giorno'), '15');
+    await userEvent.selectOptions(screen.getByLabelText('Mese'), 'gennaio');
+    await press('Aggiungi');
+
+    expect(await day('venerdì 15 gennaio 2027, chiuso')).toBeInTheDocument();
+    expect(saveMock).toHaveBeenCalledWith({ periods: [winter], specialClosures: ['01-01', '01-15'] });
+    expect(button('Togli la chiusura: 15 gennaio')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Chiusure speciali salvate.');
+    expect(leavingIsStopped()).toBe(false);
+  });
+
+  it('does not save the periods being edited, and does not lose them', async () => {
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    await renameThePeriod();
+
+    await press(remove);
+
+    expect(await screen.findByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+    expect(saveMock).toHaveBeenCalledWith({ periods: [winter], specialClosures: [] });
+    expect(screen.getByLabelText('Nome')).toHaveValue('Inverno!');
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it('changes only that closure of what the server has now, even if someone else saved meanwhile', async () => {
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    settingsMock.mockResolvedValue({
+      status: 'ok',
+      data: { periods: [renamed], specialClosures: ['01-01', '05-01'] },
+    });
+
+    await press(remove);
+
+    expect(await screen.findByRole('button', { name: 'Togli la chiusura: 1 maggio' })).toBeInTheDocument();
+    expect(saveMock).toHaveBeenCalledWith({ periods: [renamed], specialClosures: ['05-01'] });
+  });
+
+  it('does not bring back a closure that someone else removed meanwhile', async () => {
+    saveMock.mockResolvedValue('ok');
+    await openScreen();
+    settingsMock.mockResolvedValue({ status: 'ok', data: { ...settings, specialClosures: ['05-01'] } });
+
+    await press('+ Aggiungi data');
+    await press('Aggiungi Pasqua');
+
+    expect(await screen.findByRole('button', { name: 'Togli la chiusura: Pasqua' })).toBeInTheDocument();
+    expect(saveMock).toHaveBeenCalledWith({ periods: [winter], specialClosures: ['05-01', 'easter'] });
+    expect(screen.queryByRole('button', { name: remove })).not.toBeInTheDocument();
+  });
+
+  it('keeps a period edited while the closure is being saved', async () => {
+    let answer!: (result: 'ok') => void;
+    saveMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await openScreen();
+
+    await press(remove);
+    await renameThePeriod();
+    await act(async () => answer('ok'));
+
+    expect(screen.getByText('Nessuna chiusura speciale.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Inverno!');
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it.each([
+    ['unavailable', UNAVAILABLE],
+    ['expired', EXPIRED],
+  ] as const)('saves nothing when the settings of the server are %s', async (status, message) => {
+    await openScreen();
+    settingsMock.mockResolvedValue({ status });
+
+    await press(remove);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the closure until it is really removed, and saves nothing else meanwhile', async () => {
+    saveMock.mockReturnValue(new Promise(() => {}));
+    await openScreen();
+
+    await press(remove);
+    await press(remove);
+    await press('Salva');
+
+    expect(saveMock).toHaveBeenCalledTimes(1);
+    expect(button(remove)).toHaveAttribute('aria-disabled', 'true');
+    expect(button('Salva')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it.each([
+    ['saved it anyway', [], 'Nessuna chiusura speciale.'],
+    ['did not save it', ['01-01'], '1 gennaio'],
+  ])('reads the closures again when a change is not confirmed and the server %s', async (_case, onServer, shown) => {
+    saveMock.mockResolvedValue('unavailable');
+    await openScreen();
+    settingsMock
+      .mockResolvedValueOnce({ status: 'ok', data: settings })
+      .mockResolvedValue({ status: 'ok', data: { ...settings, specialClosures: onServer } });
+
+    await press(remove);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(`${NOT_CONFIRMED}: controlla l’elenco.`);
+    expect(screen.getByText(shown)).toBeInTheDocument();
+    expect(leavingIsStopped()).toBe(false);
+  });
+
+  it('says that nothing is confirmed when the closures cannot be read again', async () => {
+    saveMock.mockResolvedValue('unavailable');
+    await openScreen();
+    settingsMock.mockResolvedValueOnce({ status: 'ok', data: settings }).mockResolvedValue({ status: 'unavailable' });
+
+    await press(remove);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(`${NOT_CONFIRMED}. ${UNAVAILABLE}`);
+    expect(button(remove)).toBeInTheDocument();
+  });
+
+  it('asks to log in again when the session ends while the closures are read again', async () => {
+    saveMock.mockResolvedValue('unavailable');
+    await openScreen();
+    settingsMock.mockResolvedValueOnce({ status: 'ok', data: settings }).mockResolvedValue({ status: 'expired' });
+
+    await press(remove);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
+  });
+
+  it('asks to log in again when the session is over', async () => {
+    saveMock.mockResolvedValue('expired');
+    await openScreen();
+
+    await press(remove);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
+  });
+});
+
+describe('CalendarPage warning on leaving', () => {
+  async function changeAPeriod() {
     await openScreen();
     expect(leavingIsStopped()).toBe(false);
-    await press('Togli la chiusura: 1 gennaio');
+    await renameThePeriod();
   }
 
   it('warns after a change not saved', async () => {
-    await changeAClosure();
+    await changeAPeriod();
 
     expect(leavingIsStopped()).toBe(true);
   });
 
   it('stops warning after a successful save', async () => {
     saveMock.mockResolvedValue('ok');
-    await changeAClosure();
+    await changeAPeriod();
 
     await press('Salva');
 
@@ -368,7 +522,7 @@ describe('CalendarPage warning on leaving', () => {
     ['not confirmed', 'unavailable'],
   ] as const)('keeps warning after a save %s', async (_outcome, result) => {
     saveMock.mockResolvedValue(result);
-    await changeAClosure();
+    await changeAPeriod();
 
     await press('Salva');
 

@@ -151,8 +151,20 @@ Il frontend MUST mostrare all'amministratore, in italiano, periodi, calendario d
 - **THEN** il giorno diventa chiuso, e lo è ancora dopo aver ricaricato la pagina
 
 #### Scenario: configurazione salvata
-- **WHEN** l'amministratore cambia un orario o aggiunge una chiusura speciale e preme «Salva»
+- **WHEN** l'amministratore cambia un orario e preme «Salva»
 - **THEN** vede la conferma, e il calendario del mese segue i valori nuovi
+
+#### Scenario: chiusura speciale aggiunta o tolta
+- **WHEN** l'amministratore aggiunge o toglie una chiusura speciale
+- **THEN** la modifica si salva subito, senza «Salva», e il calendario del mese la mostra; le modifiche ai periodi non ancora salvate restano nella pagina
+
+#### Scenario: calendario cambiato nel frattempo da un altro
+- **WHEN** l'amministratore aggiunge o toglie una chiusura speciale da una pagina aperta prima che un altro salvasse periodi o chiusure
+- **THEN** cambia solo quella chiusura, e ciò che ha salvato l'altro resta
+
+#### Scenario: chiusura speciale non confermata
+- **WHEN** l'API non risponde o risponde con un errore mentre si salva una chiusura speciale
+- **THEN** la pagina rilegge le chiusure dal server, mostra quelle, e dice che la modifica non è confermata
 
 #### Scenario: configurazione rifiutata
 - **WHEN** il server rifiuta la configurazione
