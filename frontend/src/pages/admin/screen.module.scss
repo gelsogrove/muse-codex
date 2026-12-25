@@ -1,0 +1,32 @@
+@use '../../styles/abstracts/variables' as *;
+
+// The frame shared by the administration screens.
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-element;
+}
+
+.title {
+  margin: 0 auto 0 0;
+  font-size: $font-size-heading;
+  font-weight: $font-weight-strong;
+  line-height: $line-height-title;
+}
+
+.status {
+  margin: 0;
+
+  // Empty, it takes no space, but stays in the accessibility tree.
+  &:empty {
+    position: absolute;
+  }
+}

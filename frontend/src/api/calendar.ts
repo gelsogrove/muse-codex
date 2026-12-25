@@ -1,3 +1,7 @@
+import { failureOf, read, send, type Failure, type Loaded } from './http';
+
+export type { Failure, Loaded };
+
 export interface TimeRange {
   from: string;
   to: string;
@@ -31,11 +35,6 @@ export interface CalendarDay {
   slots: string[];
 }
 
-/** 'expired': the session is over, or it is not an administrator's. */
-export type Failure = 'expired' | 'unavailable';
-
-export type Loaded<T> = { status: 'ok'; data: T } | { status: Failure };
-
 export type DayResult = 'ok' | Failure;
 
 const SAVE_ERRORS = {
@@ -47,35 +46,6 @@ const SAVE_ERRORS = {
 export type SaveResult = 'ok' | (typeof SAVE_ERRORS)[keyof typeof SAVE_ERRORS] | Failure;
 
 const PATH = '/api/admin/calendar';
-
-/** After this time an API that does not answer counts as unavailable. */
-const TIMEOUT_MS = 5000;
-
-function failureOf(status: number): Failure {
-  return status === 401 || status === 403 ? 'expired' : 'unavailable';
-}
-
-function put(path: string, body: unknown): Promise<Response> {
-  return fetch(path, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-}
-
-async function read<T>(path: string, isExpected: (body: T) => boolean): Promise<Loaded<T>> {
-  try {
-    const response = await fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!response.ok) {
-      return { status: failureOf(response.status) };
-    }
-    const data = (await response.json()) as T;
-    return isExpected(data) ? { status: 'ok', data } : { status: 'unavailable' };
-  } catch {
-    return { status: 'unavailable' };
-  }
-}
 
 export function fetchCalendarSettings(): Promise<Loaded<CalendarSettings>> {
   return read<CalendarSettings>(
@@ -90,7 +60,7 @@ export function fetchCalendarDays(month: string): Promise<Loaded<CalendarDay[]>>
 
 export async function saveCalendarSettings(settings: CalendarSettings): Promise<SaveResult> {
   try {
-    const response = await put(PATH, settings);
+    const response = await send('PUT', PATH, settings);
     if (response.ok) {
       return 'ok';
     }
@@ -107,7 +77,7 @@ export async function saveCalendarSettings(settings: CalendarSettings): Promise<
 
 export async function setCalendarDayOpen(day: string, open: boolean): Promise<DayResult> {
   try {
-    const response = await put(`${PATH}/days/${day}`, { open });
+    const response = await send('PUT', `${PATH}/days/${day}`, { open });
     return response.ok ? 'ok' : failureOf(response.status);
   } catch {
     return 'unavailable';

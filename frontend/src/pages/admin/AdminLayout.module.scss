@@ -1,0 +1,53 @@
+@use '../../styles/abstracts/variables' as *;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+
+  @media (min-width: $breakpoint-menu) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-day;
+  padding: $space-field;
+  background: $color-subtle;
+  border-radius: $radius-card;
+
+  @media (min-width: $breakpoint-menu) {
+    flex: none;
+    flex-direction: column;
+    width: $menu-width;
+  }
+}
+
+.museum {
+  width: 100%;
+  padding: $space-label $space-field;
+  font-weight: $font-weight-strong;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: $button-secondary-height;
+  padding: 0 $space-field;
+  color: $color-text;
+  border-radius: $radius-menu;
+  text-decoration: none;
+
+  &[aria-current='page'] {
+    background: $color-accent;
+    font-weight: $font-weight-strong;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { fetchSession, logout, type Session } from '../../api/access';
 import styles from './AdminPage.module.scss';
 import { LoginForm } from './LoginForm';
 import { UNAVAILABLE_MESSAGE } from './messages';
+import { hasUnsavedChanges } from './useUnsavedChanges';
 
 const NOT_CONFIRMED_MESSAGE = 'Uscita non confermata. Ricarica la pagina e premi di nuovo «Esci».';
+
+const LOGOUT_QUESTION = 'Ci sono modifiche non salvate. Uscire e perderle?';
 
 interface AdminPageProps {
   /** The screen of the area, shown only to a logged-in administrator. */
@@ -35,7 +39,27 @@ export function AdminPage({ children }: AdminPageProps) {
     void refresh();
   }, [refresh]);
 
+  // «Back» can bring back a whole screen from the memory of the browser, after a logout too.
+  useEffect(() => {
+    function checkAgain(event: PageTransitionEvent) {
+      if (event.persisted) {
+        // The screen disappears at once, before the server answers. A reload could be cancelled.
+        flushSync(() => {
+          setSession({ status: 'loading' });
+          setLogoutFailed(false);
+        });
+        void refresh();
+      }
+    }
+    window.addEventListener('pageshow', checkAgain);
+    return () => window.removeEventListener('pageshow', checkAgain);
+  }, [refresh]);
+
   async function handleLogout() {
+    // Leaving the area does not reload the page: the browser would not ask by itself.
+    if (hasUnsavedChanges() && !window.confirm(LOGOUT_QUESTION)) {
+      return;
+    }
     setLogoutFailed(false);
     setLeaving(true);
     acted.current = true;

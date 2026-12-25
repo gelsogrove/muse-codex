@@ -38,25 +38,25 @@ Gruppi 1-5: prima pull request, solo server. Gruppi 6-9: seconda, schermate (des
 ## 6. Menu e avviso
 
 - [x] 6.1 Avere le risposte alle domande 3, 10, 11 e 13 del design
-- [ ] 6.2 `AdminLayout` con test: voci, pagina corrente, tastiera. `main.tsx` sceglie la schermata da `/admin` e `/admin/guide`
-- [ ] 6.3 Hook per le modifiche non salvate (TDD), usato dalla schermata del calendario: i test esistenti passano senza modifiche
+- [x] 6.2 `AdminLayout` con test: voci, pagina corrente, tastiera. `main.tsx` sceglie la schermata da `/admin` e `/admin/guide`
+- [x] 6.3 Hook per le modifiche non salvate (TDD), usato dalla schermata del calendario: i test esistenti passano senza modifiche
 
 ## 7. Schermata «Guide»
 
-- [ ] 7.1 Spostare in file comuni le chiamate, gli stili e il messaggio condivisi con il calendario (decisione 12): nessun test cambia
-- [ ] 7.2 `frontend/src/api/guides.ts` con test: lettura, creazione, modifica, stato, rifiuto, sessione scaduta, servizio non disponibile
-- [ ] 7.3 Righe della tabella della disponibilità (TDD): gli inizi di tutti i periodi, senza doppioni e in ordine
-- [ ] 7.4 Elenco delle guide con test: righe, elenco vuoto, errore
-- [ ] 7.5 Scheda con test: dati (nome e cognome si inviano senza spazi ai bordi, che cambierebbero l'ordine dell'elenco), lingue, errori vicino ai campi, salvataggio e ritorno all'elenco, conferma per le modifiche non salvate
-- [ ] 7.6 Tabella della disponibilità e assenze con test: caselle, tastiera, assenza aggiunta e tolta
-- [ ] 7.7 «Disattiva guida» e «Riattiva guida» con test; confronto con i disegni
+- [x] 7.1 Spostare in file comuni le chiamate, gli stili e il messaggio condivisi con il calendario (decisione 12): nessun test cambia
+- [x] 7.2 `frontend/src/api/guides.ts` con test: lettura, creazione, modifica, stato, rifiuto, sessione scaduta, servizio non disponibile
+- [x] 7.3 Righe della tabella della disponibilità (TDD): gli inizi di tutti i periodi, senza doppioni e in ordine
+- [x] 7.4 Elenco delle guide con test: righe, elenco vuoto, errore
+- [x] 7.5 Scheda con test: dati (nome e cognome si inviano senza spazi ai bordi, che cambierebbero l'ordine dell'elenco), lingue, errori vicino ai campi, salvataggio e ritorno all'elenco, conferma per le modifiche non salvate
+- [x] 7.6 Tabella della disponibilità e assenze con test: caselle, tastiera, assenza aggiunta e tolta
+- [x] 7.7 «Disattiva guida» e «Riattiva guida» con test; confronto con i disegni
 
 ## 8. Test end-to-end
 
-- [ ] 8.1 `e2e/admin-guides.spec.ts`: dal menu crea una guida con lingue e orari, ricarica e la ritrova; la disattiva e la riattiva; una guida senza lingue non si salva
-- [ ] 8.2 Ogni test crea la sua guida con un cognome unico: la suite passa due volte di seguito, anche in parallelo
+- [x] 8.1 `e2e/admin-guides.spec.ts`: dal menu crea una guida con lingue e orari, ricarica e la ritrova; la disattiva e la riattiva; una guida senza lingue non si salva
+- [x] 8.2 Ogni test crea la sua guida con un cognome unico: la suite passa due volte di seguito, anche in parallelo
 
 ## 9. Chiusura
 
-- [ ] 9.1 `/verify`, copertura e `/review` con esito positivo
-- [ ] 9.2 Stato del task in `docs/jira/`, pagina del corso rigenerata e archiviazione della modifica OpenSpec
+- [x] 9.1 `/verify`, copertura e `/review` con esito positivo
+- [x] 9.2 Stato del task in `docs/jira/`, pagina del corso rigenerata e archiviazione della modifica OpenSpec

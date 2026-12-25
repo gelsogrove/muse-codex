@@ -1,6 +1,7 @@
 import type { Period } from '../../../api/calendar';
+import controls from '../controls.module.scss';
+import table from '../table.module.scss';
 import { closedDayText, periodDates, startsText, timeRange } from './calendarText';
-import controls from './controls.module.scss';
 import styles from './PeriodTable.module.scss';
 
 interface PeriodTableProps {
@@ -11,8 +12,8 @@ interface PeriodTableProps {
 
 export function PeriodTable({ periods, onEdit }: PeriodTableProps) {
   return (
-    <div className={`${controls.card} ${styles.scroll}`}>
-      <table className={styles.table} aria-label="Periodi">
+    <div className={`${controls.card} ${table.scroll}`}>
+      <table className={table.table} aria-label="Periodi">
         <thead>
           <tr>
             <th scope="col">Periodo</th>
@@ -36,7 +37,7 @@ export function PeriodTable({ periods, onEdit }: PeriodTableProps) {
               <td>{closedDayText(period)}</td>
               <td>
                 <button
-                  className={styles.edit}
+                  className={table.edit}
                   type="button"
                   aria-label={`Modifica ${period.name || 'il periodo senza nome'}`}
                   onClick={(event) => onEdit(index, event.currentTarget)}

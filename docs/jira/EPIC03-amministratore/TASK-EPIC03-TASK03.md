@@ -1,6 +1,6 @@
 # TASK-EPIC03-TASK03: Gestione delle guide e della disponibilità
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: l'amministratore aggiunge, modifica, disattiva o riattiva le guide, e imposta le lingue che parlano, quando sono disponibili e quando sono assenti.
 

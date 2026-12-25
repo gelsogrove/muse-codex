@@ -335,3 +335,55 @@ describe('CalendarPage save', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(EXPIRED);
   });
 });
+
+describe('CalendarPage warning on leaving', () => {
+  /** True when the page asks the browser to warn before leaving. */
+  const leavingIsStopped = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+  /** A change that waits for «Salva». */
+  async function changeAClosure() {
+    await openScreen();
+    expect(leavingIsStopped()).toBe(false);
+    await press('Togli la chiusura: 1 gennaio');
+  }
+
+  it('warns after a change not saved', async () => {
+    await changeAClosure();
+
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it('stops warning after a successful save', async () => {
+    saveMock.mockResolvedValue('ok');
+    await changeAClosure();
+
+    await press('Salva');
+
+    expect(await screen.findByText('Modifiche salvate.')).toBeInTheDocument();
+    expect(leavingIsStopped()).toBe(false);
+  });
+
+  it.each([
+    ['refused', 'invalid-periods'],
+    ['not confirmed', 'unavailable'],
+  ] as const)('keeps warning after a save %s', async (_outcome, result) => {
+    saveMock.mockResolvedValue(result);
+    await changeAClosure();
+
+    await press('Salva');
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it('does not warn after only a touched day, which is saved at once', async () => {
+    dayMock.mockResolvedValue('ok');
+    await openScreen();
+    daysMock.mockImplementation(async (month) => daysOf(month, []));
+
+    await userEvent.click(await day());
+
+    expect(await day('venerdì 15 gennaio 2027, chiuso')).toBeInTheDocument();
+    expect(leavingIsStopped()).toBe(false);
+  });
+});

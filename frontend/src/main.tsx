@@ -5,21 +5,35 @@ import './styles/main.scss';
 
 const AdminPage = lazy(async () => ({ default: (await import('./pages/admin/AdminPage')).AdminPage }));
 
+const AdminLayout = lazy(async () => ({ default: (await import('./pages/admin/AdminLayout')).AdminLayout }));
+
 const CalendarPage = lazy(async () => ({
   default: (await import('./pages/admin/calendar/CalendarPage')).CalendarPage,
 }));
 
-// Two pages only: no routing library is needed.
-const isAdminArea = /^\/admin\/?$/.test(window.location.pathname);
+const GuidesPage = lazy(async () => ({
+  default: (await import('./pages/admin/guides/GuidesPage')).GuidesPage,
+}));
+
+// A few pages only: no routing library is needed.
+const path = window.location.pathname.replace(/\/$/, '');
+const adminScreen =
+  path === '/admin'
+    ? { current: path, Screen: CalendarPage } as const
+    : path === '/admin/guide'
+      ? { current: path, Screen: GuidesPage } as const
+      : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isAdminArea ? (
+    {adminScreen ? (
       <Suspense fallback={null}>
         <AdminPage>
           {/* Its own boundary: the area does not disappear while the screen loads. */}
           <Suspense fallback={null}>
-            <CalendarPage />
+            <AdminLayout current={adminScreen.current}>
+              <adminScreen.Screen />
+            </AdminLayout>
           </Suspense>
         </AdminPage>
       </Suspense>

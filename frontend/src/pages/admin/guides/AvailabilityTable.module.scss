@@ -1,0 +1,8 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.box {
+  width: $checkbox-size;
+  height: $checkbox-size;
+  margin: 0;
+  accent-color: $color-accent;
+}
