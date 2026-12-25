@@ -21,7 +21,7 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - l'accesso è limitato per nome utente, non per indirizzo: aggiungere un limite nel proxy, e un tetto alle verifiche di password contemporanee, perché molte insieme rallentano anche il resto dell'API;
 - Swagger è pubblico: disattivarlo o proteggerlo;
 - il web è il server di sviluppo di Vite e l'immagine contiene le dipendenze di sviluppo;
-- gli accessi riusciti, i cambi di password dell'amministratore e le sue modifiche al calendario non sono registrati nel log;
+- gli accessi riusciti, i cambi di password dell'amministratore e le sue modifiche al calendario e alle guide non sono registrati nel log;
 - impedire che altri siti mostrino `/admin` dentro una loro pagina: `Content-Security-Policy: frame-ancestors 'none'` nel server di produzione;
 - immagini di base indicate per tag, non fissate per digest;
 - `/health` interroga il database a ogni chiamata, senza limite di frequenza.

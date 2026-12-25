@@ -14,6 +14,7 @@
 - Eseguire il pagamento simulato e registrarne lo stato nella prenotazione.
 - Assegnare automaticamente una guida libera nello slot, che parla la lingua della visita.
 - Gestire lo slot esaurito nel frattempo.
+- Riassegnare le prenotazioni future quando una guida (TASK-EPIC03-TASK03) viene disattivata, o perde una lingua o un orario, o ha un'assenza nuova. Rifiutare la modifica se per uno slot non c'è alternativa. Nella scheda della guida c'è la nota del disegno: «Disattivando una guida con prenotazioni future, il sistema le riassegna. Se per un orario non c’è un’altra guida, la disattivazione è rifiutata.»
 - Rifiutare le modifiche al calendario (TASK-EPIC03-TASK02) che lascerebbero fuori una prenotazione, con la nota del disegno «Un giorno che ha prenotazioni non si può chiudere.».
 
 **Criteri di accettazione**
@@ -32,6 +33,10 @@
 - Un prezzo o un totale inviato dal client non cambia il totale della prenotazione.
 - Il prezzo salvato nella prenotazione non cambia quando il prezzo viene modificato dopo.
 - La tariffa per le persone con disabilità non compare nei log, negli indirizzi delle pagine né nel QR code.
-- La guida assegnata parla la lingua della visita.
+- La guida assegnata è attiva, parla la lingua della visita, è disponibile nello slot e non è assente quel giorno.
+- Una guida disattivata non viene assegnata a nuove prenotazioni.
+- Disattivando una guida con prenotazioni future e non cancellate, queste vengono riassegnate ad altre guide libere nello stesso slot, che parlano la lingua della visita. Lo stesso vale se le si toglie una lingua o un orario, o si aggiunge un'assenza.
+- Se per uno slot non c'è alternativa, la modifica della guida viene rifiutata e il messaggio elenca gli slot interessati.
+- Una prenotazione e la disattivazione della sua guida che arrivano insieme non passano entrambe.
 - Se lo slot si esaurisce tra la scelta e la conferma, la prenotazione non viene accettata e il visitatore vede gli altri slot.
 - Il pagamento simulato registra lo stato "pagato" nella prenotazione.

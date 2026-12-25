@@ -2,7 +2,7 @@
 
 Il vocabolario del prodotto: gli altri file del PRD usano questi termini con questo significato.
 
-Uno **slot** è una fascia oraria di 60 minuti, in una data, in cui il museo offre una visita guidata. Gli slot cadono dentro gli orari di apertura del museo. Una **guida** può essere attiva o disattivata e ha le lingue che parla: la **lingua della visita** è quella in cui conduce il gruppo. La sua **disponibilità** è l'elenco degli slot in cui può condurre una visita. Una guida conduce al massimo un gruppo per slot.
+Uno **slot** è una fascia oraria di 60 minuti, in una data, in cui il museo offre una visita guidata. Gli slot cadono dentro gli orari di apertura del museo. Una **guida** può essere attiva o disattivata e ha le lingue che parla: la **lingua della visita** è quella in cui conduce il gruppo. La sua **disponibilità** sono i giorni della settimana e le ore di inizio in cui può condurre una visita: vale tutte le settimane, tranne nei giorni di **assenza**, per esempio ferie o malattia. Una guida conduce al massimo un gruppo per slot.
 
 Un **gruppo** ha un referente (nome, email e telefono) e un numero di partecipanti, compreso tra il minimo e il massimo configurati (inizialmente 4 e 16). Ogni partecipante ha una **tariffa**.
 

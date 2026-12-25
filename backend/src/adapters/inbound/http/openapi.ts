@@ -1,3 +1,5 @@
+import { LANGUAGES } from '../../../domain/guides';
+
 const healthResponse = (status: 'ok' | 'unavailable') => ({
   content: {
     'application/json': {
@@ -91,6 +93,73 @@ const calendarSettings = {
     },
   },
 };
+
+const availableStart = {
+  type: 'object',
+  required: ['weekday', 'start'],
+  properties: {
+    weekday: { type: 'integer', minimum: 0, maximum: 6, description: '0 Sunday, 1 Monday' },
+    start: time,
+  },
+};
+
+const absence = {
+  type: 'object',
+  required: ['from', 'to'],
+  description: 'Whole days, both included; to is not before from',
+  properties: { from: { type: 'string', format: 'date' }, to: { type: 'string', format: 'date' } },
+};
+
+const guideName = { type: 'string', minLength: 1, maxLength: 100, description: 'Not made of spaces only' };
+
+const guideDetails = {
+  type: 'object',
+  required: ['firstName', 'lastName', 'phone', 'email', 'languages', 'availability', 'absences'],
+  properties: {
+    firstName: guideName,
+    lastName: guideName,
+    phone: {
+      type: 'string',
+      pattern: '^$|^(?=.*\\d)\\+?[\\d ]{6,20}$',
+      description: 'Empty, or 6-20 digits and spaces after an optional +',
+      example: '+39 333 1234567',
+    },
+    email: { type: 'string', maxLength: 254, description: 'Empty, or an email address' },
+    languages: {
+      type: 'array',
+      minItems: 1,
+      uniqueItems: true,
+      items: { type: 'string', enum: [...LANGUAGES] },
+    },
+    availability: {
+      type: 'array',
+      uniqueItems: true,
+      items: availableStart,
+      description: 'Days and visit starts, the same every week',
+    },
+    absences: { type: 'array', items: absence },
+  },
+};
+
+const guide = {
+  allOf: [
+    {
+      type: 'object',
+      required: ['id', 'active'],
+      properties: { id: { type: 'integer' }, active: { type: 'boolean' } },
+    },
+    guideDetails,
+  ],
+};
+
+const guideId = {
+  name: 'id',
+  in: 'path',
+  required: true,
+  schema: { type: 'integer', minimum: 1, maximum: 2147483647 },
+};
+
+const guideNotFound = errorResponse('There is no such guide', 'GUIDE_NOT_FOUND');
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -233,6 +302,60 @@ export const openApiDocument = {
         responses: {
           '204': { description: 'Saved' },
           '400': errorResponse('The day does not exist, or open is not a boolean', 'INVALID_REQUEST'),
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/guides': {
+      get: {
+        summary: 'Returns every guide, the active ones first, then by last name and first name',
+        security: [{ session: [] }],
+        responses: {
+          '200': { description: 'The guides', ...jsonContent({ type: 'array', items: guide }) },
+          ...adminErrors,
+        },
+      },
+      post: {
+        summary: 'Creates an active guide',
+        security: [{ session: [] }],
+        requestBody: { required: true, ...jsonContent(guideDetails) },
+        responses: {
+          '201': { description: 'Created' },
+          '400': errorResponse('Missing or invalid data; nothing is saved', 'INVALID_REQUEST'),
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/guides/{id}': {
+      put: {
+        summary: 'Replaces the data of a guide; whether it is active does not change',
+        security: [{ session: [] }],
+        parameters: [guideId],
+        requestBody: { required: true, ...jsonContent(guideDetails) },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse('Invalid number or data; nothing is saved', 'INVALID_REQUEST'),
+          '404': guideNotFound,
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/guides/{id}/active': {
+      put: {
+        summary: 'Deactivates a guide, or activates it again; its data stays',
+        security: [{ session: [] }],
+        parameters: [guideId],
+        requestBody: {
+          required: true,
+          ...jsonContent({ type: 'object', required: ['active'], properties: { active: { type: 'boolean' } } }),
+        },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse('Invalid number, or active is not a boolean', 'INVALID_REQUEST'),
+          '404': guideNotFound,
           ...adminErrors,
           ...bodyErrors,
         },

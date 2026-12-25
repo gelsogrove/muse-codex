@@ -2,6 +2,7 @@ import { createApp } from './adapters/inbound/http/app';
 import { migrateDatabase } from './adapters/outbound/postgres/migrate';
 import { createPostgresAccessStore } from './adapters/outbound/postgres/postgresAccessStore';
 import { createPostgresCalendarStore } from './adapters/outbound/postgres/postgresCalendarStore';
+import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresGuideStore';
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
 
 /** A failed migration stops the process before it accepts any request. */
@@ -14,6 +15,7 @@ async function start(databaseUrl: string): Promise<void> {
     database: createPostgresPing(pool),
     accessStore: createPostgresAccessStore(pool),
     calendarStore: createPostgresCalendarStore(pool),
+    guideStore: createPostgresGuideStore(pool),
   });
 
   app.listen(port, (error) => {
