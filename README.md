@@ -16,7 +16,7 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
    docker compose up --build
    ```
 
-3. Apri <http://localhost:5173>: la pagina mostra `ok`.
+3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>.
 
 4. Crea un amministratore. Il comando mostra la password una volta sola; rilancialo per cambiarla:
 

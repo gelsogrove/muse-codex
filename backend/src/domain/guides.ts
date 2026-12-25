@@ -32,4 +32,22 @@ export interface Guide extends GuideDetails {
   active: boolean;
 }
 
+/** A visit of one day, starting at one time. */
+export interface Slot {
+  /** 'YYYY-MM-DD'. */
+  day: string;
+  /** 'HH:MM'. */
+  start: string;
+}
+
+export function canLead(guide: Guide, { day, start }: Slot, language: Language): boolean {
+  const weekday = new Date(day).getUTCDay();
+  return (
+    guide.active &&
+    guide.languages.includes(language) &&
+    guide.availability.some((available) => available.weekday === weekday && available.start === start) &&
+    !guide.absences.some(({ from, to }) => day >= from && day <= to)
+  );
+}
+
 export class GuideNotFound extends Error {}

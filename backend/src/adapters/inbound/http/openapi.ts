@@ -77,6 +77,12 @@ const period = {
   },
 };
 
+const calendarDay = {
+  type: 'object',
+  required: ['day', 'slots'],
+  properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
+};
+
 const calendarSettings = {
   type: 'object',
   required: ['periods', 'specialClosures'],
@@ -200,6 +206,22 @@ export const openApiDocument = {
         },
       },
     },
+    '/slots': {
+      get: {
+        summary: 'Returns the visits a visitor can book in one language, from today to three months later',
+        parameters: [
+          { name: 'language', in: 'query', required: true, schema: { type: 'string', enum: [...LANGUAGES] } },
+        ],
+        responses: {
+          '200': {
+            description: 'Every day of the window in the time of Rossano; no slots means nothing to book',
+            ...jsonContent({ type: 'array', items: calendarDay }),
+          },
+          '400': errorResponse('Missing, repeated or unknown language', 'INVALID_REQUEST'),
+          '500': internalError,
+        },
+      },
+    },
     '/session': {
       post: {
         summary: 'Logs in and opens a session that lasts 8 hours',
@@ -299,14 +321,7 @@ export const openApiDocument = {
         responses: {
           '200': {
             description: 'The days of the month; no slots means closed',
-            ...jsonContent({
-              type: 'array',
-              items: {
-                type: 'object',
-                required: ['day', 'slots'],
-                properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
-              },
-            }),
+            ...jsonContent({ type: 'array', items: calendarDay }),
           },
           '400': errorResponse('Missing or invalid month', 'INVALID_REQUEST'),
           ...adminErrors,

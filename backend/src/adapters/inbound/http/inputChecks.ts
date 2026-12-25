@@ -1,4 +1,5 @@
 // Checks of the format shared by the inputs of the API.
+import { type Language, LANGUAGES } from '../../../domain/guides';
 
 const NAME_MAX_LENGTH = 100;
 // Years of four digits that do not start with 0: PostgreSQL has no year zero.
@@ -20,6 +21,10 @@ export function isTime(value: unknown): value is string {
 
 export function isIntegerBetween(value: unknown, min: number, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+}
+
+export function isLanguage(value: unknown): value is Language {
+  return LANGUAGES.some((language) => language === value);
 }
 
 /** The database cannot store a NUL character or half of a surrogate pair. */

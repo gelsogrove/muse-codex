@@ -18,7 +18,7 @@ export const LESSONS = [
       "Scarica il progetto: <a href='https://github.com/gelsogrove/muse-codex.git' target='_blank' rel='noopener'>https://github.com/gelsogrove/muse-codex.git</a><pre>git clone https://github.com/gelsogrove/muse-codex.git\ncd muse-codex</pre>",
       "Installa le dipendenze. Serve Node.js 22.13 o successivo.<pre>npm install</pre>",
       "Prepara l'ambiente: copia il file d'esempio, che ha valori fittizi.<pre>cp .env.example .env</pre>",
-      "Avvia i servizi e apri <a href='http://localhost:5173' target='_blank' rel='noopener'>http://localhost:5173</a>: la pagina mostra <code>ok</code>.<pre>docker compose up --build</pre>",
+      "Avvia i servizi e apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>docker compose up --build</pre>",
     ],
     files: [],
     icon: "🗺️",

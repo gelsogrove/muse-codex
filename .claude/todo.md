@@ -24,7 +24,7 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - gli accessi riusciti, i cambi di password dell'amministratore e le sue modifiche a calendario, guide, prezzi e limiti non sono registrati nel log;
 - impedire che altri siti mostrino `/admin` dentro una loro pagina: `Content-Security-Policy: frame-ancestors 'none'` nel server di produzione;
 - immagini di base indicate per tag, non fissate per digest;
-- `/health` interroga il database a ogni chiamata, senza limite di frequenza;
+- `/health` e `/slots` interrogano il database a ogni chiamata, senza accesso e senza limite di frequenza: aggiungerlo nel proxy, perché molte richieste insieme bloccano anche l'amministratore;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 
 ## Infrastruttura

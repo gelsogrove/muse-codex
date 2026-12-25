@@ -1,0 +1,35 @@
+@use '../../styles/abstracts/variables' as *;
+@use '../../styles/abstracts/mixins' as *;
+
+.contacts {
+  @include card;
+  padding: $space-element;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-text;
+  font-weight: $font-weight-strong;
+}
+
+.list {
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  dt {
+    color: $color-muted;
+    font-size: $font-size-label;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// Tall enough to be touched.
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: $touch-size;
+  color: $color-link;
+}

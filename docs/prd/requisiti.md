@@ -6,7 +6,9 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 
 - Gli amministratori possono essere più di uno. L'accesso dura 8 ore, e con «Esci» finisce prima.
 - Dopo 5 tentativi di accesso falliti con lo stesso nome utente, l'accesso con quel nome è bloccato fino a 15 minuti dal primo tentativo.
-- Il visitatore può prenotare da oggi fino a 3 mesi.
+- Il visitatore può prenotare da oggi fino a 3 mesi, ultimo giorno compreso. Se tra 3 mesi quel giorno non esiste, vale l'ultimo del mese: dal 30 novembre si arriva al 28 febbraio.
+- Una visita già cominciata non si può prenotare, nemmeno dall'amministratore. Valgono la data e l'ora di Rossano.
+- Il visitatore vede solo gli orari che può prenotare: non quanti gruppi possono ancora prenotare, né gli orari esauriti.
 - Il visitatore sceglie la lingua della visita quando prenota, tra le stesse cinque dell'interfaccia: può essere diversa da quella dell'interfaccia.
 - Il QR code è univoco, non si può indovinare e permette un solo ingresso.
 - Il gruppo entra solo se la prenotazione è confermata, nella data e nello slot giusti, con il pagamento risolto. Può entrare da 30 minuti prima dell'orario prenotato, fino alla fine della visita.

@@ -120,7 +120,7 @@ describe('administrative area', () => {
   });
 });
 
-const PUBLIC_ENDPOINTS = ['get /health', 'post /session', 'delete /session'];
+const PUBLIC_ENDPOINTS = ['get /health', 'post /session', 'delete /session', 'get /slots'];
 
 const protectedEndpoints = Object.entries(openApiDocument.paths)
   .flatMap(([path, operations]) => Object.keys(operations).map((method) => [method, path] as const))

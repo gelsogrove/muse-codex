@@ -1,5 +1,5 @@
-import { type Absence, type AvailableStart, type GuideDetails, type Language, LANGUAGES } from '../../../domain/guides';
-import { fieldsOf, isDay, isIntegerBetween, isName, isTime } from './inputChecks';
+import type { Absence, AvailableStart, GuideDetails } from '../../../domain/guides';
+import { fieldsOf, isDay, isIntegerBetween, isLanguage, isName, isTime } from './inputChecks';
 
 // 6-20 digits and spaces after an optional plus, at least one of them a digit.
 const PHONE = /^(?=.*\d)\+?[\d ]{6,20}$/;
@@ -20,10 +20,6 @@ function isPhone(value: unknown): value is string {
 
 function isEmail(value: unknown): value is string {
   return typeof value === 'string' && (value === '' || (value.length <= EMAIL_MAX_LENGTH && EMAIL.test(value)));
-}
-
-function isLanguage(value: unknown): value is Language {
-  return LANGUAGES.some((language) => language === value);
 }
 
 function areDistinct(values: string[]): boolean {

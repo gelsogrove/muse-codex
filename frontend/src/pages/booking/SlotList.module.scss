@@ -1,0 +1,44 @@
+@use '../../styles/abstracts/variables' as *;
+
+.region:empty {
+  position: absolute;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: $space-cell;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-group;
+  font-weight: $font-weight-label;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-cell;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  min-height: $slot-height;
+  padding: 0 $space-visitor;
+  background: $color-surface;
+  border: $border-width solid $color-border;
+  border-radius: $radius-button;
+  font-size: $font-size-slot;
+  font-weight: $font-weight-strong;
+}
+
+.hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}

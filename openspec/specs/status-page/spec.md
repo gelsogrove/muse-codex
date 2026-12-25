@@ -4,7 +4,7 @@
 Mostrare in una pagina web se il sistema funziona.
 ## Requirements
 ### Requirement: Pagina di stato
-Il frontend MUST avere una pagina che chiama `/health` e mostra il risultato.
+Il frontend MUST avere una pagina, all'indirizzo `/stato`, che chiama `/health` e mostra il risultato.
 
 #### Scenario: attesa della risposta
 - **WHEN** la pagina è aperta e la risposta non è ancora arrivata

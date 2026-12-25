@@ -1,4 +1,7 @@
 import type { Period, TimeRange } from '../../../api/calendar';
+import { capitalize } from '../../../month';
+
+export { leadingBlanks } from '../../../month';
 
 // Days and times are texts: they are never converted to the time zone of the browser.
 
@@ -28,14 +31,8 @@ export function shiftMonth(month: string, step: number): string {
   return new Date(Date.UTC(year, number - 1 + step, 1)).toISOString().slice(0, 7);
 }
 
-/** Empty places before the first day, in a week that starts on Monday. */
-export function leadingBlanks(month: string): number {
-  return (new Date(`${month}-01`).getUTCDay() + 6) % 7;
-}
-
 export function monthTitle(month: string): string {
-  const title = monthAndYear.format(new Date(`${month}-01`));
-  return title.charAt(0).toUpperCase() + title.slice(1);
+  return capitalize(monthAndYear.format(new Date(`${month}-01`)));
 }
 
 /** `month` is 1-12. */

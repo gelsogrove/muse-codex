@@ -13,6 +13,7 @@ import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
 import { openApiDocument } from './openapi';
 import { createSessionRouter } from './sessionRouter';
+import { createSlotsRouter } from './slotsRouter';
 
 export interface AppDependencies {
   database: DatabasePing;
@@ -63,6 +64,7 @@ export function createApp(dependencies: AppDependencies) {
     response.status(health.status === 'ok' ? 200 : 503).json(health);
   });
 
+  app.use('/slots', createSlotsRouter(calendarStore, guideStore));
   app.use('/session', createSessionRouter(accessStore));
   app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore));
 

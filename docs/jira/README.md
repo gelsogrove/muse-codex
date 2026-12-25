@@ -18,7 +18,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Settings | [TASK-EPIC01-TASK01](EPIC01-settings/TASK-EPIC01-TASK01.md) | Scheletro end-to-end (hello world) | Fatto |
 | Visitatore | [TASK-EPIC02-TASK01](EPIC02-visitatore/TASK-EPIC02-TASK01.md) | Limiti dei partecipanti per gruppo | Fatto |
 | Visitatore | [TASK-EPIC02-TASK02](EPIC02-visitatore/TASK-EPIC02-TASK02.md) | Calcolo del totale della prenotazione | Fatto |
-| Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | Da fare |
+| Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | In corso |
 | Visitatore | [TASK-EPIC02-TASK04](EPIC02-visitatore/TASK-EPIC02-TASK04.md) | QR code e riepilogo | Da fare |
 | Visitatore | [TASK-EPIC02-TASK05](EPIC02-visitatore/TASK-EPIC02-TASK05.md) | Interfaccia visitatore responsive e multilingua | Da fare |
 | Visitatore | [TASK-EPIC02-TASK06](EPIC02-visitatore/TASK-EPIC02-TASK06.md) | Eliminazione dei dati personali dopo 12 mesi | Da fare |
