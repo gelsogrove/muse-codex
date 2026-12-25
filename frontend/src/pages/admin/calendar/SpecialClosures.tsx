@@ -8,20 +8,24 @@ import { YearlyDateSelect } from './YearlyDateSelect';
 interface SpecialClosuresProps {
   /** 'MM-DD', or 'easter'. */
   closures: string[];
+  /** A change is being saved: another one must wait. */
+  busy?: boolean;
+  /** What went wrong with the last change. */
+  error?: string | null;
   onChange: (closures: string[]) => void;
 }
 
-export function SpecialClosures({ closures, onChange }: SpecialClosuresProps) {
+export function SpecialClosures({ closures, busy = false, error = null, onChange }: SpecialClosuresProps) {
   const errorId = useId();
   const addButton = useRef<HTMLButtonElement>(null);
   const [adding, setAdding] = useState(false);
   const [date, setDate] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   function toggleForm() {
     setAdding(!adding);
     setDate('');
-    setError(null);
+    setDateError(null);
   }
 
   /** The buttons that had the focus disappear: it goes to the one that stays. */
@@ -30,18 +34,29 @@ export function SpecialClosures({ closures, onChange }: SpecialClosuresProps) {
   }
 
   function add(closure: string) {
+    if (busy) {
+      return;
+    }
     onChange([...closures, closure]);
     toggleForm();
+    focusAddButton();
+  }
+
+  function remove(closure: string) {
+    if (busy) {
+      return;
+    }
+    onChange(closures.filter((other) => other !== closure));
     focusAddButton();
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!/^\d{2}-\d{2}$/.test(date)) {
-      setError('Scegli il giorno e il mese.');
+      setDateError('Scegli il giorno e il mese.');
     } else if (closures.includes(date)) {
       // The server would refuse the whole configuration.
-      setError('Questa data è già nell’elenco.');
+      setDateError('Questa data è già nell’elenco.');
     } else {
       add(date);
     }
@@ -62,16 +77,20 @@ export function SpecialClosures({ closures, onChange }: SpecialClosuresProps) {
               className={controls.iconButton}
               type="button"
               aria-label={`Togli la chiusura: ${closureName(closure)}`}
-              onClick={() => {
-                onChange(closures.filter((other) => other !== closure));
-                focusAddButton();
-              }}
+              // aria-disabled, not disabled: the focus is not lost while saving.
+              aria-disabled={busy}
+              onClick={() => remove(closure)}
             >
               ×
             </button>
           </li>
         ))}
       </ul>
+      {error && (
+        <p className={shared.alert} role="alert">
+          {error}
+        </p>
+      )}
       <button
         className={controls.secondaryButton}
         type="button"
@@ -86,23 +105,28 @@ export function SpecialClosures({ closures, onChange }: SpecialClosuresProps) {
           <YearlyDateSelect
             legend="Nuova chiusura"
             value={date}
-            describedBy={error ? errorId : undefined}
+            describedBy={dateError ? errorId : undefined}
             onChange={(value) => {
               setDate(value);
-              setError(null);
+              setDateError(null);
             }}
           />
-          <button className={controls.secondaryButton} type="submit">
+          <button className={controls.secondaryButton} type="submit" aria-disabled={busy}>
             Aggiungi
           </button>
           {!closures.includes('easter') && (
-            <button className={controls.secondaryButton} type="button" onClick={() => add('easter')}>
+            <button
+              className={controls.secondaryButton}
+              type="button"
+              aria-disabled={busy}
+              onClick={() => add('easter')}
+            >
               Aggiungi Pasqua
             </button>
           )}
-          {error && (
+          {dateError && (
             <p className={shared.alert} id={errorId} role="alert">
-              {error}
+              {dateError}
             </p>
           )}
         </form>

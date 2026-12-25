@@ -9,7 +9,7 @@ async function waitForScreen(page: Page) {
 }
 
 /**
- * «Salva» replaces the one configuration of the application: two repetitions of a test that save it
+ * Every save replaces the one configuration of the application: two repetitions of a test that save it
  * at the same time would overwrite each other. The lock is a folder, shared by all the workers.
  */
 const test = base.extend<{ exclusivePage: Page }>({
@@ -105,15 +105,13 @@ test('a day closed by the administrator stays closed after a reload', async ({ p
   await expect(await showDay(page, target)).toHaveAccessibleName(`${target.name}, chiuso`);
 });
 
-test('a new special closure is saved and shown in the calendar', async ({ exclusivePage: page }, testInfo) => {
+test('a new special closure is saved at once and shown in the calendar', async ({ exclusivePage: page }, testInfo) => {
   const target = wednesday(3, testInfo.repeatEachIndex);
   const remove = page.getByRole('button', { name: `Togli la chiusura: ${target.yearlyName}`, exact: true });
-  const saved = page.getByRole('status').filter({ hasText: 'Modifiche salvate.' });
   // A previous run may have left the closure there.
   if ((await remove.count()) > 0) {
     await remove.click();
-    await save(page);
-    await expect(saved).toBeVisible();
+    await expect(remove).toHaveCount(0);
   }
   const day = await showDay(page, target);
   await expect(day).toHaveAccessibleName(`${target.name}, aperto`);
@@ -123,10 +121,11 @@ test('a new special closure is saved and shown in the calendar', async ({ exclus
   await form.getByLabel('Mese').selectOption(target.month);
   await form.getByLabel('Giorno').selectOption(target.day);
   await page.getByRole('button', { name: 'Aggiungi', exact: true }).click();
-  await save(page);
 
-  await expect(saved).toBeVisible();
+  // Saved at once, without «Salva».
   await expect(day).toHaveAccessibleName(`${target.name}, chiuso`);
+  await page.reload();
+  await expect(remove).toBeVisible();
 });
 
 test('a refused configuration shows why and leaves the previous one', async ({ page }) => {
