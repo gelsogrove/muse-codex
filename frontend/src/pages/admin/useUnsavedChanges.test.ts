@@ -1,4 +1,6 @@
 import { renderHook } from '@testing-library/react';
+import { createElement, useState } from 'react';
+import { createRoot } from 'react-dom/client';
 import { hasUnsavedChanges, useUnsavedChanges } from './useUnsavedChanges';
 
 /** True when the page asks the browser to warn before leaving. */
@@ -50,5 +52,44 @@ describe('hasUnsavedChanges', () => {
     render(true);
 
     expect(hasUnsavedChanges()).toBe(true);
+  });
+});
+
+describe('useUnsavedChanges without act', () => {
+  // As in the browser, where the effects of React can run some time after the page changes.
+  const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+
+  beforeEach(() => (environment.IS_REACT_ACT_ENVIRONMENT = false));
+  afterEach(() => (environment.IS_REACT_ACT_ENVIRONMENT = true));
+
+  /** Whether leaving is stopped at the very moment the page shows the text. */
+  const stoppedWhenShown = (container: HTMLElement, text: string) =>
+    new Promise<boolean>((resolve) => {
+      new MutationObserver(() => container.textContent === text && resolve(leavingIsStopped())).observe(container, {
+        subtree: true,
+        characterData: true,
+        childList: true,
+      });
+    });
+
+  it('stops warning in the same moment the page says that the changes are saved', async () => {
+    let save!: () => void;
+    function Screen() {
+      const [saved, setSaved] = useState(false);
+      useUnsavedChanges(!saved);
+      save = () => setSaved(true);
+      return saved ? 'saved' : 'changed';
+    }
+    const container = document.createElement('div');
+    const root = createRoot(container);
+
+    const whenChanged = stoppedWhenShown(container, 'changed');
+    root.render(createElement(Screen));
+    expect(await whenChanged).toBe(true);
+    const whenSaved = stoppedWhenShown(container, 'saved');
+    save();
+    expect(await whenSaved).toBe(false);
+
+    root.unmount();
   });
 });

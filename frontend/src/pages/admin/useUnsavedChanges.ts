@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 function warn(event: BeforeUnloadEvent) {
   event.preventDefault();
@@ -8,7 +8,8 @@ function warn(event: BeforeUnloadEvent) {
 
 /** Makes the browser ask before leaving the page while there is something to save. */
 export function useUnsavedChanges(dirty: boolean): void {
-  useEffect(() => {
+  // Not useEffect, which runs a moment after the page changes: the warning and the page would disagree.
+  useLayoutEffect(() => {
     if (!dirty) {
       return;
     }
