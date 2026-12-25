@@ -1,6 +1,5 @@
 @use '../../../styles/abstracts/variables' as *;
 
-.screen,
 .content,
 .cards {
   display: flex;
@@ -8,28 +7,11 @@
   gap: $space-element;
 }
 
-.header,
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: $space-element;
-}
-
-.title {
-  margin: 0 auto 0 0;
-  font-size: $font-size-heading;
-  font-weight: $font-weight-strong;
-  line-height: $line-height-title;
-}
-
-.status {
-  margin: 0;
-
-  // Empty, it takes no space, but stays in the accessibility tree.
-  &:empty {
-    position: absolute;
-  }
 }
 
 .note {

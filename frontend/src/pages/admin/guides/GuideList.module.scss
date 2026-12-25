@@ -1,0 +1,25 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.name,
+.languages {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-field;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  background: $color-subtle;
+  color: $color-muted;
+  border-radius: $radius-pill;
+}
+
+.hidden {
+  @include visually-hidden;
+}

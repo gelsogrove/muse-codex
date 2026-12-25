@@ -47,7 +47,23 @@ $font-size-day: 15px;
 $space-day: 6px;
 $radius-pill: 999px;
 $day-height: 38px;
-$area-width: 1100px;
+// The menu and the screen side by side.
+$area-width: 1248px;
 
 // Breakpoint from which the cards sit side by side.
 $breakpoint-wide: 768px;
+
+// Breakpoint from which the menu sits on the left of the screen.
+$breakpoint-menu: 1024px;
+
+// Values of the "Guide" and "Modifica guida" designs.
+$color-subtle: #f0eee6;
+$color-active: #e2f0e4;
+$color-active-text: #1f6b37;
+$color-inactive: #eeebe4;
+$color-inactive-text: #55524c;
+$menu-width: 232px;
+$space-cell: 8px;
+$radius-menu: 10px;
+$checkbox-size: 20px;
+$avatar-size: 32px;

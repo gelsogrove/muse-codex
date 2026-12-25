@@ -11,16 +11,16 @@ import {
   type SaveResult,
 } from '../../../api/calendar';
 import shared from '../AdminPage.module.scss';
-import { UNAVAILABLE_MESSAGE } from '../messages';
+import { EXPIRED_MESSAGE, UNAVAILABLE_MESSAGE } from '../messages';
+import screen from '../screen.module.scss';
+import { useUnsavedChanges } from '../useUnsavedChanges';
+import controls from '../controls.module.scss';
 import styles from './CalendarPage.module.scss';
 import { currentMonth, longDay, shiftMonth } from './calendarText';
-import controls from './controls.module.scss';
 import { MonthCalendar } from './MonthCalendar';
 import { PeriodForm } from './PeriodForm';
 import { PeriodTable } from './PeriodTable';
 import { SpecialClosures } from './SpecialClosures';
-
-const EXPIRED_MESSAGE = 'La sessione è scaduta. Ricarica la pagina per accedere di nuovo.';
 
 /** Without an answer the server may have saved the change anyway. */
 const notConfirmedMessage = (day: string) =>
@@ -52,6 +52,7 @@ const EMPTY_PERIOD: Period = {
 /** The "Aperture e orari" screen. It owns the data; only «Salva» and a touched day write them. */
 export function CalendarPage() {
   const [settings, setSettings] = useState<CalendarSettings | null>(null);
+  const [savedSettings, setSavedSettings] = useState<CalendarSettings | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [month, setMonth] = useState(() => currentMonth(new Date()));
   const [monthDays, setMonthDays] = useState<{ month: string; days: CalendarDay[] } | null>(null);
@@ -93,6 +94,7 @@ export function CalendarPage() {
       const result = await fetchCalendarSettings();
       if (result.status === 'ok') {
         setSettings(result.data);
+        setSavedSettings(result.data);
       } else {
         setFailure(result.status);
       }
@@ -104,6 +106,9 @@ export function CalendarPage() {
     shownMonth.current = month;
     void loadMonth(month);
   }, [month, loadMonth]);
+
+  // A touched day is saved at once: only periods and closures wait for «Salva».
+  useUnsavedChanges(!failure && JSON.stringify(settings) !== JSON.stringify(savedSettings));
 
   if (failure) {
     return (
@@ -176,6 +181,7 @@ export function CalendarPage() {
     setSaving(false);
     if (result === 'ok') {
       setSaved(true);
+      setSavedSettings(current);
       await loadMonth(shownMonth.current);
     } else if (result === 'expired') {
       setFailure('expired');
@@ -192,10 +198,10 @@ export function CalendarPage() {
   const edited = editing && current.periods[editing.index];
 
   return (
-    <div className={styles.screen}>
+    <div className={screen.screen}>
       <fieldset className={`${controls.plainFieldset} ${styles.content}`} disabled={saving}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>Calendario · aperture e orari</h2>
+        <div className={screen.header}>
+          <h2 className={screen.title}>Calendario · aperture e orari</h2>
           <button
             className={controls.primaryButton}
             type="button"
@@ -238,7 +244,7 @@ export function CalendarPage() {
         </p>
       )}
       {/* Always there: some screen readers do not announce a region that appears already filled. */}
-      <p className={styles.status} role="status">
+      <p className={screen.status} role="status">
         {saved && 'Modifiche salvate.'}
       </p>
       <div className={styles.footer}>

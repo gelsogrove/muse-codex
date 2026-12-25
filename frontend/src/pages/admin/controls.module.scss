@@ -1,7 +1,7 @@
-@use '../../../styles/abstracts/mixins' as *;
-@use '../../../styles/abstracts/variables' as *;
+@use '../../styles/abstracts/mixins' as *;
+@use '../../styles/abstracts/variables' as *;
 
-// Shared by the components of the calendar screen.
+// Shared by the components of the administration screens.
 
 .card {
   @include card;

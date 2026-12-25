@@ -1,0 +1,21 @@
+@use '../../../styles/abstracts/variables' as *;
+
+%state {
+  display: inline-block;
+  padding: $space-label $space-field;
+  border-radius: $radius-pill;
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+}
+
+.active {
+  @extend %state;
+  background: $color-active;
+  color: $color-active-text;
+}
+
+.inactive {
+  @extend %state;
+  background: $color-inactive;
+  color: $color-inactive-text;
+}

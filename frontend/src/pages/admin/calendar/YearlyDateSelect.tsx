@@ -1,6 +1,6 @@
 import { useId } from 'react';
+import controls from '../controls.module.scss';
 import { daysInMonth, monthName } from './calendarText';
-import controls from './controls.module.scss';
 import styles from './YearlyDateSelect.module.scss';
 
 interface YearlyDateSelectProps {

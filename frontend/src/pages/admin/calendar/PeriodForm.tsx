@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { Period } from '../../../api/calendar';
+import controls from '../controls.module.scss';
 import { monthName, weekdayName } from './calendarText';
-import controls from './controls.module.scss';
 import styles from './PeriodForm.module.scss';
 import { YearlyDateSelect } from './YearlyDateSelect';
 

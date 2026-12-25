@@ -1,0 +1,59 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.fields {
+  display: grid;
+  gap: $space-element;
+
+  @media (min-width: $breakpoint-wide) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-day;
+  min-height: $button-secondary-height;
+  padding: 0 $space-field;
+  background: $color-inactive;
+  color: $color-inactive-text;
+  border-radius: $radius-pill;
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: $color-active-text;
+  }
+
+  &:has(input:checked) {
+    background: $color-active;
+    color: $color-active-text;
+  }
+
+  &:has(input:focus-visible) {
+    outline: $focus-width solid $color-text;
+    outline-offset: $focus-width;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-element;
+}
+
+.danger {
+  @include secondary-button;
+  min-height: $button-secondary-height;
+  padding: 0 $space-element;
+  color: $color-closed-text;
+  border-color: $color-closed-text;
+}
+
+// On the right, also when it is alone.
+.save {
+  margin-left: auto;
+}

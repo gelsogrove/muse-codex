@@ -1,7 +1,9 @@
-import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
+import { act, render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useEffect } from 'react';
 import { fetchSession, login, logout } from '../../api/access';
 import { AdminPage } from './AdminPage';
+import { useUnsavedChanges } from './useUnsavedChanges';
 
 jest.mock('../../api/access');
 
@@ -216,5 +218,121 @@ describe('AdminPage with a screen', () => {
 
     await waitForElementToBeRemoved(() => screen.queryByText('Caricamento…'));
     expect(screen.queryByText(screenText)).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminPage logout with a screen', () => {
+  const question = 'Ci sono modifiche non salvate. Uscire e perderle?';
+
+  function Screen({ dirty }: { dirty: boolean }) {
+    useUnsavedChanges(dirty);
+    return <input aria-label="Campo di prova" defaultValue="" />;
+  }
+
+  async function openWithScreen(dirty: boolean) {
+    fetchSessionMock.mockResolvedValue(signedIn);
+    logoutMock.mockResolvedValue(true);
+    render(
+      <AdminPage>
+        <Screen dirty={dirty} />
+      </AdminPage>,
+    );
+    await areaTitle();
+  }
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('asks before losing the changes, and keeps everything when told to stay', async () => {
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+    await openWithScreen(true);
+    await userEvent.type(screen.getByLabelText('Campo di prova'), 'bozza');
+
+    await pressLogout();
+
+    expect(confirm).toHaveBeenCalledWith(question);
+    expect(logoutMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Campo di prova')).toHaveValue('bozza');
+    expect(screen.getByRole('button', { name: 'Esci' })).toBeEnabled();
+  });
+
+  it('logs out when the administrator accepts to lose the changes', async () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
+    await openWithScreen(true);
+
+    await pressLogout();
+
+    expect(await formTitle()).toBeInTheDocument();
+  });
+
+  it('logs out without a question when there is nothing to save', async () => {
+    const confirm = jest.spyOn(window, 'confirm');
+    await openWithScreen(false);
+
+    await pressLogout();
+
+    expect(await formTitle()).toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdminPage brought back from the memory of the browser', () => {
+  const screenText = 'telefono di una guida';
+  const onOpen = jest.fn();
+
+  function Screen() {
+    useEffect(() => onOpen(), []);
+    return <p>{screenText}</p>;
+  }
+
+  /** What the browser sends when it shows a page again; `persisted`: from its memory. */
+  const showPage = (persisted: boolean) =>
+    act(async () => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted }));
+    });
+
+  async function openWithScreen() {
+    fetchSessionMock.mockResolvedValue(signedIn);
+    render(
+      <AdminPage>
+        <Screen />
+      </AdminPage>,
+    );
+    await areaTitle();
+    fetchSessionMock.mockClear();
+    onOpen.mockClear();
+  }
+
+  it('hides the data before the session is known, then asks to log in', async () => {
+    await openWithScreen();
+    let answer!: (session: typeof signedOut) => void;
+    fetchSessionMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+
+    await showPage(true);
+
+    expect(screen.queryByText(screenText)).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Caricamento');
+    await act(async () => answer(signedOut));
+    expect(await formTitle()).toBeInTheDocument();
+    expect(screen.queryByText(screenText)).not.toBeInTheDocument();
+  });
+
+  it('opens the screen again when the session is still good', async () => {
+    await openWithScreen();
+
+    await showPage(true);
+
+    expect(await screen.findByText(screenText)).toBeInTheDocument();
+    expect(fetchSessionMock).toHaveBeenCalledTimes(1);
+    // Mounted anew: the screen reads its data again.
+    expect(onOpen).toHaveBeenCalled();
+  });
+
+  it('does nothing when the page was not kept in memory', async () => {
+    await openWithScreen();
+
+    await showPage(false);
+
+    expect(fetchSessionMock).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
   });
 });

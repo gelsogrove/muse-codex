@@ -1,7 +1,7 @@
 import type { CalendarDay } from '../../../api/calendar';
 import shared from '../AdminPage.module.scss';
+import controls from '../controls.module.scss';
 import { leadingBlanks, longDay, monthTitle } from './calendarText';
-import controls from './controls.module.scss';
 import styles from './MonthCalendar.module.scss';
 
 interface MonthCalendarProps {

@@ -15,12 +15,20 @@ Ogni schermata dell'area amministrativa MUST avere un suo indirizzo, protetto co
 - **WHEN** si apre `/admin/guide` senza una sessione valida
 - **THEN** si vede il modulo di accesso, e dopo l'accesso la schermata delle guide
 
+#### Scenario: «Indietro» dopo l'uscita
+- **WHEN** l'amministratore preme «Esci», e poi qualcuno torna con «Indietro» a una schermata aperta prima
+- **THEN** la pagina non mostra i dati di prima e chiede l'accesso
+
 ### Requirement: Modifiche non salvate
 Il frontend MUST avvisare l'amministratore che sta per lasciare una schermata o una scheda con modifiche non salvate, e MUST permettergli di restare.
 
 #### Scenario: modifiche non salvate
 - **WHEN** l'amministratore ha cambiato un orario del calendario o un dato di una guida senza salvare, e sceglie un'altra voce del menu o ricarica la pagina
 - **THEN** il browser chiede conferma, e se l'amministratore resta i valori inseriti sono ancora lì
+
+#### Scenario: uscita
+- **WHEN** l'amministratore preme «Esci» con modifiche non salvate
+- **THEN** la pagina chiede conferma prima di chiudere la sessione, e se l'amministratore resta i valori inseriti sono ancora lì
 
 #### Scenario: ritorno all'elenco delle guide
 - **WHEN** l'amministratore preme «Torna all'elenco» con modifiche non salvate

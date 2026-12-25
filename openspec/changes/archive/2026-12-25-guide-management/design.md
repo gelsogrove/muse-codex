@@ -88,11 +88,12 @@ I controlli generici di `calendarInput.ts` (testo, ora, giorno, numero intero) s
 **8. Dati personali delle guide.** Telefono ed email escono solo dagli endpoint dell'amministratore, che già vietano la cache, e viaggiano nel corpo delle richieste, mai nell'indirizzo. Il log scrive già solo il codice degli errori del client (`app.ts:37-39`): lo conferma un test. Al visitatore arriverà solo il nome, senza contatti (domanda 12).
 
 **9. Due schermate, due indirizzi, nessuna libreria.** `/admin` resta il calendario e `/admin/guide` è l'elenco delle guide. Le voci del menu sono link normali, che ricaricano la pagina: funzionano già «indietro», la ricarica e i segnalibri. `main.tsx` sceglie la schermata dall'indirizzo, come fa oggi.
-Un componente `AdminLayout` affianca menu e schermata e si passa come contenuto ad `AdminPage`, che non cambia: i suoi test restano com'erano.
+Un componente `AdminLayout` affianca menu e schermata e si passa come contenuto ad `AdminPage`: i test che ha già restano com'erano.
+Con più indirizzi, «Indietro» dopo «Esci» può far riapparire una schermata intera dalla memoria del browser, senza interrogare il server. Quando la pagina torna da lì, `AdminPage` nasconde subito tutto e rilegge la sessione. Non ricarica la pagina: l'avviso per le modifiche non salvate permetterebbe di annullare, e i dati resterebbero in vista.
 Alternative: una libreria di routing (una dipendenza per due indirizzi); cambiare schermata senza cambiare indirizzo (ricaricando si tornerebbe sempre al calendario).
 
 **10. Modifiche non salvate: l'avviso del browser.** Poiché le voci del menu ricaricano la pagina, basta l'evento `beforeunload`: copre insieme menu, ricarica, «indietro» e chiusura della scheda. È un piccolo hook usato dal calendario e dalla scheda della guida. Il testo dell'avviso lo decide il browser.
-«‹ Torna all'elenco» non ricarica la pagina, quindi usa `window.confirm`.
+«‹ Torna all'elenco» ed «Esci» non ricaricano la pagina, quindi usano `window.confirm`. `AdminPage` non conosce le schermate: per sapere se c'è qualcosa da salvare manda lei stessa un `beforeunload` annullabile, a cui l'hook risponde.
 
 **11. Come funziona la schermata.**
 - `GuidesPage` legge guide e calendario, e mostra l'elenco o la scheda. «Modifica» e «+ Nuova guida» aprono la stessa scheda.
