@@ -50,7 +50,8 @@ function setup({ attempts = 1 } = {}) {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  const app = createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore });
+  const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
+  const app = createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore, pricesAndLimitsStore });
   return { app, store, sessions };
 }
 

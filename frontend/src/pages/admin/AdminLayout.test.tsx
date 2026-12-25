@@ -18,6 +18,7 @@ describe('AdminLayout', () => {
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Calendario', '/admin'],
       ['Guide', '/admin/guide'],
+      ['Prezzi e limiti', '/admin/prezzi-e-limiti'],
     ]);
     expect(screen.getByText('Schermata aperta')).toBeInTheDocument();
   });
@@ -25,6 +26,7 @@ describe('AdminLayout', () => {
   it.each([
     ['/admin', 'Calendario', 'Guide'],
     ['/admin/guide', 'Guide', 'Calendario'],
+    ['/admin/prezzi-e-limiti', 'Prezzi e limiti', 'Calendario'],
   ] as const)('marks the screen of %s as the current page', (path, current, other) => {
     const menu = renderLayout(path);
 
@@ -40,5 +42,7 @@ describe('AdminLayout', () => {
     expect(menu.getByRole('link', { name: 'Calendario' })).toHaveFocus();
     await user.tab();
     expect(menu.getByRole('link', { name: 'Guide' })).toHaveFocus();
+    await user.tab();
+    expect(menu.getByRole('link', { name: 'Prezzi e limiti' })).toHaveFocus();
   });
 });

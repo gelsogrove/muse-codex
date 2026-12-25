@@ -1,4 +1,4 @@
-import { failureOf, read, send, type Failure, type Loaded } from './http';
+import { failureOf, read, save, send, type Failure, type Loaded } from './http';
 
 export type { Failure, Loaded };
 
@@ -58,21 +58,8 @@ export function fetchCalendarDays(month: string): Promise<Loaded<CalendarDay[]>>
   return read<CalendarDay[]>(`${PATH}/days?month=${month}`, Array.isArray);
 }
 
-export async function saveCalendarSettings(settings: CalendarSettings): Promise<SaveResult> {
-  try {
-    const response = await send('PUT', PATH, settings);
-    if (response.ok) {
-      return 'ok';
-    }
-    const failure = failureOf(response.status);
-    if (failure === 'expired') {
-      return failure;
-    }
-    const { code } = (await response.json()) as { code?: string };
-    return SAVE_ERRORS[code as keyof typeof SAVE_ERRORS] ?? failure;
-  } catch {
-    return 'unavailable';
-  }
+export function saveCalendarSettings(settings: CalendarSettings): Promise<SaveResult> {
+  return save(PATH, settings, SAVE_ERRORS);
 }
 
 export async function setCalendarDayOpen(day: string, open: boolean): Promise<DayResult> {

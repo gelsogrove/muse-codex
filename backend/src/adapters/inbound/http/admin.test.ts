@@ -44,7 +44,8 @@ function setup(role?: Role, expiresAt = new Date(Date.now() + 60_000)) {
     deleteExpiredSessions: jest.fn(),
     saveAdmin: jest.fn(),
   };
-  return createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore });
+  const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
+  return createApp({ database: { ping: async () => {} }, accessStore: store, calendarStore, guideStore, pricesAndLimitsStore });
 }
 
 describe('administrative area', () => {

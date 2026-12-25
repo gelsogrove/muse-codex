@@ -3,11 +3,13 @@ import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
 import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
+import { InvalidGroupLimits } from '../../../domain/groupLimits';
 import { GuideNotFound } from '../../../domain/guides';
 import type { AccessStore } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import type { GuideStore } from '../../../ports/guideStore';
+import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
 import { openApiDocument } from './openapi';
 import { createSessionRouter } from './sessionRouter';
@@ -17,6 +19,7 @@ export interface AppDependencies {
   accessStore: AccessStore;
   calendarStore: CalendarStore;
   guideStore: GuideStore;
+  pricesAndLimitsStore: PricesAndLimitsStore;
 }
 
 const DOMAIN_ERRORS = [
@@ -26,6 +29,7 @@ const DOMAIN_ERRORS = [
   { type: TooManyAttempts, status: 429, code: 'TOO_MANY_ATTEMPTS' },
   { type: InvalidPeriods, status: 400, code: 'INVALID_PERIODS' },
   { type: InvalidOpeningHours, status: 400, code: 'INVALID_OPENING_HOURS' },
+  { type: InvalidGroupLimits, status: 400, code: 'INVALID_GROUP_LIMITS' },
   { type: GuideNotFound, status: 404, code: 'GUIDE_NOT_FOUND' },
 ];
 
@@ -49,7 +53,8 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
   response.status(status).type('json').json({ code });
 };
 
-export function createApp({ database, accessStore, calendarStore, guideStore }: AppDependencies) {
+export function createApp(dependencies: AppDependencies) {
+  const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
   const app = express();
   app.disable('x-powered-by');
 
@@ -59,7 +64,7 @@ export function createApp({ database, accessStore, calendarStore, guideStore }: 
   });
 
   app.use('/session', createSessionRouter(accessStore));
-  app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore));
+  app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore));
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 

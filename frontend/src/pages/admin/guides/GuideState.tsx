@@ -1,5 +1,7 @@
-import styles from './GuideState.module.scss';
+import controls from '../controls.module.scss';
 
 export function GuideState({ active }: { active: boolean }) {
-  return <span className={active ? styles.active : styles.inactive}>{active ? 'attiva' : 'disattivata'}</span>;
+  return (
+    <span className={active ? controls.activePill : controls.inactivePill}>{active ? 'attiva' : 'disattivata'}</span>
+  );
 }
