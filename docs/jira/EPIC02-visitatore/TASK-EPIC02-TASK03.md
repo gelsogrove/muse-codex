@@ -6,7 +6,7 @@
 
 **Sotto-task**
 - Mostrare nel calendario solo gli slot prenotabili nella lingua della visita scelta, da oggi fino a 3 mesi.
-- Raccogliere lingua della visita, nome, email, telefono e partecipanti per tariffa.
+- Raccogliere lingua della visita, nome, email, telefono e partecipanti per tariffa. Per ora senza la casella della privacy, che nel disegno c'è.
 - Validare nel backend i partecipanti per tariffa: solo numeri interi da 0 in su e solo tariffe conosciute.
 - Applicare i limiti dei partecipanti con il controllo di TASK-EPIC02-TASK01, senza possibilità di conferma.
 - Calcolare prezzi e totale sul server con il calcolo di TASK-EPIC02-TASK02, senza accettarli dal client.

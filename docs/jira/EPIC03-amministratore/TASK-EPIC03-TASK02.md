@@ -20,5 +20,3 @@
 - L'amministratore può cambiare gli orari e le ore di inizio di un periodo. Il server rifiuta un giorno scoperto o doppio, una visita fuori dagli orari e due visite a meno di 60 minuti l'una dall'altra.
 
 I controlli sulle prenotazioni già fatte sono in TASK-EPIC02-TASK03.
-
-**Da decidere prima delle prenotazioni**: quali giorni sono «festivi d'inverno», e se il museo apre quando cadono di lunedì. Vedi «Cose ancora da analizzare» nel [PRD](../../prd/prd.md).

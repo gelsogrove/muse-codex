@@ -38,7 +38,7 @@ describe('the initial calendar', () => {
           morning: { from: '10:00', to: '12:00' },
           afternoon: { from: '16:00', to: '18:00' },
           slotStarts: ['10:00', '16:00'],
-          closedWeekday: null,
+          closedWeekday: 1,
           closedWeekdayExceptMonth: null,
         },
         {
@@ -93,8 +93,8 @@ describe('slots of an opening day, with the initial calendar', () => {
     expect(slots('2027-01-10')).toEqual(WINTER);
   });
 
-  it('has the holiday slots on Easter Monday, 29 March 2027', () => {
-    expect(slots('2027-03-29')).toEqual(WINTER_HOLIDAY);
+  it('has no slots on Easter Monday, 29 March 2027', () => {
+    expect(slots('2027-03-29')).toEqual([]);
   });
 
   it('gives the slots in time order, however they were written', () => {
@@ -132,6 +132,12 @@ describe('closing days', () => {
 
     expect(slotsOn('2027-07-06', settings)).toEqual([]);
     expect(slotsOn('2028-07-06', settings)).toEqual([]);
+  });
+
+  it('opens on Easter Monday when the holiday period has no closing day', () => {
+    const settings = withPeriod(HOLIDAYS_PERIOD, { closedWeekday: null });
+
+    expect(slotsOn('2027-03-29', settings)).toEqual(WINTER_HOLIDAY);
   });
 
   it('closes on Easter Monday when the holiday period closes on Mondays', () => {

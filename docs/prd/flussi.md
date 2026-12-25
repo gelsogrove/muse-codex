@@ -15,7 +15,7 @@ Il referente mostra il QR code. L'operatore lo scansiona, o inserisce il codice 
 L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeriggio, le ore di inizio delle visite e il giorno di chiusura settimanale, apre o chiude un singolo giorno e aggiunge le chiusure speciali. I valori iniziali vengono dal sito del museo:
 
 - inverno, dall'8 settembre al 30 giugno: 9:30-12:30 e 15:00-18:00, chiuso il lunedì;
-- festivi d'inverno: 10:00-12:00 e 16:00-18:00;
+- festivi d'inverno: 10:00-12:00 e 16:00-18:00, chiuso il lunedì;
 - estate, dal 1° luglio al 7 settembre: 9:30-13:00 e 16:00-20:00, chiuso il lunedì tranne ad agosto;
 - chiuso il 1° gennaio, a Pasqua e il 25 dicembre.
 

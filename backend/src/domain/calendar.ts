@@ -52,7 +52,7 @@ export const INITIAL_CALENDAR: CalendarSettings = {
       morning: { from: '10:00', to: '12:00' },
       afternoon: { from: '16:00', to: '18:00' },
       slotStarts: ['10:00', '16:00'],
-      closedWeekday: null,
+      closedWeekday: MONDAY,
       closedWeekdayExceptMonth: null,
     },
     {

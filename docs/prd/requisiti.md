@@ -26,6 +26,8 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Ogni periodo ha le ore di inizio dei suoi slot, che l'amministratore può cambiare insieme agli orari. Quelle iniziali sono: nei giorni d'inverno che non sono festivi alle 10:00, 11:30 e 15:00; nei festivi d'inverno alle 10:00 e 16:00; d'estate alle 10:00, 11:30, 16:00 e 17:30.
 - Una guida ha un nome, un cognome e almeno una lingua tra le cinque. Telefono ed email sono facoltativi. Due guide possono avere lo stesso nome.
 - Le assenze di una guida sono di giorni interi. Se nel calendario cambia l'ora di inizio di una visita, una guida è disponibile nell'ora nuova solo dopo che l'amministratore lo ha indicato.
+- I festivi sono le feste nazionali: le domeniche seguono gli orari normali. Con i valori iniziali il museo è chiuso nei festivi d'inverno che cadono di lunedì, come Pasquetta, ma l'amministratore può aprirli.
+- Quando una guida lascia il museo, l'amministratore può togliere i suoi dati: scrive un nome e un cognome generici al posto di quelli veri, e svuota telefono, email e assenze. La guida resta tra quelle disattivate, perché le statistiche contano le visite passate.
 - Se una guida ha prenotazioni future, togliere una lingua o un orario, o aggiungere un'assenza, segue la regola della disattivazione: le visite che non può più condurre passano ad altre guide libere che parlano la lingua della visita. Se per uno slot non c'è alternativa, il sistema rifiuta la modifica e indica gli slot interessati.
 - Il visitatore vede solo il nome della guida: non il cognome, né il telefono o l'email.
 - Le statistiche non contano le prenotazioni cancellate, guardano la data della visita e usano il totale aggiornato delle prenotazioni modificate.

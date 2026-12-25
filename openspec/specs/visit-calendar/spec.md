@@ -50,11 +50,11 @@ Il dominio MUST considerare festivi il 1° e il 6 gennaio, Pasqua, il Lunedì de
 
 #### Scenario: festivo di lunedì
 - **WHEN** si chiedono con i valori iniziali gli slot del Lunedì dell'Angelo, 29 marzo 2027
-- **THEN** iniziano alle 10:00 e 16:00
-
-#### Scenario: festivi chiusi di lunedì
-- **WHEN** il periodo dei festivi d'inverno ha il lunedì come giorno di chiusura e si chiedono gli slot del 29 marzo 2027
 - **THEN** l'elenco è vuoto
+
+#### Scenario: festivi aperti di lunedì
+- **WHEN** il periodo dei festivi d'inverno non ha un giorno di chiusura e si chiedono gli slot del 29 marzo 2027
+- **THEN** iniziano alle 10:00 e 16:00
 
 ### Requirement: Apertura e chiusura di un singolo giorno
 L'amministratore MUST poter aprire o chiudere un giorno con `PUT /admin/calendar/days/{day}`, e la sua scelta MUST prevalere sulle altre regole. Una scelta uguale a ciò che le regole dicono già MUST NOT essere ricordata: quel giorno continua a seguire le regole, anche se cambiano dopo.
