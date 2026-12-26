@@ -100,6 +100,13 @@ describe('invalidContactFields', () => {
     },
   );
 
+  it.each(['anna\u200e@example.com', 'anna@example.com\u200f', 'anna@exam\u202eple.com', 'anna@example.com\u2069'])(
+    'refuses the email %j, with an invisible change of direction',
+    (email) => {
+      expect(invalidContactFields({ ...contact, email })).toEqual(['email']);
+    },
+  );
+
   it.each(['12345', '340-4759406', '+', '      ', '1'.repeat(21), '00+39 340'])('refuses the phone "%s"', (phone) => {
     expect(invalidContactFields({ ...contact, phone })).toEqual(['phone']);
   });
@@ -109,6 +116,12 @@ describe('withoutHidden', () => {
   it('removes what is pasted without being seen, which the server would refuse', () => {
     expect(withoutHidden('\u202a+39 340\u202c\t')).toBe('+39 340');
     expect(withoutHidden('Anna\u200e Rossi\ud800')).toBe('Anna Rossi');
+  });
+
+  it('lets a good address pasted badly pass', () => {
+    const email = withoutHidden('\u200banna\u2060@exam\u00adple.com\ufeff\u200e');
+
+    expect(email).toBe('anna@example.com');
   });
 
   it('leaves every name as it is written', () => {
@@ -159,5 +172,14 @@ describe('nextRequest', () => {
     expect(same.id).toBe(first.id);
     expect(changed.id).not.toBe(first.id);
     expect(changed.changed).toBe(false);
+  });
+});
+
+// In an email header these can turn one address into several recipients.
+describe('the characters of an email address that the server refuses', () => {
+  it.each([...',;:<>()[]\\"'])('refuses an address with %s', (character) => {
+    const contact = { name: 'Anna Prova', email: `anna${character}b@example.com`, phone: '+39 000 0000000' };
+
+    expect(invalidContactFields(contact)).toEqual(['email']);
   });
 });

@@ -8,7 +8,7 @@ Il progetto MUST avviare database, backend e frontend con `docker compose up`.
 
 #### Scenario: avvio riuscito
 - **WHEN** le variabili richieste sono definite e si esegue `docker compose up`
-- **THEN** i servizi `db`, `api` e `web` partono senza errori
+- **THEN** i servizi `db`, `mail`, `api` e `web` partono senza errori
 
 #### Scenario: variabile mancante
 - **WHEN** manca una variabile richiesta

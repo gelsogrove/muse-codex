@@ -17,6 +17,7 @@ import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import type { GuideStore } from '../../../ports/guideStore';
 import type { InTransaction } from '../../../ports/inTransaction';
+import type { Mailer } from '../../../ports/mailer';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
 import { createBookingsRouter } from './bookingsRouter';
@@ -33,6 +34,8 @@ export interface AppDependencies {
   pricesAndLimitsStore: PricesAndLimitsStore;
   bookingStore: BookingStore;
   inTransaction: InTransaction;
+  /** Absent: no email is sent. */
+  mailer?: Mailer;
 }
 
 const DOMAIN_ERRORS = [
@@ -72,7 +75,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
 
 export function createApp(dependencies: AppDependencies) {
   const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
-  const { bookingStore, inTransaction } = dependencies;
+  const { bookingStore, inTransaction, mailer } = dependencies;
   const app = express();
   app.disable('x-powered-by');
 
@@ -91,7 +94,7 @@ export function createApp(dependencies: AppDependencies) {
     }),
   );
   app.use('/tariffs', createTariffsRouter(pricesAndLimitsStore));
-  app.use('/bookings', createBookingsRouter(inTransaction, bookingStore));
+  app.use('/bookings', createBookingsRouter(inTransaction, bookingStore, mailer));
   app.use('/session', createSessionRouter(accessStore));
   app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore));
 

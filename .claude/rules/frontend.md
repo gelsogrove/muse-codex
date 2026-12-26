@@ -77,9 +77,9 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Lingue (i18n)
 
-- Stato: le traduzioni sono in `frontend/src/i18n/`, senza librerie: un file per lingua e la funzione `t(chiave)`. `en.ts` definisce le chiavi, e il compilatore segnala quelle che mancano negli altri. I testi li scrive Claude e li rivede il museo prima della pubblicazione.
+- Stato: le traduzioni sono in `backend/src/shared/`, perché servono anche all'email che manda il server, senza librerie: un file per lingua e la funzione `t(chiave)`. `en.ts` definisce le chiavi, e il compilatore segnala quelle che mancano negli altri. I testi li scrive Claude e li rivede il museo prima della pubblicazione.
 - L'interfaccia per i visitatori è disponibile in cinque lingue: italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`) e tedesco (`de`).
-- Nessun testo visibile scritto direttamente nei componenti: ogni testo usa una chiave di traduzione. I file di traduzione stanno in `frontend/src/i18n/`, uno per lingua.
+- Nessun testo visibile scritto direttamente nei componenti: ogni testo usa una chiave di traduzione. I file di traduzione stanno in `backend/src/shared/`, uno per lingua. È l'unica cartella del backend da cui il frontend può importare.
 - Ogni chiave esiste in tutte e cinque le lingue: aggiungere una chiave significa aggiungerla a tutti i file.
 - Le chiavi hanno nomi stabili e descrittivi per area (per esempio `booking.form.email`), non il testo in una lingua.
 - Date, orari e numeri si formattano con la lingua dell'interfaccia (`Intl`), mai con formati scritti a mano.

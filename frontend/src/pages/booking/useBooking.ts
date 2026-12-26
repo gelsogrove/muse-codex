@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createBooking, type Booking, type Contact } from '../../api/bookings';
+import type { Language } from '../../api/guides';
 import { type BookableDays, fetchSlots, type SlotGuide } from '../../api/slots';
 import { fetchTariffs, type TariffList } from '../../api/tariffs';
 import { nextRequest, type Participants, priceSummary, type SentRequest } from './booking';
@@ -21,7 +22,7 @@ interface Visit {
 }
 
 /** All the state of a booking and every call to the server. Nothing is kept outside the memory of the page. */
-export function useBooking() {
+export function useBooking(pageLanguage: Language) {
   const [step, setStep] = useState<Step>('who');
   const [who, setWho] = useState<Who>('visitor');
   // False only on the page just opened: after that each step takes the focus.
@@ -117,7 +118,8 @@ export function useBooking() {
     };
     const request = nextRequest(lastRequest.current, content);
     lastRequest.current = request;
-    const result = await createBooking({ requestId: request.id, ...content });
+    // Outside the content: changing language between two attempts changes nothing of the booking.
+    const result = await createBooking({ requestId: request.id, ...content, pageLanguage });
     if (result.status !== 'unknown') {
       lastRequest.current = { ...request, pending: false };
     }

@@ -1,4 +1,5 @@
 // The calculations and checks of a booking, with no interface.
+import { isEmail } from '../../../../backend/src/shared/emailAddress';
 import type { Contact } from '../../api/bookings';
 import type { Tariff, TariffPrice } from '../../api/tariffs';
 
@@ -47,13 +48,14 @@ export type ContactField = keyof Contact;
 
 /** A name or a number copied from an address book can bring characters that nobody sees and the server refuses. */
 export function withoutHidden(text: string): string {
-  return text.replace(/[\p{Cc}\p{Surrogate}\p{Bidi_Control}]/gu, '');
+  // With them the soft hyphen, the zero width space, the word joiner and the byte order mark.
+  return text.replace(/[\p{Cc}\p{Surrogate}\p{Bidi_Control}\u00ad\u200b\u2060\ufeff]/gu, '');
 }
 
 // The same rules of the server, for texts without hidden characters.
 const CHECKS: Record<ContactField, (value: string) => boolean> = {
   name: (name) => name.trim().length > 0 && name.length <= 100,
-  email: (email) => email.length <= 254 && /^[^@\s\p{Cc}\p{Surrogate}]+@[^@\s\p{Cc}\p{Surrogate}]+$/u.test(email),
+  email: isEmail,
   phone: (phone) => /^(?=.*\d)\+?[\d ]{6,20}$/.test(phone),
 };
 

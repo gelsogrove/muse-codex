@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Language } from '../../i18n/translate';
+import type { Language } from '../../../../backend/src/shared/translate';
 import styles from './Flag.module.scss';
 
 /** Three upright bands of the same width. */

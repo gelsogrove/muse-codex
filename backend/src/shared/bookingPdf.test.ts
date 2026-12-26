@@ -1,4 +1,4 @@
-import type { Language } from '../../i18n/translate';
+import type { Language } from './translate';
 import { bookingPdf } from './bookingPdf';
 import { readPdf } from './pdfTestReader';
 import { readQr } from './qrTestReader';

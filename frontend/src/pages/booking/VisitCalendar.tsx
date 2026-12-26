@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import { daysOfMonth, leadingBlanks } from '../../month';
 import styles from './VisitCalendar.module.scss';
-import { fullDay, monthTitle, weekdayInitials } from './visitText';
+import { fullDay, monthTitle, weekdayInitials } from '../../../../backend/src/shared/visitText';
 
 interface VisitCalendarProps {
   /** 'YYYY-MM'. */

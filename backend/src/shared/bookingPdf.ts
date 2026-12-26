@@ -1,14 +1,12 @@
-import type { Booking } from '../../api/bookings';
-import { type Language, translate } from '../../i18n/translate';
-import { capitalize } from '../../month';
+import type { BookingSummary } from '../domain/bookings';
 import { EMAIL, PHONES } from './museumContacts';
 import { pdf, type PdfRect, type PdfText } from './pdf';
 import { qrModules } from './qrModules';
-import { visitDetails } from './visitDetails';
-import { fullDay } from './visitText';
+import { type Language, translate } from './translate';
+import { bookingDetails } from './visitDetails';
 
 /** No total, rates or data of who books: the file is passed around, and they could tell of a disability. */
-type PrintedBooking = Pick<Booking, 'day' | 'start' | 'language' | 'participants' | 'guideName' | 'code'>;
+type PrintedBooking = Pick<BookingSummary, 'day' | 'start' | 'language' | 'participants' | 'guideName' | 'code'>;
 
 // Sizes in points.
 const LEFT = 56;
@@ -20,10 +18,8 @@ const LINE = 24;
 
 /** What the visitor takes to the entrance. */
 export function bookingPdf(language: Language, booking: PrintedBooking) {
-  const { day, start, guideName, language: visitLanguage, participants, code } = booking;
-  const details = visitDetails(language, { day, start, guideName, visitLanguage, people: participants });
-  // With the year, unlike on the screen: the file is kept, and bookings run from one year into the next.
-  details[0][1] = capitalize(fullDay(language, day));
+  const { day, code } = booking;
+  const details = bookingDetails(language, booking);
   const { size, runs } = qrModules(code);
   // The margin of the QR code is moved to the left of the texts, so that its modules line up with them.
   const qrLeft = LEFT - 4 * MODULE;

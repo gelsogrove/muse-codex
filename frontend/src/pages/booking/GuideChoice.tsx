@@ -4,7 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { Flag } from './Flag';
 import styles from './GuideChoice.module.scss';
 import { RadioOption } from './RadioOption';
-import { languageInSentence, money } from './visitText';
+import { languageInSentence, money } from '../../../../backend/src/shared/visitText';
 
 interface GuideChoiceProps {
   /** The guides free at the chosen time. */

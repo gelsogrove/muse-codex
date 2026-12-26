@@ -1,6 +1,6 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './Contacts.module.scss';
-import { EMAIL, PHONES } from './museumContacts';
+import { EMAIL, PHONES } from '../../../../backend/src/shared/museumContacts';
 
 interface ContactsProps {
   /** Instead of the usual heading. */

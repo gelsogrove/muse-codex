@@ -1,5 +1,5 @@
 import styles from './QrCode.module.scss';
-import { qrModules } from './qrModules';
+import { qrModules } from '../../../../backend/src/shared/qrModules';
 
 /** A value as a QR code, always dark on white. */
 export function QrCode({ value, label }: { value: string; label: string }) {

@@ -13,6 +13,7 @@ Questa regola vale per i file dentro `backend/`.
 - `backend/src/ports/`: interfacce che il dominio e i casi d'uso usano per parlare con l'esterno (per esempio un repository delle prenotazioni).
 - `backend/src/adapters/inbound/`: route Express. Traducono una richiesta HTTP in una chiamata a un caso d'uso.
 - `backend/src/adapters/outbound/`: implementazioni delle porte, per esempio il repository PostgreSQL.
+- `backend/src/shared/`: codice usato anche dal frontend, per esempio il PDF con il QR code e i testi nelle cinque lingue. Non usa Node né il browser. Per i testi valgono le regole sulle lingue di `.claude/rules/frontend.md`.
 
 ## Regola di dipendenza
 - Le dipendenze vanno solo verso l'interno: adapter → application → domain.

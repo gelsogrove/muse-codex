@@ -49,7 +49,7 @@ Una guida MUST avere nome, cognome e almeno una lingua tra italiano, inglese, sp
 - **THEN** la guida viene salvata
 
 #### Scenario: telefono o email non validi
-- **WHEN** il telefono non è fatto di 6-20 cifre e spazi, con almeno una cifra e un `+` facoltativo all'inizio, oppure l'email non ha un testo prima e dopo la `@`
+- **WHEN** il telefono non è fatto di 6-20 cifre e spazi, con almeno una cifra e un `+` facoltativo all'inizio, oppure l'email non ha un testo prima e dopo un'unica `@`, o ha caratteri non ammessi: prima della `@` si accettano solo lettere senza accenti, cifre e i segni ``. ! # $ % & ' * + / = ? ^ _ ` { | } ~ -``, dopo la `@` solo lettere latine (anche accentate), cifre, trattini e punti, mai all'inizio, alla fine o due di seguito, per un totale di 254 caratteri al massimo
 - **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
 
 #### Scenario: formato non valido

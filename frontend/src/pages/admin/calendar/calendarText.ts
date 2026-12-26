@@ -1,5 +1,5 @@
 import type { Period, TimeRange } from '../../../api/calendar';
-import { capitalize } from '../../../month';
+import { capitalize } from '../../../../../backend/src/shared/capitalize';
 
 export { leadingBlanks } from '../../../month';
 

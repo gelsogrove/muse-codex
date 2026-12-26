@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext, useState } from 'react';
 import { rememberLanguage, startingLanguage } from './preference';
-import { type Language, type MessageKey, translate } from './translate';
+import { type Language, type MessageKey, translate } from '../../../backend/src/shared/translate';
 
 interface LanguageState {
   /** The language of the page. */

@@ -669,6 +669,7 @@ describe('the contact and the payment', () => {
       participants: { reduced: 4 },
       contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '+39 000 0000000' },
       total: 4000,
+      pageLanguage: 'en',
     });
     expect(title()).toHaveTextContent('Booking confirmed');
     expect(title()).toHaveFocus();
@@ -938,12 +939,14 @@ describe('after a lost answer', () => {
 });
 
 describe('the confirmation', () => {
-  it('says that no email arrives, after the download, without the contacts', async () => {
+  it('says that an email may arrive, after the download, without the contacts', async () => {
     const user = await toPayment();
 
     await user.click(button('Pay and confirm'));
 
-    const line = screen.getByText('Download it now: no email will be sent.');
+    const line = screen.getByText(
+      'You will also receive an email with the PDF. It may end up in your spam folder or not arrive: download the QR code now.',
+    );
     expect(button('Download the QR code as a PDF').compareDocumentPosition(line)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByRole('heading', { name: 'To change or cancel, contact the museum' })).not.toBeInTheDocument();
   });

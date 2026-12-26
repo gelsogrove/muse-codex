@@ -9,6 +9,7 @@ export const COMPOSE_PROJECT = 'museo-codex-e2e';
 export const PORTS = {
   WEB_HOST_PORT: '5174',
   API_HOST_PORT: '3001',
+  MAIL_HOST_PORT: '8026',
   // 0: Docker picks a free port. The tests do not use it, and a fixed one could be taken.
   DB_HOST_PORT: '0',
 };

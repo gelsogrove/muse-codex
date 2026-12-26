@@ -1,7 +1,7 @@
 import type { BookableSlot } from '../../api/slots';
 import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './SlotList.module.scss';
-import { clockTime, dayName } from './visitText';
+import { clockTime, dayName } from '../../../../backend/src/shared/visitText';
 
 interface SlotListProps {
   /** Whether there is a calendar to choose a day from. */

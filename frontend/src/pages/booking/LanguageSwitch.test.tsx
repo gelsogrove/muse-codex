@@ -149,9 +149,36 @@ describe('the language of the page', () => {
 
     await user.click(button('Paga e conferma'));
 
-    // Same content, same requestId.
+    // Same content, same requestId: only the language of the email changes.
     const [first, second] = createBookingMock.mock.calls.map(([request]) => request);
-    expect(second).toEqual(first);
+    expect(second).toEqual({ ...first, pageLanguage: 'it' });
+  });
+
+  it('is not a change of the booking, when it was already made', async () => {
+    createBookingMock.mockResolvedValueOnce({ status: 'unknown' });
+    createBookingMock.mockResolvedValueOnce({
+      status: 'ok',
+      alreadyMade: true,
+      booking: {
+        day: '2027-01-12',
+        start: '10:00',
+        language: 'en',
+        participants: 4,
+        total: 4000,
+        guideName: 'Maria',
+        code: '7K3M-9QXT-2BFW',
+      },
+    });
+    const { user } = await open();
+    await toContact(user);
+    await fillContact(user);
+    await user.click(button('Pay and confirm'));
+
+    await user.click(pageLanguage('Italiano'));
+    await user.click(button('Paga e conferma'));
+
+    expect(title()).toHaveTextContent('Prenotazione confermata');
+    expect(alerts()).toBe('');
   });
 
   it('rewrites the messages already on screen', async () => {

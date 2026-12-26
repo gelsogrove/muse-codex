@@ -4,7 +4,7 @@
 
 **Descrizione**: dopo la prenotazione il visitatore vede a video un riepilogo con un QR code univoco e, se ha scelto una guida, il suo nome. L'email con il PDF è in TASK-EPIC02-TASK09.
 
-Il server dà a ogni prenotazione un codice casuale, che si può anche scrivere a mano, per esempio `7K3M-9QXT-2BFW`. Il QR code contiene solo quel codice. Il PDF si crea nel browser, nella lingua della pagina.
+Il server dà a ogni prenotazione un codice casuale, che si può anche scrivere a mano, per esempio `7K3M-9QXT-2BFW`. Il QR code contiene solo quel codice. Il PDF si crea nel browser, nella lingua della pagina; per l'email (TASK-EPIC02-TASK09) lo crea il server, con lo stesso codice.
 
 **Sotto-task**
 - Generare un QR code univoco per prenotazione.

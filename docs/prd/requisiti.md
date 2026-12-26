@@ -18,7 +18,8 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Il gruppo entra solo se la prenotazione è confermata, nella data e nello slot giusti, con il pagamento risolto. Può entrare da 30 minuti prima dell'orario prenotato, fino alla fine della visita.
 - Il sistema non accetta prenotazioni in giorni e orari di chiusura, né prenotazioni con una guida che non è libera o oltre il limite di visite contemporanee, che conta solo le visite con la guida. Nemmeno l'amministratore può fare eccezioni.
 - La conferma è il riepilogo a video con il QR code, che il visitatore può scaricare in PDF. Il PDF contiene anche «Per modificare o annullare contatti il museo», con telefoni ed email; non contiene i dati del referente, le tariffe né il totale.
-- Dopo la prenotazione il sistema manda al referente un'email con quel PDF in allegato.
+- Dopo la prenotazione il sistema manda al referente un'email con quel PDF in allegato, nella lingua della pagina. L'email non contiene il totale, le tariffe né il nome e il telefono del referente. Se non parte, la prenotazione resta valida: il QR code è già a video.
+- Contro gli abusi, allo stesso indirizzo partono al massimo 5 email in 24 ore, e 200 in tutto. Oltre, la prenotazione vale lo stesso ma l'email non parte.
 - I dati personali dei visitatori si eliminano 12 mesi dopo la visita.
 - Nel numero di partecipanti contano tutte le tariffe, anche quelle gratuite. Il massimo vale per ogni prenotazione; il minimo solo per chi prende la guida. Un gruppo di 0 persone è sempre rifiutato, anche con la conferma dell'amministratore.
 - Il totale di una prenotazione è la somma dei biglietti e, solo se il gruppo ha scelto una guida, della quota guida.

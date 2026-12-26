@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { expect, test as base, type Page } from '@playwright/test';
-import { COMPOSE_PROJECT } from './environment';
+import { type APIRequestContext, expect, test as base, type Page } from '@playwright/test';
+import { COMPOSE_PROJECT, PORTS } from './environment';
 
 interface Admin {
   username: string;
@@ -109,6 +109,33 @@ export async function openCalendar(page: Page, month: RegExp, who = /^Visitatori
     await next.click();
   }
   await expect(page.getByRole('heading', { name: month })).toBeVisible();
+}
+
+/** Mailpit, where the test stack delivers every email: no real one is sent. */
+const MAIL_URL = `http://127.0.0.1:${PORTS.MAIL_HOST_PORT}/api/v1`;
+
+interface Email {
+  Subject: string;
+  Text: string;
+  To: { Address: string }[];
+  Attachments: { PartID: string; FileName: string; ContentType: string }[];
+}
+
+export async function emailsTo(request: APIRequestContext, address: string): Promise<{ ID: string }[]> {
+  const found = await request.get(`${MAIL_URL}/search`, { params: { query: `to:${address}` } });
+  return (await found.json()).messages;
+}
+
+/**
+ * Waits for the one email to the address, which the server sends without waiting before it answers,
+ * and reads it with the file of its attachment.
+ */
+export async function readEmail(request: APIRequestContext, address: string) {
+  await expect.poll(async () => (await emailsTo(request, address)).length).toBe(1);
+  const [{ ID }] = await emailsTo(request, address);
+  const message: Email = await (await request.get(`${MAIL_URL}/message/${ID}`)).json();
+  const part = await request.get(`${MAIL_URL}/message/${ID}/part/${message.Attachments[0].PartID}`);
+  return { ...message, attachment: await part.body() };
 }
 
 export { expect } from '@playwright/test';
