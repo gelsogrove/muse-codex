@@ -1,5 +1,5 @@
 import type { Booking } from '../../api/bookings';
-import { language, t } from '../../i18n/translate';
+import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './Confirmation.module.scss';
 import { Contacts } from './Contacts';
 import { DetailList } from './DetailList';
@@ -10,6 +10,7 @@ import { money } from './visitText';
 
 /** What the server has booked. */
 export function Confirmation({ booking }: { booking: Booking }) {
+  const { language, t } = useLanguage();
   const heading = useFocusOnMount<HTMLHeadingElement>(true);
   return (
     <div className={shared.step}>
@@ -24,9 +25,14 @@ export function Confirmation({ booking }: { booking: Booking }) {
       <div className={styles.card}>
         <DetailList
           details={[
-            ...visitDetails(booking.day, booking.start, booking.language, booking.participants),
-            [t('summary.totalPaid'), money(language, booking.total)],
-            [t('summary.guide'), booking.guideName],
+            ...visitDetails(language, {
+              day: booking.day,
+              start: booking.start,
+              guideName: booking.guideName,
+              visitLanguage: booking.language,
+              people: booking.participants,
+            }),
+            [t('summary.totalPaid'), `${money(language, booking.total)} · ${t('price.vat')}`],
           ]}
         />
       </div>

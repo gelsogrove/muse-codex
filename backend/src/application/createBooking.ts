@@ -1,30 +1,33 @@
 import {
   type BookingSummary,
-  chooseGuide,
   type Contact,
   countParticipants,
   freeGuides,
   GroupSizeOutOfLimits,
+  GuideNotAvailable,
   SlotNotAvailable,
   startsStillToCome,
   TotalChanged,
 } from '../domain/bookings';
 import { checkGroupSize } from '../domain/groupLimits';
-import type { Language, Slot } from '../domain/guides';
+import type { Guide, Language, Slot } from '../domain/guides';
 import { bookableDays, museumTime } from '../domain/museumTime';
 import { bookingTotal, type Participants, priceBooking } from '../domain/pricing';
 import type { BookingStore, SavedBooking } from '../ports/bookingStore';
 import type { InTransaction } from '../ports/inTransaction';
 
-export interface BookingRequest extends Slot {
-  /** Chosen by the client: the same request sent again makes no second booking. */
-  requestId: string;
-  language: Language;
-  participants: Participants;
-  contact: Contact;
-  /** The total the visitor has seen, only compared with the one of the server. */
-  total: number;
-}
+/** A guide is asked for with the language of the visit, or not at all. */
+export type GuideChoice = { guideId: number; language: Language } | { guideId?: undefined; language?: undefined };
+
+export type BookingRequest = Slot &
+  GuideChoice & {
+    /** Chosen by the client: the same request sent again makes no second booking. */
+    requestId: string;
+    participants: Participants;
+    contact: Contact;
+    /** The total the visitor has seen, only compared with the one of the server. */
+    total: number;
+  };
 
 export interface BookingResult {
   booking: BookingSummary;
@@ -48,7 +51,7 @@ export async function createBooking(
   request: BookingRequest,
   clock: () => Date = () => new Date(),
 ): Promise<BookingResult> {
-  const { requestId, day, start, language, participants, contact } = request;
+  const { requestId, day, start, participants, contact } = request;
 
   // A day outside the window cannot be booked: it must not wait for, or hold up, the other bookings.
   // The same request may have made its booking when the day was still inside.
@@ -69,7 +72,9 @@ export async function createBooking(
 
     // One after the other: a transaction has one connection, which runs one query at a time.
     const { prices, groupLimits, maxSimultaneousVisits } = await pricesAndLimits.get();
-    if (checkGroupSize(participants, groupLimits)) {
+    // The minimum is asked only of a group that takes a guide.
+    const limits = request.guideId === undefined ? { min: 1, max: groupLimits.max } : groupLimits;
+    if (checkGroupSize(participants, limits)) {
       throw new GroupSizeOutOfLimits();
     }
 
@@ -84,31 +89,37 @@ export async function createBooking(
       throw new SlotNotAvailable();
     }
 
-    const allGuides = await guides.findAll();
-    const booked = await bookings.findConfirmed(day, day);
-    const guide = chooseGuide(freeGuides({ day, start }, language, allGuides, booked, maxSimultaneousVisits));
-    if (!guide) {
-      throw new SlotNotAvailable();
+    let guide: Guide | undefined;
+    if (request.guideId !== undefined) {
+      const allGuides = await guides.findAll();
+      const booked = await bookings.findConfirmed(day, day);
+      const free = freeGuides({ day, start }, request.language, allGuides, booked, maxSimultaneousVisits);
+      guide = free.find(({ id }) => id === request.guideId);
+      if (!guide) {
+        throw new GuideNotAvailable();
+      }
     }
 
     const lines = priceBooking(participants, prices);
-    const total = bookingTotal(lines);
+    const total = bookingTotal(lines, guide !== undefined);
     if (total !== request.total) {
       throw new TotalChanged();
     }
 
+    const language = request.language ?? null;
     await bookings.create({
       requestId,
       day,
       start,
       language,
-      guideId: guide.id,
+      guideId: guide?.id ?? null,
       contact,
       lines,
       total,
       status: 'confirmed',
       paymentStatus: 'paid',
     });
-    return { created: true, booking: summaryOf({ day, start, language, lines, total, guideName: guide.firstName }) };
+    const guideName = guide?.firstName ?? null;
+    return { created: true, booking: summaryOf({ day, start, language, lines, total, guideName }) };
   });
 }

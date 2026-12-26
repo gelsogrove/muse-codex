@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { language, type Language, LANGUAGES, t } from '../../i18n/translate';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Contacts } from './Contacts';
+import { GuideChoice } from './GuideChoice';
 import { SlotList } from './SlotList';
 import styles from './steps.module.scss';
 import type { useBooking } from './useBooking';
 import { VisitCalendar } from './VisitCalendar';
-import { languageName } from './visitText';
-import own from './WhenStep.module.scss';
 
 interface WhenStepProps {
   when: ReturnType<typeof useBooking>['when'];
+  /** Of one person, in cents; null when not known. */
+  guideFee: number | null;
   onContinue: () => void;
+  onBack: () => void;
 }
 
-export function WhenStep({ when, onContinue }: WhenStepProps) {
+export function WhenStep({ when, guideFee, onContinue, onBack }: WhenStepProps) {
+  const { t } = useLanguage();
   const { slots, openDays, months, shownMonth, day, slot } = when;
   const [pressed, setPressed] = useState(false);
   const index = months.indexOf(shownMonth ?? '');
@@ -27,23 +30,6 @@ export function WhenStep({ when, onContinue }: WhenStepProps) {
 
   return (
     <div className={styles.step}>
-      <div className={own.language}>
-        <label className={own.label} htmlFor="visit-language">
-          {t('booking.visitLanguage')}
-        </label>
-        <select
-          className={own.select}
-          id="visit-language"
-          value={when.visitLanguage}
-          onChange={(event) => when.setVisitLanguage(event.target.value as Language)}
-        >
-          {LANGUAGES.map((code) => (
-            <option key={code} value={code}>
-              {languageName(language, code)}
-            </option>
-          ))}
-        </select>
-      </div>
       {/* The regions are always there: some screen readers do not announce one that appears already filled. */}
       <p className={styles.status} role="status">
         {status()}
@@ -51,6 +37,11 @@ export function WhenStep({ when, onContinue }: WhenStepProps) {
       <div className={styles.errors} role="alert">
         {slots?.status === 'unavailable' && <p className={styles.alert}>{t('booking.unavailable')}</p>}
       </div>
+      {when.failed && (
+        <button className={styles.back} type="button" aria-disabled={!slots} onClick={() => slots && when.retry()}>
+          {t('actions.retry')}
+        </button>
+      )}
       {shownMonth && (
         <VisitCalendar
           month={shownMonth}
@@ -69,6 +60,7 @@ export function WhenStep({ when, onContinue }: WhenStepProps) {
         chosen={slot?.start ?? null}
         onChoose={when.chooseTime}
       />
+      {slot && <GuideChoice guides={when.guides} chosen={when.guide} fee={guideFee} onChoose={when.chooseGuide} />}
       {shownMonth && (
         <div className={styles.actions}>
           <div className={styles.errors} role="alert">
@@ -85,6 +77,9 @@ export function WhenStep({ when, onContinue }: WhenStepProps) {
       )}
       {/* Only for who cannot find a visit here: everyone else books online. */}
       {slots && !shownMonth && <Contacts />}
+      <button className={styles.back} type="button" onClick={onBack}>
+        {t('actions.back')}
+      </button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { language, t } from '../../i18n/translate';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { daysOfMonth, leadingBlanks } from '../../month';
 import styles from './VisitCalendar.module.scss';
 import { fullDay, monthTitle, weekdayInitials } from './visitText';
@@ -25,6 +25,7 @@ export function VisitCalendar({
   onMonth,
   onChoose,
 }: VisitCalendarProps) {
+  const { language, t } = useLanguage();
   // Not `disabled`: the focus must stay on the arrow that reaches the last month.
   const arrow = (target: string | undefined, label: string, symbol: string) => (
     <button

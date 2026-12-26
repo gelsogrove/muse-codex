@@ -22,6 +22,11 @@
   font-size: $font-size-section;
 }
 
+.secondary {
+  @include secondary-button;
+  min-height: $touch-size;
+}
+
 .back {
   @include button;
   min-height: $touch-size;

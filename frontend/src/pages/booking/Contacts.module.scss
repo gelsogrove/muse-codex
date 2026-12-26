@@ -12,6 +12,21 @@
   font-weight: $font-weight-strong;
 }
 
+.note {
+  margin: 0;
+}
+
+// The numbers side by side under their term, the second below only where there is no room.
+.phones {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: $space-visitor;
+
+  dt {
+    flex-basis: 100%;
+  }
+}
+
 .list {
   margin: 0;
   overflow-wrap: anywhere;

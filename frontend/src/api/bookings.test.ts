@@ -4,6 +4,7 @@ const request: BookingRequest = {
   requestId: '11111111-1111-4111-8111-111111111111',
   day: '2027-01-12',
   start: '10:00',
+  guideId: 7,
   language: 'it',
   participants: { full: 4 },
   contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '+39 000 0000000' },
@@ -31,12 +32,20 @@ describe('createBooking', () => {
 
   it.each([
     [409, 'SLOT_NOT_AVAILABLE'],
+    [409, 'GUIDE_NOT_AVAILABLE'],
     [409, 'TOTAL_CHANGED'],
     [400, 'GROUP_SIZE_OUT_OF_LIMITS'],
   ])('tells apart the refusal %i %s', async (status, code) => {
     respondWith(status, { code });
 
     await expect(createBooking(request)).resolves.toEqual({ status: code });
+  });
+
+  it('reads the confirmation of a visit without a guide', async () => {
+    const unguided = { ...booking, language: null, guideName: null };
+    respondWith(201, unguided);
+
+    await expect(createBooking(request)).resolves.toEqual({ status: 'ok', booking: unguided, alreadyMade: false });
   });
 
   it('is rejected on an invalid request', async () => {

@@ -5,7 +5,7 @@ export interface GroupLimits {
   max: number;
 }
 
-export const INITIAL_GROUP_LIMITS: GroupLimits = { min: 4, max: 16 };
+export const INITIAL_GROUP_LIMITS: GroupLimits = { min: 1, max: 16 };
 
 export class InvalidGroupLimits extends Error {}
 

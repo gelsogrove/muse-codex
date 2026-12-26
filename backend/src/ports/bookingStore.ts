@@ -4,8 +4,9 @@ import type { BookingLine } from '../domain/pricing';
 
 export interface NewBooking extends Slot {
   requestId: string;
-  language: Language;
-  guideId: number;
+  /** Null without a guide, like the guide. */
+  language: Language | null;
+  guideId: number | null;
   contact: Contact;
   lines: BookingLine[];
   total: number;
@@ -14,16 +15,16 @@ export interface NewBooking extends Slot {
 }
 
 export interface SavedBooking extends Slot {
-  language: Language;
+  language: Language | null;
   lines: BookingLine[];
   total: number;
   /** The first name only. */
-  guideName: string;
+  guideName: string | null;
 }
 
 export interface BookingStore {
   findByRequestId(requestId: string): Promise<SavedBooking | undefined>;
-  /** The confirmed bookings between the two days, both included. */
+  /** The confirmed bookings with a guide between the two days, both included. */
   findConfirmed(from: string, to: string): Promise<BookedVisit[]>;
   create(booking: NewBooking): Promise<void>;
 }

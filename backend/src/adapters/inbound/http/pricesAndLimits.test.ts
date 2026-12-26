@@ -78,7 +78,7 @@ describe('GET /admin/prices-and-limits', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
-      groupLimits: { min: 4, max: 16 },
+      groupLimits: { min: 1, max: 16 },
       maxSimultaneousVisits: null,
     });
   });

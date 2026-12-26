@@ -5,6 +5,8 @@ import styles from './TariffRow.module.scss';
 interface TariffRowProps {
   label: string;
   hint: string;
+  /** A longer explanation, on a line of its own. */
+  note?: string;
   count: number;
   addLabel: string;
   removeLabel: string;
@@ -12,7 +14,7 @@ interface TariffRowProps {
 }
 
 /** How many people of one tariff: typed, or changed one at a time. */
-export function TariffRow({ label, hint, count, addLabel, removeLabel, onChange }: TariffRowProps) {
+export function TariffRow({ label, hint, note, count, addLabel, removeLabel, onChange }: TariffRowProps) {
   const id = useId();
   // Not `disabled`: the focus must stay on the button that reaches zero.
   const button = (name: string, symbol: string, next: number) => (
@@ -43,13 +45,18 @@ export function TariffRow({ label, hint, count, addLabel, removeLabel, onChange 
           className={styles.count}
           id={id}
           inputMode="numeric"
-          aria-describedby={`${id}-hint`}
+          aria-describedby={note ? `${id}-hint ${id}-note` : `${id}-hint`}
           value={count}
           onFocus={(event) => event.target.select()}
           onChange={(event) => onChange(parseCount(event.target.value))}
         />
         {button(addLabel, '+', count + 1)}
       </div>
+      {note && (
+        <p className={styles.note} id={`${id}-note`}>
+          {note}
+        </p>
+      )}
     </li>
   );
 }

@@ -15,14 +15,17 @@ export interface Contact {
 
 /** What the visitor gets back: nothing about the contact, only the first name of the guide. */
 export interface BookingSummary extends Slot {
-  language: Language;
+  /** Null without a guide, like the name. */
+  language: Language | null;
   participants: number;
   /** Euro cents. */
   total: number;
-  guideName: string;
+  guideName: string | null;
 }
 
 export class SlotNotAvailable extends Error {}
+/** The guide asked for cannot take the group: the reason is not told. */
+export class GuideNotAvailable extends Error {}
 export class TotalChanged extends Error {}
 export class GroupSizeOutOfLimits extends Error {}
 
@@ -50,11 +53,6 @@ export function freeGuides(
     return [];
   }
   return guides.filter((guide) => canLead(guide, slot, language) && !inSlot.some(({ guideId }) => guideId === guide.id));
-}
-
-/** The one who speaks the fewest languages, so that who speaks many stays free; then the oldest. */
-export function chooseGuide(free: Guide[]): Guide | undefined {
-  return [...free].sort((a, b) => a.languages.length - b.languages.length || a.id - b.id)[0];
 }
 
 export function countParticipants(lines: Pick<BookingLine, 'participants'>[]): number {

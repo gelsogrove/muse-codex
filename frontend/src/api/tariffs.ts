@@ -1,6 +1,6 @@
 import { read } from './http';
 
-export type Tariff = 'full' | 'reduced' | 'youth' | 'school' | 'childUnder7' | 'disability';
+export type Tariff = 'full' | 'reduced' | 'youth' | 'childUnder7' | 'disability';
 
 /** Amounts are in euro cents. */
 export interface TariffPrice {

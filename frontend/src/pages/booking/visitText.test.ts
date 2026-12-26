@@ -1,4 +1,4 @@
-import { clockTime, dayName, fullDay, languageName, money, monthTitle, weekdayInitials } from './visitText';
+import { clockTime, dayName, fullDay, languageInSentence, languageName, money, monthTitle, weekdayInitials } from './visitText';
 
 describe('visit texts', () => {
   it.each([
@@ -42,6 +42,16 @@ describe('visit texts', () => {
     ['de', 0, '0\u00a0€'],
   ] as const)('writes, in %s, %i cents', (language, cents, price) => {
     expect(money(language, cents)).toBe(price);
+  });
+
+  it.each([
+    ['it', 'it', 'italiano'],
+    ['es', 'fr', 'francés'],
+    ['fr', 'es', 'espagnol'],
+    ['en', 'it', 'Italian'],
+    ['de', 'en', 'Englisch'],
+  ] as const)('writes, in %s, the language %s as inside a sentence', (language, visit, name) => {
+    expect(languageInSentence(language, visit)).toBe(name);
   });
 
   it.each([

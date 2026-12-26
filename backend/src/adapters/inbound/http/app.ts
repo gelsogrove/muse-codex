@@ -2,7 +2,12 @@ import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
-import { GroupSizeOutOfLimits, SlotNotAvailable, TotalChanged } from '../../../domain/bookings';
+import {
+  GroupSizeOutOfLimits,
+  GuideNotAvailable,
+  SlotNotAvailable,
+  TotalChanged,
+} from '../../../domain/bookings';
 import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
 import { InvalidGroupLimits } from '../../../domain/groupLimits';
 import { GuideNotFound } from '../../../domain/guides';
@@ -41,6 +46,7 @@ const DOMAIN_ERRORS = [
   { type: GuideNotFound, status: 404, code: 'GUIDE_NOT_FOUND' },
   { type: GroupSizeOutOfLimits, status: 400, code: 'GROUP_SIZE_OUT_OF_LIMITS' },
   { type: SlotNotAvailable, status: 409, code: 'SLOT_NOT_AVAILABLE' },
+  { type: GuideNotAvailable, status: 409, code: 'GUIDE_NOT_AVAILABLE' },
   { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
 ];
 

@@ -1,0 +1,29 @@
+@use '../../styles/abstracts/variables' as *;
+
+// At the end of the row, also when there is room for it only below the name of the museum.
+.languages {
+  display: flex;
+  margin-left: auto;
+}
+
+// Only the short name is seen: the space to touch is all of it.
+.button {
+  width: $touch-size;
+  height: $touch-size;
+  padding: 0;
+  background: transparent;
+  color: $color-text;
+  border: 0;
+  border-radius: $radius-field;
+  font: inherit;
+  font-size: $font-size-city;
+  cursor: pointer;
+
+  // Not by colour alone.
+  &[aria-pressed='true'] {
+    font-weight: $font-weight-strong;
+    text-decoration: underline;
+    text-decoration-thickness: $focus-width;
+    text-underline-offset: $space-label;
+  }
+}

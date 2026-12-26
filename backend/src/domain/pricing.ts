@@ -1,6 +1,9 @@
 export const TARIFFS = ['full', 'reduced', 'youth', 'school', 'childUnder7', 'disability'] as const;
 export type Tariff = (typeof TARIFFS)[number];
 
+/** What a visitor can book alone: schools call the museum, and the administrator books for them. */
+export const VISITOR_TARIFFS: readonly Tariff[] = TARIFFS.filter((tariff) => tariff !== 'school');
+
 /** Amounts are in euro cents. */
 export interface PriceList {
   full: number;
@@ -38,6 +41,10 @@ export function priceBooking(participants: Participants, prices: PriceList): Boo
   }));
 }
 
-export function bookingTotal(lines: BookingLine[]): number {
-  return lines.reduce((total, line) => total + line.participants * (line.ticketPrice + line.guideFee), 0);
+/** A line keeps the guide fee of the moment even without a guide: the total does not count it. */
+export function bookingTotal(lines: BookingLine[], withGuide = true): number {
+  return lines.reduce(
+    (total, line) => total + line.participants * (line.ticketPrice + (withGuide ? line.guideFee : 0)),
+    0,
+  );
 }

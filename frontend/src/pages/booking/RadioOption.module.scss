@@ -1,0 +1,47 @@
+@use '../../styles/abstracts/variables' as *;
+
+// The whole row is pressed to choose.
+.option {
+  display: flex;
+  align-items: center;
+  gap: $space-field;
+  min-height: $slot-height;
+  padding: $space-cell $space-field;
+  background: $color-surface;
+  border: $border-width solid $color-border;
+  border-radius: $radius-button;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: $checkbox-size;
+    height: $checkbox-size;
+    margin: 0;
+    accent-color: $color-text;
+  }
+
+  // A second line inside the border: the row does not move when chosen.
+  &:has(input:checked) {
+    background: $color-day-open;
+    border-color: $color-accent;
+    box-shadow: inset 0 0 0 $border-width $color-accent;
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: $font-size-slot;
+  font-weight: $font-weight-strong;
+}
+
+.detail {
+  color: $color-muted;
+  font-size: $font-size-label;
+}

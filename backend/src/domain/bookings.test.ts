@@ -1,4 +1,4 @@
-import { chooseGuide, countParticipants, freeGuides, startsStillToCome } from './bookings';
+import { countParticipants, freeGuides, startsStillToCome } from './bookings';
 import { INITIAL_CALENDAR } from './calendar';
 import type { Guide } from './guides';
 
@@ -64,22 +64,6 @@ describe('freeGuides', () => {
     ];
 
     expect(freeGuides(slot, 'it', [guide, second], booked, 1)).toEqual([]);
-  });
-});
-
-describe('chooseGuide', () => {
-  it('takes the guide who speaks the fewest languages', () => {
-    const polyglot: Guide = { ...guide, languages: ['it', 'en', 'de'] };
-
-    expect(chooseGuide([polyglot, second])?.id).toBe(2);
-  });
-
-  it('takes the oldest guide among those who speak as many', () => {
-    expect(chooseGuide([second, guide])?.id).toBe(1);
-  });
-
-  it('takes nobody when nobody is free', () => {
-    expect(chooseGuide([])).toBeUndefined();
   });
 });
 

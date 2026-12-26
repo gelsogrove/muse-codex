@@ -21,11 +21,14 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - l'accesso è limitato per nome utente, non per indirizzo: aggiungere un limite nel proxy, e un tetto alle verifiche di password contemporanee, perché molte insieme rallentano anche il resto dell'API;
 - Swagger è pubblico: disattivarlo o proteggerlo;
 - il web è il server di sviluppo di Vite e l'immagine contiene le dipendenze di sviluppo;
-- gli accessi riusciti, i cambi di password dell'amministratore e le sue modifiche a calendario, guide, prezzi e limiti non sono registrati nel log;
+- gli accessi riusciti, i cambi di password dell'amministratore e le sue modifiche a calendario, guide, prezzi e limiti (e alle prenotazioni, quando ci saranno) non sono registrati nel log;
 - impedire che altri siti mostrino `/admin` dentro una loro pagina: `Content-Security-Policy: frame-ancestors 'none'` nel server di produzione;
 - immagini di base indicate per tag, non fissate per digest;
 - `/health` e `/slots` interrogano il database a ogni chiamata, senza accesso e senza limite di frequenza: aggiungerlo nel proxy, perché molte richieste insieme bloccano anche l'amministratore;
 - il pagamento è simulato, quindi chiunque può riempire il calendario di prenotazioni finte: limitare nel proxy le richieste a `POST /bookings` per indirizzo. Serve anche perché le prenotazioni passano una alla volta: chi ne manda molte insieme fa aspettare gli altri visitatori;
+- senza guida non c'è ancora un tetto di prenotazioni né di persone per orario: prima della produzione servono il limite nel proxy e la capienza per slot (TASK-EPIC02-TASK08);
+- da decidere con il museo prima del pagamento vero: un bambino sotto i 7 anni può prenotare senza un adulto? Oggi una prenotazione a totale 0 è accettata, e occupa una guida se la sceglie;
+- da verificare con il commercialista del museo prima del pagamento vero: come si applica l'IVA a biglietti e quota guida. Oggi la pagina scrive solo «IVA inclusa» accanto al totale;
 - HTTPS obbligatorio (con HSTS) nel proxy: nome, email, telefono e tariffa per la disabilità viaggiano dal browser;
 - PostgreSQL: `log_error_verbosity = terse`, perché un vincolo violato può scrivere nel suo log i dati della riga;
 - quando nasceranno esportazioni ed email: neutralizzare le formule nei nomi (`=…`) e codificare gli indirizzi;

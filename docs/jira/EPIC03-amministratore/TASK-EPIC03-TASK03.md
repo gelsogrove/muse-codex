@@ -18,4 +18,4 @@
 - Il server rifiuta una guida senza nome, cognome o lingue, una lingua fuori dalle cinque, e un telefono o un'email non validi.
 - Il server rifiuta ogni richiesta sulle guide a chi non è amministratore.
 
-L'assegnazione delle guide e i controlli sulle prenotazioni già fatte sono in TASK-EPIC02-TASK03.
+La scelta della guida da parte di chi prenota è in TASK-EPIC02-TASK07. I controlli sulle prenotazioni già fatte sono in TASK-EPIC02-TASK03.

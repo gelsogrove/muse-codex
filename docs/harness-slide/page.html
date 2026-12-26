@@ -752,7 +752,7 @@ function deck() {
   add(-1, '<p class="kick">Cosa stiamo facendo</p><h3>Il modello è uguale per tutti. L\'harness è ciò che lo fa lavorare bene <u>qui</u>.</h3>' +
     '<div class="flow3"><div><span>👤</span><b>Tu</b>chiedi un lavoro</div><em>\u2192</em>' +
     '<div class="mid"><span>🤖</span><b>Claude Code</b>il modello, uguale per tutti<small>🧩 <b>Harness</b>: come si lavora in questo progetto</small></div><em>\u2192</em>' +
-    '<div><span>🏛️</span><b>Il progetto</b>prenotare le visite guidate di un museo</div></div>' +
+    '<div><span>🏛️</span><b>Il progetto</b>prenotare le visite di un museo</div></div>' +
     '<div class="c3 plain"><div>Claude Code non lo scriviamo: <b>lo configuriamo</b>.</div><div>Ogni pezzo entra in gioco <b>in un momento diverso</b>.</div><div>Il museo è il pretesto: vale per <b>ogni progetto</b>.</div></div>');
   add(-1, '<p class="kick">Il percorso</p><div class="groups">' + GROUPS.map((g) => '<div class="g-' + (g.g || "who") + '"><b>' + g.t + "</b>" +
     g.ids.map((id) => { const k = L.findIndex((l) => l.id === id); return "<p>" + (k ? "<i>" + k + "</i>" : "") + L[k].icon + " " + L[k].title + "</p>"; }).join("") + "</div>").join("") + "</div>");

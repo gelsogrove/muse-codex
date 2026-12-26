@@ -28,6 +28,9 @@ export function isIntegerBetween(value: unknown, min: number, max: number): valu
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
 
+/** The largest number of an integer column. */
+export const MAX_ID = 2_147_483_647;
+
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some((language) => language === value);
 }

@@ -1,14 +1,14 @@
 # prices-and-limits Specification
 
 ## Purpose
-Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti e quante visite si possono fare insieme. Valgono per le prenotazioni nuove.
+Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti e quante visite con la guida si possono fare insieme. Valgono per le prenotazioni nuove.
 ## Requirements
 ### Requirement: Lettura e modifica di prezzi e limiti
 L'amministratore MUST poter leggere con `GET /admin/prices-and-limits` i prezzi dei biglietti, la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee, e sostituirli tutti insieme con `PUT /admin/prices-and-limits`. I prezzi MUST essere in centesimi di euro. Finché nessuno li cambia MUST valere quelli iniziali.
 
 #### Scenario: valori iniziali
 - **WHEN** nessuno ha mai salvato prezzi e limiti e arriva `GET /admin/prices-and-limits`
-- **THEN** la risposta è 200 con intero 700, ridotto 500, ridotto ragazzi 400, scuole 300, quota guida 500, minimo 4, massimo 16 e limite di visite contemporanee `null`
+- **THEN** la risposta è 200 con intero 700, ridotto 500, ridotto ragazzi 400, scuole 300, quota guida 500, minimo 1, massimo 16 e limite di visite contemporanee `null`
 
 #### Scenario: valori cambiati
 - **WHEN** l'amministratore salva intero 750, massimo 20 e limite di visite contemporanee 2
@@ -61,7 +61,7 @@ Il frontend MUST mostrare all'amministratore, in italiano, prezzi e limiti, e MU
 
 #### Scenario: apertura della schermata
 - **WHEN** l'amministratore apre la schermata con i valori iniziali
-- **THEN** vede i prezzi 7, 5, 4, 3 e 5 euro, «Gratis» per i bambini sotto i 7 anni e per le persone con disabilità, il minimo 4, il massimo 16, «nessuno» per le visite contemporanee, e la durata di uno slot, 60 minuti, che non si può cambiare
+- **THEN** vede i prezzi 7, 5, 4, 3 e 5 euro, «Gratis» per i bambini sotto i 7 anni e per le persone con disabilità, il minimo 1, il massimo 16, «nessuno» per le visite contemporanee, e la durata di uno slot, 60 minuti, che non si può cambiare
 
 #### Scenario: valori salvati
 - **WHEN** l'amministratore scrive «7,50» per l'intero e 2 per le visite contemporanee e preme «Salva»

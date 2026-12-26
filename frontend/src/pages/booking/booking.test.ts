@@ -1,4 +1,5 @@
 import {
+  guideFeeOf,
   invalidContactFields,
   withoutHidden,
   newRequestId,
@@ -12,7 +13,6 @@ const tariffs = [
   { tariff: 'full', ticketPrice: 700, guideFee: 500 },
   { tariff: 'reduced', ticketPrice: 500, guideFee: 500 },
   { tariff: 'youth', ticketPrice: 400, guideFee: 500 },
-  { tariff: 'school', ticketPrice: 300, guideFee: 500 },
   { tariff: 'childUnder7', ticketPrice: 0, guideFee: 0 },
   { tariff: 'disability', ticketPrice: 0, guideFee: 500 },
 ] as const;
@@ -40,8 +40,26 @@ describe('priceSummary', () => {
     });
   });
 
+  it('counts the tickets only without a guide', () => {
+    expect(priceSummary({ full: 2, disability: 1 }, [...tariffs], false)).toEqual({
+      people: 3,
+      payingPeople: 2,
+      ticketsCents: 1400,
+      guidedPeople: 0,
+      guideFee: 0,
+      guideCents: 0,
+      totalCents: 1400,
+    });
+  });
+
   it('is all zero with nobody', () => {
     expect(priceSummary({}, [...tariffs])).toMatchObject({ people: 0, totalCents: 0 });
+  });
+});
+
+describe('guideFeeOf', () => {
+  it('is the fee of one person, the same for all who pay it', () => {
+    expect(guideFeeOf([...tariffs])).toBe(500);
   });
 });
 

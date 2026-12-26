@@ -1,0 +1,9 @@
+@use '../../styles/abstracts/variables' as *;
+
+// The line around keeps the light parts apart from the background.
+.flag {
+  display: block;
+  width: $flag-width;
+  height: auto;
+  border: $border-width solid $color-text;
+}

@@ -80,47 +80,51 @@ function setup() {
 }
 
 describe('GET /slots', () => {
-  it('answers 200 without a session with days and times only', async () => {
-    const response = await request(setup().app).get('/slots?language=de');
+  it('answers 200 without a session with days, times and the free guides only', async () => {
+    const response = await request(setup().app).get('/slots');
 
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body).toHaveLength(91);
-    expect(response.body[0]).toEqual({ day: '2027-01-12', slots: ['11:30'] });
+    expect(response.body[0]).toStrictEqual({
+      day: '2027-01-12',
+      slots: [
+        { start: '10:00', guides: [] },
+        { start: '11:30', guides: [{ id: 4711, name: 'Secretfirst', language: 'de' }] },
+        { start: '15:00', guides: [] },
+      ],
+    });
     response.body.forEach((entry: object) => expect(Object.keys(entry)).toEqual(['day', 'slots']));
-    // The whole body: nothing about the guides.
-    expect(response.text).toMatch(/^\[(\{"day":"\d{4}-\d{2}-\d{2}","slots":\[("\d{2}:\d{2}"(,"\d{2}:\d{2}")*)?\]\},?)+\]$/);
+    const slots: { guides: object[] }[] = response.body.flatMap((entry: { slots: object[] }) => entry.slots);
+    slots.forEach((slot) => expect(Object.keys(slot)).toEqual(['start', 'guides']));
+    slots.flatMap(({ guides }) => guides).forEach((free) => expect(Object.keys(free)).toEqual(['id', 'name', 'language']));
+    // Of a guide, nothing but the first name, the number and the language.
+    expect(response.text).not.toMatch(/Secretlast|secret\.guide|333 1234567|availability|absences|2027-01-19","to/);
   });
 
-  it.each([
-    ['no language', ''],
-    ['an empty language', '?language='],
-    ['an unknown language', '?language=pt'],
-    ['a language in capital letters', '?language=IT'],
-    ['a repeated language', '?language=it&language=de'],
-    ['a list of languages', '?language[]=it'],
-  ])('answers 400 and reads nothing for %s', async (_case, query) => {
-    const { app, calendarStore, guideStore } = setup();
+  it('ignores a query string', async () => {
+    const { app } = setup();
 
-    const response = await request(app).get(`/slots${query}`);
+    const response = await request(app).get('/slots?language=pt&language=it');
 
-    expect(response.status).toBe(400);
-    expect(response.body).toEqual({ code: 'INVALID_REQUEST' });
-    expect(calendarStore.getSettings).not.toHaveBeenCalled();
-    expect(guideStore.findAll).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual((await request(app).get('/slots')).body);
   });
 
   it('answers 500 with a code only when the data cannot be read', async () => {
     const { app, guideStore } = setup();
     guideStore.findAll.mockRejectedValue(new Error('relation "guides" does not exist'));
 
-    const response = await request(app).get('/slots?language=de');
+    const response = await request(app).get('/slots');
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ code: 'INTERNAL_ERROR' });
   });
 
-  it('is described in the documentation with all its answers', () => {
-    expect(Object.keys(openApiDocument.paths['/slots'].get.responses).sort()).toEqual(['200', '400', '500']);
+  it('is described in the documentation without parameters, with all its answers', () => {
+    const operation = openApiDocument.paths['/slots'].get;
+
+    expect(operation).not.toHaveProperty('parameters');
+    expect(Object.keys(operation.responses).sort()).toEqual(['200', '500']);
   });
 });

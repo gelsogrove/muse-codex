@@ -1,4 +1,4 @@
-# Prenotazione visite guidate del Museo del Codex
+# Prenotazione visite del Museo del Codex
 
 Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
 

@@ -13,7 +13,9 @@ export interface BookingRequest {
   requestId: string;
   day: string;
   start: string;
-  language: Language;
+  /** Guide and language of the visit, both or neither: the guide is optional. */
+  guideId?: number;
+  language?: Language;
   participants: Partial<Record<Tariff, number>>;
   contact: Contact;
   /** The total the visitor has seen, in cents. */
@@ -23,13 +25,14 @@ export interface BookingRequest {
 export interface Booking {
   day: string;
   start: string;
-  language: Language;
+  /** Null without a guide, like the name of the guide. */
+  language: Language | null;
   participants: number;
   total: number;
-  guideName: string;
+  guideName: string | null;
 }
 
-const REFUSALS = ['SLOT_NOT_AVAILABLE', 'TOTAL_CHANGED', 'GROUP_SIZE_OUT_OF_LIMITS'] as const;
+const REFUSALS = ['SLOT_NOT_AVAILABLE', 'GUIDE_NOT_AVAILABLE', 'TOTAL_CHANGED', 'GROUP_SIZE_OUT_OF_LIMITS'] as const;
 
 export type BookingResult =
   /** 'alreadyMade': made by an earlier request with the same id, maybe with other data. */
@@ -46,7 +49,7 @@ export async function createBooking(request: BookingRequest): Promise<BookingRes
     }
     const body = (await response.json()) as Booking & { code?: string };
     if (response.ok) {
-      return typeof body.guideName === 'string'
+      return typeof body.day === 'string'
         ? { status: 'ok', booking: body, alreadyMade: response.status === 200 }
         : { status: 'unknown' };
     }

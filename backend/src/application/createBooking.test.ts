@@ -1,4 +1,4 @@
-import { GroupSizeOutOfLimits, SlotNotAvailable, TotalChanged } from '../domain/bookings';
+import { GroupSizeOutOfLimits, GuideNotAvailable, SlotNotAvailable, TotalChanged } from '../domain/bookings';
 import { INITIAL_CALENDAR } from '../domain/calendar';
 import type { Guide } from '../domain/guides';
 import { INITIAL_PRICES_AND_LIMITS, type PricesAndLimits } from '../domain/pricesAndLimits';
@@ -27,11 +27,12 @@ const guide: Guide = {
   absences: [],
 };
 
-/** 3 full and 1 reduced, at the initial prices: 3 × 12 + 1 × 10 euro. */
+/** 3 full and 1 reduced with a guide, at the initial prices: 3 × 12 + 1 × 10 euro. */
 const request: BookingRequest = {
   requestId: '0b9f4c2e-6a1d-4f3b-9c8e-2d5a7b1e4f60',
   day: '2027-01-13',
   start: '10:00',
+  guideId: 7,
   language: 'it',
   participants: { full: 3, reduced: 1 },
   contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '333 1234567' },
@@ -76,7 +77,8 @@ function setup({ guides = [guide], booked = [], configuration = INITIAL_PRICES_A
     return work({ bookings, calendar, guides: guideStore, pricesAndLimits });
   };
   const book = (change: Partial<BookingRequest> = {}, clock = NOW) =>
-    createBooking(inTransaction, bookings, { ...request, ...change }, clock);
+    // A change can take away the guide or the language of the request, never one of the two only.
+    createBooking(inTransaction, bookings, { ...request, ...change } as BookingRequest, clock);
   return { book, transaction, bookings };
 }
 
@@ -115,10 +117,10 @@ describe('createBooking', () => {
     });
   });
 
-  it('gives the visit to the free guide', async () => {
-    const { book, bookings } = setup({ guides: [guide, { ...guide, id: 8 }], booked: [7] });
+  it('gives the visit to the guide chosen, although another one is free', async () => {
+    const { book, bookings } = setup({ guides: [guide, { ...guide, id: 8 }] });
 
-    await book();
+    await book({ guideId: 8 });
 
     expect(bookings.create).toHaveBeenCalledWith(expect.objectContaining({ guideId: 8 }));
   });
@@ -129,17 +131,80 @@ describe('createBooking', () => {
     ['a closing day', { day: '2027-01-18' }, {}],
     ['a day closed by hand', {}, { closedByHand: true }],
     ['a time that is not a start of the calendar', { start: '12:00' }, {}],
-    ['a slot whose only guide is taken', {}, { booked: [7] }],
-    ['a language nobody speaks', { language: 'es' }, {}],
-    [
-      'a slot with all the simultaneous visits used up',
-      {},
-      { guides: [guide, { ...guide, id: 8 }], booked: [7], configuration: { ...INITIAL_PRICES_AND_LIMITS, maxSimultaneousVisits: 1 } },
-    ],
   ])('refuses %s and saves nothing', async (_case, change, data) => {
     const { book, bookings } = setup(data);
 
     await expect(book(change)).rejects.toThrow(SlotNotAvailable);
+    expect(bookings.create).not.toHaveBeenCalled();
+  });
+
+  const oneAtATime = { ...INITIAL_PRICES_AND_LIMITS, maxSimultaneousVisits: 1 };
+
+  it.each<[string, Partial<BookingRequest>, Data]>([
+    ['who has already a group at that time', {}, { guides: [guide, { ...guide, id: 8 }], booked: [7] }],
+    ['who does not speak the language asked', { language: 'es' }, {}],
+    ['who does not exist', { guideId: 99 }, {}],
+    ['who has been deactivated', {}, { guides: [{ ...guide, active: false }] }],
+    ['who is absent', {}, { guides: [{ ...guide, absences: [{ from: '2027-01-13', to: '2027-01-13' }] }] }],
+    [
+      'once the simultaneous visits are used up',
+      {},
+      { guides: [guide, { ...guide, id: 8 }], booked: [8], configuration: oneAtATime },
+    ],
+  ])('refuses a guide %s and saves nothing', async (_case, change, data) => {
+    const { book, bookings } = setup(data);
+
+    await expect(book(change)).rejects.toThrow(GuideNotAvailable);
+    expect(bookings.create).not.toHaveBeenCalled();
+  });
+
+  /** The same visit without a guide: the tickets only, 3 × 7 + 5 euro. */
+  const unguided = { guideId: undefined, language: undefined, total: 2600 };
+
+  it('books without a guide: no guide, no language and no guide fee', async () => {
+    const { book, bookings } = setup();
+
+    await expect(book(unguided)).resolves.toStrictEqual({
+      created: true,
+      booking: { day: '2027-01-13', start: '10:00', language: null, participants: 4, total: 2600, guideName: null },
+    });
+    expect(bookings.create).toHaveBeenCalledWith(
+      expect.objectContaining({ guideId: null, language: null, total: 2600 }),
+    );
+  });
+
+  it.each<[string, Data]>([
+    ['every guide is taken', { booked: [7] }],
+    ['there is no guide at all', { guides: [] }],
+    ['the simultaneous visits are used up', { booked: [8], configuration: oneAtATime }],
+  ])('books without a guide although %s', async (_case, data) => {
+    await expect(setup(data).book(unguided)).resolves.toHaveProperty('created', true);
+  });
+
+  it('asks no minimum of a group without a guide', async () => {
+    const configuration = { ...INITIAL_PRICES_AND_LIMITS, groupLimits: { min: 4, max: 16 } };
+
+    await expect(
+      setup({ configuration }).book({ ...unguided, participants: { full: 2 }, total: 1400 }),
+    ).resolves.toHaveProperty('booking.participants', 2);
+  });
+
+  it('keeps the maximum for a group without a guide', async () => {
+    await expect(setup().book({ ...unguided, participants: { full: 17 } })).rejects.toThrow(GroupSizeOutOfLimits);
+  });
+
+  it('refuses without a guide a total that includes the guide fee', async () => {
+    await expect(setup().book({ ...unguided, total: 4600 })).rejects.toThrow(TotalChanged);
+  });
+
+  it('returns the booking without a guide already made by the same request, although a guide is now asked', async () => {
+    const { book, bookings } = setup();
+    bookings.findByRequestId.mockResolvedValue({ ...saved, language: null, guideName: null, total: 2600 });
+
+    await expect(book()).resolves.toStrictEqual({
+      created: false,
+      booking: { day: '2027-01-13', start: '10:00', language: null, participants: 4, total: 2600, guideName: null },
+    });
     expect(bookings.create).not.toHaveBeenCalled();
   });
 
@@ -172,7 +237,8 @@ describe('createBooking', () => {
     ['above the maximum', { full: 17 }],
     ['of an enormous size', { full: 1e300 }],
   ])('refuses a group %s', async (_case, participants) => {
-    const { book, bookings } = setup();
+    const configuration = { ...INITIAL_PRICES_AND_LIMITS, groupLimits: { min: 4, max: 16 } };
+    const { book, bookings } = setup({ configuration });
 
     await expect(book({ participants })).rejects.toThrow(GroupSizeOutOfLimits);
     expect(bookings.create).not.toHaveBeenCalled();

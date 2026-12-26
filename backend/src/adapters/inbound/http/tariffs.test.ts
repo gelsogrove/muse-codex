@@ -32,12 +32,11 @@ describe('GET /tariffs', () => {
       'full',
       'reduced',
       'youth',
-      'school',
       'childUnder7',
       'disability',
     ]);
     expect(response.body.tariffs[0]).toEqual({ tariff: 'full', ticketPrice: 700, guideFee: 500 });
-    expect(response.body.groupLimits).toEqual({ min: 4, max: 16 });
+    expect(response.body.groupLimits).toEqual({ min: 1, max: 16 });
   });
 
   it('answers 500 with a code only when the prices cannot be read', async () => {

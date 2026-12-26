@@ -30,6 +30,13 @@
   font-size: $font-size-label;
 }
 
+// Under the name and the buttons, as wide as the row.
+.note {
+  @extend .hint;
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .stepper {
   display: flex;
   align-items: center;

@@ -9,6 +9,12 @@ describe('booking total', () => {
     expect(bookingTotal(lines)).toBe(4600);
   });
 
+  it('charges the tickets only when there is no guide', () => {
+    const lines = priceBooking({ full: 3, reduced: 1, disability: 2 }, prices);
+
+    expect(bookingTotal(lines, false)).toBe(2600);
+  });
+
   it('charges nothing for children under 7', () => {
     const lines = priceBooking({ full: 3, reduced: 1, childUnder7: 2 }, prices);
 

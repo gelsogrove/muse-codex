@@ -6,12 +6,12 @@ import type { BookingStore, SavedBooking } from '../../../ports/bookingStore';
 const FIND_BY_REQUEST_ID = `
   SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total,
     guides.first_name AS "guideName"
-  FROM bookings JOIN guides ON guides.id = bookings.guide_id
+  FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE request_id = $1`;
 
 const FIND_CONFIRMED = `
   SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, guide_id AS "guideId" FROM bookings
-  WHERE status = 'confirmed' AND day BETWEEN $1 AND $2`;
+  WHERE status = 'confirmed' AND guide_id IS NOT NULL AND day BETWEEN $1 AND $2`;
 
 const CREATE = `
   INSERT INTO bookings (request_id, day, start_time, language, guide_id, contact_name, contact_email,
