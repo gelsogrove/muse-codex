@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { fetchBooking, type BookingDetail } from '../../../api/adminBookings';
+import { bookingPdf } from '../../../../../backend/src/shared/bookingPdf';
+import { saveFile } from '../../booking/saveFile';
+import shared from '../AdminPage.module.scss';
+import controls from '../controls.module.scss';
+import { UNAVAILABLE_MESSAGE } from '../messages';
+import screen from '../screen.module.scss';
+import styles from './BookingCard.module.scss';
+import { guideText, longDay } from './bookingsText';
+import { DetailBox } from './DetailBox';
+import { PaymentBox } from './PaymentBox';
+
+interface BookingCardProps {
+  id: number;
+  onBack: () => void;
+  onExpired: () => void;
+}
+
+/** One booking: the visit, who booked it, what was paid and the QR code to download. */
+export function BookingCard({ id, onBack, onExpired }: BookingCardProps) {
+  const [result, setResult] = useState<BookingDetail | 'not-found' | 'unavailable' | null>(null);
+  // Null until the PDF is asked for.
+  const [downloaded, setDownloaded] = useState<boolean | null>(null);
+
+  // The title appears with the answer, and takes the focus of the button that has left the page.
+  const focusTitle = useCallback((title: HTMLHeadingElement | null) => title?.focus(), []);
+
+  useEffect(() => {
+    async function load() {
+      const answer = await fetchBooking(id);
+      if (answer.status === 'expired') {
+        onExpired();
+      } else {
+        setResult(answer.status === 'ok' ? answer.data : answer.status);
+      }
+    }
+    void load();
+  }, [id, onExpired]);
+
+  const booking = typeof result === 'object' ? result : null;
+
+  function download({ id, day, start, language, participants, guide, code }: BookingDetail) {
+    // Removed first, so that the same message is announced again.
+    flushSync(() => setDownloaded(null));
+    try {
+      // Only the first name of the guide: the file is passed around.
+      const guideName = guide?.firstName ?? null;
+      // Always in Italian: the language of the page of the visitor is not kept.
+      const { fileName, content } = bookingPdf('it', { day, start, language, participants, guideName, code });
+      // With the number of the booking: the museum must not send the file of another one of the same day.
+      saveFile(fileName.replace(/\.pdf$/, `-${id}.pdf`), content);
+      setDownloaded(true);
+    } catch {
+      setDownloaded(false);
+    }
+  }
+
+  return (
+    <>
+      <div className={screen.header}>
+        {result !== null && (
+          <h2 className={screen.title} ref={focusTitle} tabIndex={-1}>
+            {booking ? `Prenotazione di ${booking.contact.name}` : 'Prenotazione'}
+          </h2>
+        )}
+        <button className={`${controls.secondaryButton} ${styles.back}`} type="button" onClick={onBack}>
+          ‹ Torna all’elenco
+        </button>
+      </div>
+      {/* Always there: some screen readers do not announce a region that appears already filled. */}
+      <p className={screen.status} role="status">
+        {result === null ? 'Caricamento della prenotazione…' : downloaded && 'PDF scaricato.'}
+      </p>
+      {typeof result === 'string' && (
+        <p className={shared.alert} role="alert">
+          {result === 'not-found' ? 'Prenotazione non trovata.' : UNAVAILABLE_MESSAGE}
+        </p>
+      )}
+      {booking && (
+        <>
+          <div className={styles.columns}>
+            <DetailBox
+              title="Visita"
+              details={[
+                ['Giorno', longDay(booking.day)],
+                ['Ora', booking.start],
+                ['Persone', String(booking.participants)],
+                ['Guida', guideText(booking)],
+                ['Codice', booking.code],
+              ]}
+            />
+            <DetailBox
+              title="Referente"
+              details={[
+                ['Nome', booking.contact.name],
+                ['Telefono', booking.contact.phone],
+                ['Email', booking.contact.email],
+              ]}
+            />
+          </div>
+          <PaymentBox payment={booking.payment} />
+          <div className={styles.download}>
+            <button className={controls.primaryButton} type="button" onClick={() => download(booking)}>
+              Scarica il PDF con il QR code
+            </button>
+            {downloaded === false && (
+              <p className={shared.alert} role="alert">
+                Non è stato possibile creare il PDF. Riprova.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

@@ -74,6 +74,7 @@ function setup() {
     guideStore,
     pricesAndLimitsStore,
     bookingStore,
+    bookingReader: { findByDay: jest.fn(), findById: jest.fn() },
     inTransaction: jest.fn(),
   });
   return { app, calendarStore, guideStore };

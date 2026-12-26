@@ -1,7 +1,7 @@
 import { BOOKING_CODE_PATTERN } from '../../../domain/bookingCode';
 import { LANGUAGES } from '../../../domain/guides';
 import { bookableDays, museumTime } from '../../../domain/museumTime';
-import { VISITOR_TARIFFS } from '../../../domain/pricing';
+import { TARIFFS, VISITOR_TARIFFS } from '../../../domain/pricing';
 import { MAX_ID } from './inputChecks';
 import { MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
 
@@ -330,6 +330,79 @@ const booking = {
   },
 };
 
+const people = { type: 'integer', minimum: 0 };
+
+// What the list and the detail of the administrator have in common.
+const adminVisit = {
+  id: { type: 'integer' },
+  start: time,
+  participants: { type: 'integer', minimum: 1, description: 'People in all' },
+  guide: {
+    type: 'object',
+    nullable: true,
+    description: 'null without a guide',
+    required: ['firstName', 'lastName'],
+    properties: { firstName: { type: 'string' }, lastName: { type: 'string' } },
+  },
+  language: { type: 'string', enum: [...LANGUAGES], nullable: true, description: 'null without a guide' },
+};
+
+const listedBooking = {
+  type: 'object',
+  required: ['id', 'start', 'contactName', 'participants', 'guide', 'language', 'total'],
+  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents },
+};
+
+const paymentItem = { people, price: cents, amount: cents };
+
+const payment = {
+  type: 'object',
+  required: ['status', 'paidOn', 'tickets', 'guideFee', 'total'],
+  description: 'With the prices saved in the booking; the items add up to the total. Not a tax invoice',
+  properties: {
+    status: { type: 'string', enum: ['paid'] },
+    paidOn: {
+      type: 'string',
+      format: 'date',
+      nullable: true,
+      description: 'Day of the payment in the time of Rossano; null for bookings older than its recording',
+    },
+    tickets: {
+      type: 'array',
+      description: 'The tariffs with at least one person',
+      items: {
+        type: 'object',
+        required: ['tariff', 'people', 'price', 'amount'],
+        properties: { tariff: { type: 'string', enum: [...TARIFFS] }, ...paymentItem },
+      },
+    },
+    guideFee: {
+      type: 'object',
+      nullable: true,
+      description: 'null without a guide; children under 7 are not counted',
+      required: ['people', 'price', 'amount'],
+      properties: paymentItem,
+    },
+    total: cents,
+  },
+};
+
+const bookingDetail = {
+  type: 'object',
+  required: ['id', 'day', 'start', 'participants', 'contact', 'guide', 'language', 'code', 'payment'],
+  properties: {
+    ...adminVisit,
+    day: { type: 'string', format: 'date' },
+    contact: {
+      type: 'object',
+      required: ['name', 'email', 'phone'],
+      properties: { name: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' } },
+    },
+    code: { type: 'string', pattern: BOOKING_CODE_PATTERN.source, example: '7K3M-9QXT-2BFW' },
+    payment,
+  },
+};
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: { title: 'Museum guided tours API', version: '1.0.0' },
@@ -459,6 +532,37 @@ export const openApiDocument = {
           '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
           '403': errorResponse('The user is not an administrator', 'FORBIDDEN'),
           '500': internalError,
+        },
+      },
+    },
+    '/admin/bookings': {
+      get: {
+        summary:
+          'Returns the confirmed bookings of a day, by time and then as they were made, without contacts, ' +
+          'tariffs or codes; a day closed afterwards still shows them',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'day', in: 'query', required: true, schema: { type: 'string', format: 'date' }, example: exampleDay },
+        ],
+        responses: {
+          '200': { description: 'The bookings of the day', ...jsonContent({ type: 'array', items: listedBooking }) },
+          '400': errorResponse('Missing or invalid day', 'INVALID_REQUEST'),
+          ...adminErrors,
+        },
+      },
+    },
+    '/admin/bookings/{id}': {
+      get: {
+        summary: 'Returns one confirmed booking, with its contact, code and payment',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1, maximum: MAX_ID } },
+        ],
+        responses: {
+          '200': { description: 'The booking', ...jsonContent(bookingDetail) },
+          '400': errorResponse('Invalid number', 'INVALID_REQUEST'),
+          '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
+          ...adminErrors,
         },
       },
     },

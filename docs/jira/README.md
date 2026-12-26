@@ -30,7 +30,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Amministratore | [TASK-EPIC03-TASK03](EPIC03-amministratore/TASK-EPIC03-TASK03.md) | Gestione delle guide e della disponibilità | Fatto |
 | Amministratore | [TASK-EPIC03-TASK04](EPIC03-amministratore/TASK-EPIC03-TASK04.md) | Modifica e cancellazione delle prenotazioni | Da fare |
 | Amministratore | [TASK-EPIC03-TASK05](EPIC03-amministratore/TASK-EPIC03-TASK05.md) | Prezzi e limiti | Fatto |
-| Amministratore | [TASK-EPIC03-TASK06](EPIC03-amministratore/TASK-EPIC03-TASK06.md) | Elenco e creazione delle prenotazioni | Da fare |
+| Amministratore | [TASK-EPIC03-TASK06](EPIC03-amministratore/TASK-EPIC03-TASK06.md) | Elenco e creazione delle prenotazioni | In corso |
 | Amministratore | [TASK-EPIC03-TASK07](EPIC03-amministratore/TASK-EPIC03-TASK07.md) | Statistiche | Da fare |
 | Operatore all'ingresso | [TASK-EPIC04-TASK01](EPIC04-operatore-ingresso/TASK-EPIC04-TASK01.md) | Accesso dell'operatore | Da fare |
 | Operatore all'ingresso | [TASK-EPIC04-TASK02](EPIC04-operatore-ingresso/TASK-EPIC04-TASK02.md) | Verifica dell'ingresso dal telefono | Da fare |

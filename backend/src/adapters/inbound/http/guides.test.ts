@@ -8,7 +8,7 @@ import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
 // Never used by these tests.
-const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, inTransaction: jest.fn() };
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn() }, inTransaction: jest.fn() };
 
 let log: jest.SpyInstance;
 let info: jest.SpyInstance;

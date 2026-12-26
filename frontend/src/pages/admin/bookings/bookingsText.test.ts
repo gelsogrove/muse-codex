@@ -1,0 +1,75 @@
+import { daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum } from './bookingsText';
+import { annaRow, paoloRow } from './testData';
+
+describe('todayAtMuseum', () => {
+  it.each([
+    ['2027-01-11T22:59:00Z', '2027-01-11'],
+    ['2027-01-11T23:00:00Z', '2027-01-12'],
+    // Summer time: two hours ahead.
+    ['2027-07-11T22:00:00Z', '2027-07-12'],
+  ])('at %s is %s', (now, day) => {
+    expect(todayAtMuseum(new Date(now))).toBe(day);
+  });
+});
+
+describe('shiftDay', () => {
+  it.each([
+    ['2027-01-31', 1, '2027-02-01'],
+    ['2027-01-01', -1, '2026-12-31'],
+    ['2027-03-28', 1, '2027-03-29'],
+  ])('moves %s by %i to %s', (day, step, expected) => {
+    expect(shiftDay(day, step)).toBe(expected);
+  });
+});
+
+describe('isWholeDay', () => {
+  it.each(['', '0002-01-12', '0020-01-12', '0202-01-12'])('is false for «%s», still being written', (value) => {
+    expect(isWholeDay(value)).toBe(false);
+  });
+
+  it('is true for a day with a year of four digits', () => {
+    expect(isWholeDay('2027-01-12')).toBe(true);
+  });
+});
+
+describe('texts', () => {
+  it('writes the day of the list with its weekday', () => {
+    expect(longDay('2027-01-12')).toBe('Martedì 12 gennaio 2027');
+  });
+
+  it('writes the day of the payment', () => {
+    expect(paymentDay('2026-12-26')).toBe('26 dicembre 2026');
+  });
+
+  it('writes the guide with the language of the visit, or that there is none', () => {
+    expect([guideText(annaRow), guideText(paoloRow)]).toEqual(['Maria Rossi · Italiano', 'Senza guida']);
+  });
+
+  it('counts one person and more people', () => {
+    expect([peopleText(1), peopleText(12)]).toEqual(['1 persona', '12 persone']);
+  });
+
+  it('counts the bookings and the people of the day', () => {
+    expect(daySummary('2027-01-12', [annaRow, paoloRow])).toBe(
+      'Martedì 12 gennaio 2027 · 2 prenotazioni, 6 persone',
+    );
+    expect(daySummary('2027-01-12', [{ ...annaRow, participants: 1 }])).toBe(
+      'Martedì 12 gennaio 2027 · 1 prenotazione, 1 persona',
+    );
+  });
+
+  it('writes only the day when it has no booking', () => {
+    expect(daySummary('2027-01-12', [])).toBe('Martedì 12 gennaio 2027');
+  });
+});
+
+describe('peoplePerStart', () => {
+  it('adds up the people of each start, in the order of the list', () => {
+    const rows = [annaRow, { ...paoloRow, start: '10:00' }, paoloRow];
+
+    expect(peoplePerStart(rows)).toEqual([
+      { start: '10:00', people: 6 },
+      { start: '11:30', people: 2 },
+    ]);
+  });
+});

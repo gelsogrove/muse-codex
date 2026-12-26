@@ -6,7 +6,7 @@ import type { GuideStore } from '../../../ports/guideStore';
 import { createApp } from './app';
 
 // Never used by these tests.
-const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, inTransaction: jest.fn() };
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn() }, inTransaction: jest.fn() };
 
 const reachableDatabase: DatabasePing = { ping: async () => {} };
 
