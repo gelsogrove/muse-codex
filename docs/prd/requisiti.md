@@ -23,7 +23,7 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - I dati personali dei visitatori si eliminano 12 mesi dopo la visita.
 - Nel numero di partecipanti contano tutte le tariffe, anche quelle gratuite. Il massimo vale per ogni prenotazione; il minimo solo per chi prende la guida. Un gruppo di 0 persone è sempre rifiutato, anche con la conferma dell'amministratore.
 - Il totale di una prenotazione è la somma dei biglietti e, solo se il gruppo ha scelto una guida, della quota guida.
-- L'amministratore vede, per ogni prenotazione, quanto ha pagato chi ha prenotato: i biglietti per tariffa, la quota guida se c'è, il totale e la data del pagamento.
+- L'amministratore vede, per ogni prenotazione, quanto ha pagato chi ha prenotato: i biglietti per tariffa, la quota guida se c'è, il totale e la data del pagamento, che manca solo per le prenotazioni fatte prima che il sistema la salvasse. Telefono, email e tariffe li vede aprendo la singola prenotazione, non nell'elenco.
 - Una prenotazione creata dall'amministratore risulta pagata, come quelle dei visitatori. È lui a scaricare il PDF con il QR code e a darlo al gruppo.
 - Nemmeno l'amministratore può creare o spostare una prenotazione in un giorno già passato.
 - Se l'amministratore modifica una prenotazione, valgono i prezzi fissati quando è stata fatta e i limiti di partecipanti attuali. Se il totale cambia, in questa prima versione il sistema mostra solo la differenza, senza rimborsi né incassi.

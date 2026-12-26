@@ -1,0 +1,13 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: $space-field;
+}
+
+// After the reset of the header cells of the common table.
+tfoot .total {
+  border-bottom: 0;
+  font-weight: $font-weight-strong;
+}

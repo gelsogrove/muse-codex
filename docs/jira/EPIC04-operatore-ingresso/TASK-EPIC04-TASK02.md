@@ -9,6 +9,7 @@
 - Registrare l'ingresso e impedire un secondo ingresso con lo stesso codice.
 - Indicare il motivo quando l'ingresso è negato: codice già usato, prenotazione di un altro giorno o di un altro orario, cancellata o non riconosciuta.
 - Rendere l'interfaccia utilizzabile dal telefono del browser.
+- Aggiungere la colonna «Ingresso» all'elenco delle prenotazioni dell'amministratore (TASK-EPIC03-TASK06): da fare o entrato.
 
 **Criteri di accettazione**
 - Lo stesso QR code, scansionato due volte, consente un solo ingresso, anche se le due scansioni arrivano insieme.

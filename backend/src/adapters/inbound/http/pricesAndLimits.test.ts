@@ -53,6 +53,7 @@ function setup(role: Role = 'admin') {
     guideStore,
     pricesAndLimitsStore: store,
     bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() },
+    bookingReader: { findByDay: jest.fn(), findById: jest.fn() },
     inTransaction: jest.fn(),
   });
   return { app, store };
