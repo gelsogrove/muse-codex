@@ -25,4 +25,4 @@
 - Il totale è calcolato dal server con i prezzi attuali.
 - L'amministratore può usare tutte le tariffe, compresa quella per le scuole, che i visitatori non vedono.
 - La prenotazione creata risulta pagata, ha la guida scelta, se c'è, e un QR code che l'amministratore può scaricare in PDF.
-- Senza accesso da amministratore il server rifiuta l'elenco, il pagamento, la creazione e lo scaricamento del PDF.
+- Senza accesso da amministratore il server rifiuta l'elenco, il pagamento, la creazione e i dati per creare il PDF, che nasce nel browser come quello del visitatore.

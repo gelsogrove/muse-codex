@@ -19,11 +19,12 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Visitatore | [TASK-EPIC02-TASK01](EPIC02-visitatore/TASK-EPIC02-TASK01.md) | Limiti dei partecipanti per gruppo | Fatto |
 | Visitatore | [TASK-EPIC02-TASK02](EPIC02-visitatore/TASK-EPIC02-TASK02.md) | Calcolo del totale della prenotazione | Fatto |
 | Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | In corso |
-| Visitatore | [TASK-EPIC02-TASK04](EPIC02-visitatore/TASK-EPIC02-TASK04.md) | QR code e riepilogo | Da fare |
+| Visitatore | [TASK-EPIC02-TASK04](EPIC02-visitatore/TASK-EPIC02-TASK04.md) | QR code e riepilogo | Fatto |
 | Visitatore | [TASK-EPIC02-TASK05](EPIC02-visitatore/TASK-EPIC02-TASK05.md) | Interfaccia visitatore responsive e multilingua | In corso |
 | Visitatore | [TASK-EPIC02-TASK06](EPIC02-visitatore/TASK-EPIC02-TASK06.md) | Eliminazione dei dati personali dopo 12 mesi | Da fare |
 | Visitatore | [TASK-EPIC02-TASK07](EPIC02-visitatore/TASK-EPIC02-TASK07.md) | Guida facoltativa e scelta della guida | Fatto |
 | Visitatore | [TASK-EPIC02-TASK08](EPIC02-visitatore/TASK-EPIC02-TASK08.md) | Capienza per slot | Da fare |
+| Visitatore | [TASK-EPIC02-TASK09](EPIC02-visitatore/TASK-EPIC02-TASK09.md) | Email di conferma con il QR code | Da fare |
 | Amministratore | [TASK-EPIC03-TASK01](EPIC03-amministratore/TASK-EPIC03-TASK01.md) | Accesso dell'amministratore | Fatto |
 | Amministratore | [TASK-EPIC03-TASK02](EPIC03-amministratore/TASK-EPIC03-TASK02.md) | Calendario delle visite | Fatto |
 | Amministratore | [TASK-EPIC03-TASK03](EPIC03-amministratore/TASK-EPIC03-TASK03.md) | Gestione delle guide e della disponibilità | Fatto |

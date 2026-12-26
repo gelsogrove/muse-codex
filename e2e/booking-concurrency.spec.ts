@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
-import { expect, test as base } from './fixtures';
+import { CODE, expect, test as base } from './fixtures';
 
 interface OpenSlot {
   language: string;
@@ -142,7 +142,10 @@ test('one request sent five times together books one visit and takes one guide',
     participants: 4,
     total: sent.total,
     guideName: 'Prova',
+    // All five have the code of the one booking.
+    code: answers[0].body.code,
   };
+  expect(made.code).toMatch(CODE);
   // One created it now: the other four find it already made.
   expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 200, 200, 201]);
   expect(answers.map(({ body }) => body)).toEqual(Array(5).fill(made));
@@ -165,6 +168,10 @@ test('two visits without a guide at the same time are both booked', async ({ req
   expect(answers.map(({ body }) => body)).toEqual(
     Array(2).fill(expect.objectContaining({ language: null, guideName: null, total: booking().total })),
   );
+  const [code, otherCode] = answers.map(({ body }) => body.code);
+  expect(code).toMatch(CODE);
+  expect(otherCode).toMatch(CODE);
+  expect(otherCode).not.toBe(code);
   // Nobody has taken the guide.
   expect(await guidesAt(request, slot)).toContain(slot.guides[0]);
 });

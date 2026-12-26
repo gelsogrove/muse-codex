@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, nextMonthDay, openCalendar, test as base } from './fixtures';
+import jsQR from 'jsqr';
+import { CODE, expect, nextMonthDay, openCalendar, test as base } from './fixtures';
 
 // A trace of a failed test would keep the password and the session cookie of the test administrator.
 base.use({ trace: 'off', locale: 'it-IT' });
@@ -20,6 +22,26 @@ const reduced = (page: Page) => page.getByRole('textbox', { name: 'Ridotto', exa
 const openReduced = (page: Page) => press(page, 'Altre tariffe');
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
+/** The code of the booking, written below its QR code. */
+const bookingCode = (page: Page) => page.getByText(CODE);
+
+/** What a reader finds in the QR code as it is seen on the screen. The browser opens the picture. */
+async function readQrCode(page: Page) {
+  const picture = await page.getByRole('img', { name: 'QR code della prenotazione' }).screenshot({ scale: 'css' });
+  const { pixels, width, height } = await page.evaluate(async (source) => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    return { pixels: Array.from(data), width: image.width, height: image.height };
+  }, `data:image/png;base64,${picture.toString('base64')}`);
+  return jsQR(new Uint8ClampedArray(pixels), width, height)?.data;
+}
 
 const guideChoice = (page: Page, { name, language }: { name: string; language: string }) =>
   page.getByRole('radio', { name: `${name} Visita in ${language}` });
@@ -38,14 +60,17 @@ async function goOn(page: Page) {
   await expect(title(page, 'Chi partecipa?')).toBeFocused();
 }
 
+/** The day booked, as sent to the server. */
 async function payAsVisitor(page: Page) {
   await press(page, 'Continua');
   await expect(title(page, 'I suoi dati')).toBeFocused();
-  await page.getByLabel('Nome e cognome').fill('Visitatore Prova');
+  // Unlike any other word of the confirmation: the PDF is searched for them.
+  await page.getByLabel('Nome e cognome').fill('Referente Fittizio');
   await page.getByLabel('Email').fill('visitatore@example.com');
   await page.getByLabel('Telefono').fill('+39 000 0000000');
-  await press(page, 'Paga e conferma');
+  const [request] = await Promise.all([page.waitForRequest('**/api/bookings'), press(page, 'Paga e conferma')]);
   await expect(title(page, 'Prenotazione confermata')).toBeVisible();
+  return (request.postDataJSON() as { day: string }).day;
 }
 
 booking('the visitor books a guide, who is then no longer free at that time', async ({ page, guide, guideWeekday }) => {
@@ -57,14 +82,30 @@ booking('the visitor books a guide, who is then no longer free at that time', as
   await reduced(page).fill('4');
   await expect(page.getByRole('main')).toContainText(/Guida · 4 × 5\s€/);
   await expect(page.getByRole('main')).toContainText(/Totale · 4 persone\s*40\s€\s*IVA inclusa/);
-  await payAsVisitor(page);
+  const day = await payAsVisitor(page);
 
   await expect(page.getByRole('main')).toContainText(/Totale pagato\s*40\s€ · IVA inclusa/);
   // The visitor sees the first name of the guide only.
   // With the language of the visit after the name, written with a capital letter.
   const language = guide.language.charAt(0).toUpperCase() + guide.language.slice(1);
   await expect(page.getByRole('main')).toContainText(new RegExp(`Guida\\s*${guide.name} \\(${language}\\)`));
-  await expect(page.getByRole('main')).not.toContainText('E2E-');
+  // The surname as the fixture makes it: the random code could hold "E2E-" by chance.
+  await expect(page.getByRole('main')).not.toContainText(/E2E-[0-9a-f]{8}/);
+
+  await expect(bookingCode(page)).toBeVisible();
+  const code = await bookingCode(page).innerText();
+  expect(await readQrCode(page)).toBe(code);
+
+  const [download] = await Promise.all([page.waitForEvent('download'), press(page, 'Scarica il QR code in PDF')]);
+  expect(download.suggestedFilename()).toBe(`museo-codex-${day}.pdf`);
+  // One character for each byte, as the texts are written in the file.
+  const pdf = await readFile(await download.path(), 'latin1');
+  expect(pdf.startsWith('%PDF-')).toBe(true);
+  expect(pdf).toContain(`(${code}) Tj`);
+  // Nothing of who books, and no total: \x80 is the euro sign in the file.
+  for (const absent of ['Referente', 'Fittizio', 'visitatore@example.com', '000 0000000', 'Totale', '\x80']) {
+    expect(pdf).not.toContain(absent);
+  }
 
   // The time can still be booked: the guide is not there any more.
   await chooseTime(page, guideWeekday);
@@ -85,6 +126,7 @@ base('the visitor books the tickets only, without a guide', async ({ page }) => 
   await payAsVisitor(page);
 
   await expect(page.getByRole('main')).toContainText(/Guida\s*Senza guida\s*Persone/);
+  await expect(bookingCode(page)).toBeVisible();
   await expect(page.getByRole('main')).toContainText(/Totale pagato\s*10\s€ · IVA inclusa/);
 });
 

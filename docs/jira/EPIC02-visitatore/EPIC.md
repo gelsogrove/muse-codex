@@ -2,7 +2,7 @@
 
 ## Descrizione
 
-Tutto quello che fa il visitatore. Dice chi prenota: una scuola o un gruppo numeroso vede solo i contatti del museo. Sceglie dal calendario uno slot e, se vuole, una guida con la lingua della visita, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e, se ha scelto una guida, il suo nome. Non servono un account né email. I suoi dati personali si eliminano 12 mesi dopo la visita.
+Tutto quello che fa il visitatore. Dice chi prenota: una scuola o un gruppo numeroso vede solo i contatti del museo. Sceglie dal calendario uno slot e, se vuole, una guida con la lingua della visita, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e, se ha scelto una guida, il suo nome, e per email il PDF con il QR code. Non serve un account. I suoi dati personali si eliminano 12 mesi dopo la visita.
 
 ## Obiettivo
 
@@ -18,6 +18,7 @@ Un visitatore completa da solo la prenotazione, dal proprio dispositivo e nella 
 - [TASK-EPIC02-TASK06](TASK-EPIC02-TASK06.md): Eliminazione dei dati personali dopo 12 mesi
 - [TASK-EPIC02-TASK07](TASK-EPIC02-TASK07.md): Guida facoltativa e scelta della guida
 - [TASK-EPIC02-TASK08](TASK-EPIC02-TASK08.md): Capienza per slot
+- [TASK-EPIC02-TASK09](TASK-EPIC02-TASK09.md): Email di conferma con il QR code
 
 ## Dipendenze
 
@@ -25,7 +26,7 @@ EPIC01. Per prenotare uno slot servono il calendario e le guide di EPIC03.
 
 ## Fuori ambito
 
-Pagamento reale, account del visitatore, modifica o annullamento da parte del visitatore, email di conferma.
+Pagamento reale, account del visitatore, modifica o annullamento da parte del visitatore.
 
 ## Quando è completa
 

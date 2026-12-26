@@ -1,17 +1,43 @@
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Booking } from '../../api/bookings';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { bookingPdf } from './bookingPdf';
 import styles from './Confirmation.module.scss';
 import { Contacts } from './Contacts';
 import { DetailList } from './DetailList';
+import { QrCode } from './QrCode';
+import { saveFile } from './saveFile';
 import shared from './steps.module.scss';
 import { useFocusOnMount } from './useFocusOnMount';
 import { visitDetails } from './visitDetails';
 import { money } from './visitText';
 
+interface ConfirmationProps {
+  booking: Booking;
+  /** Only when the visitor is told to contact the museum: otherwise the contacts are in the PDF. */
+  contacts: boolean;
+}
+
 /** What the server has booked. */
-export function Confirmation({ booking }: { booking: Booking }) {
+export function Confirmation({ booking, contacts }: ConfirmationProps) {
   const { language, t } = useLanguage();
   const heading = useFocusOnMount<HTMLHeadingElement>(true);
+  // Null until the PDF is asked for.
+  const [downloaded, setDownloaded] = useState<boolean | null>(null);
+
+  function download() {
+    // Removed first, so that the same message is announced again.
+    flushSync(() => setDownloaded(null));
+    try {
+      const { fileName, content } = bookingPdf(language, booking);
+      saveFile(fileName, content, 'application/pdf');
+      setDownloaded(true);
+    } catch {
+      setDownloaded(false);
+    }
+  }
+
   return (
     <div className={shared.step}>
       <div className={styles.header}>
@@ -23,6 +49,8 @@ export function Confirmation({ booking }: { booking: Booking }) {
         </h1>
       </div>
       <div className={styles.card}>
+        <QrCode value={booking.code} label={t('confirmation.qrCode')} />
+        <p className={styles.code}>{booking.code}</p>
         <DetailList
           details={[
             ...visitDetails(language, {
@@ -36,8 +64,22 @@ export function Confirmation({ booking }: { booking: Booking }) {
           ]}
         />
       </div>
+      <div className={shared.actions}>
+        <button type="button" className={shared.primary} onClick={download}>
+          {t('confirmation.download')}
+        </button>
+        <p className={shared.status} role="status">
+          {downloaded && t('confirmation.downloaded')}
+        </p>
+        {downloaded === false && (
+          <p className={shared.alert} role="alert">
+            {t('confirmation.downloadFailed')}
+          </p>
+        )}
+      </div>
+      <p className={shared.text}>{t('confirmation.show')}</p>
       <p className={shared.text}>{t('confirmation.noEmail')}</p>
-      <Contacts title={t('confirmation.changes')} />
+      {contacts && <Contacts title={t('confirmation.changes')} />}
     </div>
   );
 }

@@ -1,0 +1,16 @@
+@use '../../styles/abstracts/variables' as *;
+
+.qr {
+  display: block;
+  width: 100%;
+  max-width: $qr-size;
+  margin: 0 auto;
+}
+
+.light {
+  fill: $color-surface;
+}
+
+.dark {
+  fill: $color-text;
+}

@@ -95,7 +95,12 @@ const en = {
   'payment.rejected': 'The booking was not accepted. Please check your details and try again.',
   'confirmation.title': 'Booking confirmed',
   'confirmation.changes': 'To change or cancel, contact the museum',
-  'confirmation.noEmail': 'No email will be sent: please make a note of the day and time of your visit.',
+  'confirmation.qrCode': 'QR code of your booking',
+  'confirmation.download': 'Download the QR code as a PDF',
+  'confirmation.show': 'Show the QR code at the entrance.',
+  'confirmation.noEmail': 'Download it now: no email will be sent.',
+  'confirmation.downloaded': 'If you cannot find the PDF, take a photo of the QR code: that is enough at the entrance.',
+  'confirmation.downloadFailed': 'The PDF could not be created. Take a photo of the QR code: that is enough at the entrance.',
   'confirmation.changesNotIncluded': 'Your booking had already been made: the changes you made after first sending it are not included. To change it, contact the museum.',
 };
 

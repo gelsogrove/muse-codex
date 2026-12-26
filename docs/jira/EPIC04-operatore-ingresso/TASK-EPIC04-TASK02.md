@@ -11,10 +11,16 @@
 - Rendere l'interfaccia utilizzabile dal telefono del browser.
 
 **Criteri di accettazione**
-- Lo stesso QR code, scansionato due volte, consente un solo ingresso.
+- Lo stesso QR code, scansionato due volte, consente un solo ingresso, anche se le due scansioni arrivano insieme.
+- Il codice scritto a mano vale anche in minuscolo o senza trattini; O vale come 0, I e L come 1.
+- Solo un operatore autenticato può verificare un codice.
+- Il codice, che vale come un biglietto, non compare nei log né negli indirizzi delle pagine.
 - Un codice di un altro giorno viene rifiutato con il motivo "prenotazione di un altro giorno".
 - Un gruppo delle 10:00 entra alle 9:30, ma non alle 9:29.
 - Un codice delle 15:00 presentato alle 10:00 dello stesso giorno viene rifiutato con il motivo "prenotazione di un altro orario". Lo stesso vale per una visita già terminata.
 - Un codice di una prenotazione cancellata viene rifiutato con il motivo corrispondente.
 - L'interfaccia dell'operatore è in italiano.
 - L'interfaccia dell'operatore funziona su uno schermo da telefono senza scorrimento orizzontale.
+
+**Da decidere nell'analisi**
+- Dopo troppi codici sbagliati l'operatore deve aspettare, come per l'accesso?

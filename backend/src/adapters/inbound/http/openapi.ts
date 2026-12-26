@@ -1,3 +1,4 @@
+import { BOOKING_CODE_PATTERN } from '../../../domain/bookingCode';
 import { LANGUAGES } from '../../../domain/guides';
 import { bookableDays, museumTime } from '../../../domain/museumTime';
 import { VISITOR_TARIFFS } from '../../../domain/pricing';
@@ -306,7 +307,7 @@ const bookingRequest = {
 
 const booking = {
   type: 'object',
-  required: ['day', 'start', 'language', 'participants', 'total', 'guideName'],
+  required: ['day', 'start', 'language', 'participants', 'total', 'guideName', 'code'],
   properties: {
     day: { type: 'string', format: 'date' },
     start: time,
@@ -314,6 +315,12 @@ const booking = {
     participants: { type: 'integer', minimum: 1, description: 'People in all' },
     total: cents,
     guideName: { type: 'string', nullable: true, description: 'First name only; null without a guide' },
+    code: {
+      type: 'string',
+      pattern: BOOKING_CODE_PATTERN.source,
+      description: 'The content of the QR code, as good as a ticket; the same for the same requestId',
+      example: '7K3M-9QXT-2BFW',
+    },
   },
 };
 

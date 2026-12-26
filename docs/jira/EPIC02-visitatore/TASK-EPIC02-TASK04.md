@@ -1,23 +1,24 @@
 # TASK-EPIC02-TASK04: QR code e riepilogo
 
-**Stato**: Da fare
+**Stato**: Fatto
 
-**Descrizione**: dopo la prenotazione il visitatore vede a video un riepilogo con un QR code univoco e, se ha scelto una guida, il suo nome. Non arriva nessuna email.
+**Descrizione**: dopo la prenotazione il visitatore vede a video un riepilogo con un QR code univoco e, se ha scelto una guida, il suo nome. L'email con il PDF è in TASK-EPIC02-TASK09.
 
-La conferma di oggi (TASK-EPIC02-TASK03) mostra già giorno, ora, guida, persone, totale e contatti del museo. Mancano il codice, il QR code e il PDF.
+Il server dà a ogni prenotazione un codice casuale, che si può anche scrivere a mano, per esempio `7K3M-9QXT-2BFW`. Il QR code contiene solo quel codice. Il PDF si crea nel browser, nella lingua della pagina.
 
 **Sotto-task**
 - Generare un QR code univoco per prenotazione.
 - Mostrare il riepilogo con il codice, lo slot, il totale e, se c'è, il nome della guida.
 - Permettere di scaricare il QR code in PDF dal riepilogo.
-- Ricordare di scaricare il QR code, perché non arriva nessuna email, al posto della frase di oggi che invita ad annotare giorno e ora. Mostrare i contatti del museo.
-- Non inviare nessuna email.
+- Ricordare di scaricare il QR code, al posto della frase che invitava ad annotare giorno e ora.
+- Scrivere i contatti del museo nel PDF, per modificare o annullare, e non più nella pagina.
 
 **Criteri di accettazione**
 - Due prenotazioni non hanno mai lo stesso QR code.
 - Il codice è casuale: da un codice non si può ricavare quello di un'altra prenotazione.
-- Il PDF non contiene email, telefono né il dettaglio delle tariffe.
+- Il PDF contiene museo con i suoi contatti, giorno, ora, persone, guida se c'è, QR code e codice. Non contiene nome, email e telefono del referente, né il dettaglio delle tariffe, né il totale, che può rivelare una disabilità.
+- Un lettore di QR code legge dal QR a video e da quello nel PDF lo stesso codice scritto sotto.
+- La stessa richiesta inviata due volte restituisce lo stesso codice.
 - Il riepilogo mostra codice, data, orario, totale e, se c'è, il nome della guida.
 - Dal riepilogo il visitatore può scaricare il QR code in PDF.
-- Il riepilogo ricorda di scaricare il QR code e mostra telefoni ed email del museo.
-- Nessuna email viene inviata in nessun passaggio della prenotazione.
+- Il riepilogo ricorda di scaricare il QR code. I telefoni e l'email del museo sono nel PDF, non nella pagina.

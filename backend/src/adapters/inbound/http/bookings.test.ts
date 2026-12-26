@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import request from 'supertest';
+import { BOOKING_CODE_PATTERN } from '../../../domain/bookingCode';
 import { INITIAL_CALENDAR } from '../../../domain/calendar';
 import { createPostgresBookingStore } from '../../outbound/postgres/postgresBookingStore';
 import { createPostgresTransaction } from '../../outbound/postgres/postgresTransaction';
@@ -91,12 +92,13 @@ describe('POST /bookings', () => {
       participants: 4,
       total: 4100,
       guideName: 'Maria',
+      code: expect.stringMatching(BOOKING_CODE_PATTERN),
     });
   });
 
   it('answers 200 with the booking already made when the same request comes again', async () => {
     const lines = [{ tariff: 'full', participants: 4, ticketPrice: 600, guideFee: 500 }];
-    const made = { day: '2027-01-13', start: '10:00', language: 'it', lines, total: 4400, guideName: 'Luca' };
+    const made = { day: '2027-01-13', start: '10:00', language: 'it', lines, total: 4400, guideName: 'Luca', code: '7K3M-9QXT-2BFW' };
     const { app, inserted } = setup(undefined, [made]);
 
     const response = await post(app, valid);
@@ -109,6 +111,7 @@ describe('POST /bookings', () => {
       participants: 4,
       total: 4400,
       guideName: 'Luca',
+      code: '7K3M-9QXT-2BFW',
     });
     expect(inserted()).toBeUndefined();
   });
@@ -144,6 +147,7 @@ describe('POST /bookings', () => {
       participants: 4,
       total: 2100,
       guideName: null,
+      code: expect.stringMatching(BOOKING_CODE_PATTERN),
     });
     expect(inserted()?.slice(3, 5)).toEqual([null, null]);
   });
@@ -251,6 +255,35 @@ describe('POST /bookings', () => {
     expect(response.body).toEqual({ code: 'INTERNAL_ERROR' });
     expect(logged()).toContain('22P02');
     PERSONAL.forEach((value) => expect(logged()).not.toContain(value));
+  });
+
+  it('documents the code as always there, in its format, with an example that respects it', () => {
+    const { responses } = openApiDocument.paths['/bookings'].post;
+    const { schema } = responses['201'].content['application/json'];
+    const code = (schema as unknown as { properties: { code: { pattern: string; example: string } } }).properties.code;
+
+    expect(schema).toHaveProperty('required', expect.arrayContaining(['code']));
+    expect(code.pattern).toBe(BOOKING_CODE_PATTERN.source);
+    expect(code.example).toMatch(BOOKING_CODE_PATTERN);
+  });
+
+  it('keeps the code out of the log and of the answer when the database quotes it', async () => {
+    const { app, inserted } = setup(() =>
+      Promise.reject(
+        Object.assign(new Error(`Key (code)=(7K3M-9QXT-2BFW) already exists.`), {
+          code: '23505',
+          constraint: 'bookings_code_key',
+        }),
+      ),
+    );
+
+    const response = await post(app, valid);
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({ code: 'INTERNAL_ERROR' });
+    expect(inserted()?.at(-1)).toEqual(expect.stringMatching(BOOKING_CODE_PATTERN));
+    expect(logged()).toContain('bookings_code_key');
+    expect(logged()).not.toContain('7K3M-9QXT-2BFW');
   });
 
   it('documents the tariffs of the visitors only, in the request and in the price list', () => {
