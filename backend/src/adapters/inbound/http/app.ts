@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
+import { createEmailLimits } from '../../../domain/emailLimits';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
 import {
   BookingNotFound,
@@ -82,6 +83,8 @@ export function createApp(dependencies: AppDependencies) {
   const { bookingStore, bookingReader, inTransaction, mailer } = dependencies;
   const app = express();
   app.disable('x-powered-by');
+  // One count of the emails, whoever books.
+  const mail = mailer && { mailer, allow: createEmailLimits() };
 
   app.get('/health', async (_request, response) => {
     const health = await checkHealth(database);
@@ -98,11 +101,21 @@ export function createApp(dependencies: AppDependencies) {
     }),
   );
   app.use('/tariffs', createTariffsRouter(pricesAndLimitsStore));
-  app.use('/bookings', createBookingsRouter(inTransaction, bookingStore, mailer));
+  app.use('/bookings', createBookingsRouter(inTransaction, bookingStore, mail));
   app.use('/session', createSessionRouter(accessStore));
   app.use(
     '/admin',
-    createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore, bookingReader),
+    createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore, {
+      reader: bookingReader,
+      stores: {
+        calendar: calendarStore,
+        guides: guideStore,
+        bookings: bookingStore,
+        pricesAndLimits: pricesAndLimitsStore,
+      },
+      inTransaction,
+      mail,
+    }),
   );
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));

@@ -24,7 +24,7 @@ EPIC01. La gestione delle prenotazioni richiede quelle create in EPIC02.
 
 ## Fuori ambito
 
-Uso dell'area amministrativa da telefono o in altre lingue, rimborsi e incassi reali, avvisi automatici al visitatore.
+Uso dell'area amministrativa da telefono o in altre lingue, rimborsi e incassi reali, avvisi automatici al visitatore quando la sua prenotazione cambia.
 
 ## Quando è completa
 

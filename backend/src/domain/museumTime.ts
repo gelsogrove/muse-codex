@@ -30,3 +30,8 @@ export function bookableDays(today: string): string[] {
   }
   return days;
 }
+
+/** No day gone by. The window of three months is for the visitors only: the administrator has no limit. */
+export function canBeBooked(day: string, today: string, byAdmin: boolean): boolean {
+  return byAdmin ? day >= today : bookableDays(today).includes(day);
+}

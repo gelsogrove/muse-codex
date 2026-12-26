@@ -1,0 +1,29 @@
+@use '../../../styles/abstracts/variables' as *;
+
+// The long names wrap.
+.table {
+  white-space: normal;
+
+  thead th,
+  td {
+    white-space: nowrap;
+  }
+}
+
+.count {
+  width: $number-field-width;
+  padding: 0 $space-cell;
+  text-align: right;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-element;
+  margin: 0;
+}
+
+.total {
+  font-size: $font-size-total;
+  font-weight: $font-weight-strong;
+}

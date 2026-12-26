@@ -41,6 +41,7 @@ function setup(role: Role = 'admin') {
   const reader: jest.Mocked<BookingReader> = {
     findByDay: jest.fn().mockResolvedValue([row]),
     findById: jest.fn(async (id) => (id === detail.id ? detail : undefined)),
+    findIdByRequestId: jest.fn(),
   };
   const accessStore: AccessStore = {
     countLoginAttempt: jest.fn(),

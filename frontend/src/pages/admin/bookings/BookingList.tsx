@@ -21,10 +21,11 @@ interface BookingListProps {
   onType: (value: string) => void;
   onTypingEnd: () => void;
   onOpen: (id: number) => void;
+  onNew: () => void;
 }
 
 export function BookingList(props: BookingListProps) {
-  const { day, typed, rows, unavailable, titleRef, onShow, onType, onTypingEnd, onOpen } = props;
+  const { day, typed, rows, unavailable, titleRef, onShow, onType, onTypingEnd, onOpen, onNew } = props;
   const dayId = useId();
   const loading = !rows && !unavailable;
 
@@ -34,6 +35,9 @@ export function BookingList(props: BookingListProps) {
         <h2 className={screen.title} ref={titleRef} tabIndex={-1}>
           Prenotazioni
         </h2>
+        <button className={controls.primaryButton} type="button" onClick={onNew}>
+          + Nuova prenotazione
+        </button>
       </div>
       <div className={controls.row}>
         <button

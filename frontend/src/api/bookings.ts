@@ -41,27 +41,37 @@ const REFUSALS = ['SLOT_NOT_AVAILABLE', 'GUIDE_NOT_AVAILABLE', 'TOTAL_CHANGED', 
 // The format of the server: without I, L, O and U, easy to mistake or to make rude words with.
 const CODE = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/;
 
+export type Refusal = (typeof REFUSALS)[number] | 'rejected' | 'unknown';
+
+/** 'unknown': the booking may have been made. */
+export type BookingAnswer<T> = { status: 'ok'; body: T; alreadyMade: boolean } | { status: Refusal };
+
+/** What the answer to a request of booking says about whether the booking exists. */
+export async function readBookingAnswer<T>(response: Response, isMade: (body: T) => boolean): Promise<BookingAnswer<T>> {
+  // Only these say that no booking exists with this id.
+  if (!response.ok && response.status !== 400 && response.status !== 409) {
+    return { status: 'unknown' };
+  }
+  // A refusal has its reason in 'code', a booking what was made.
+  const body = (await response.json()) as T & { code?: string };
+  if (response.ok) {
+    return isMade(body) ? { status: 'ok', body, alreadyMade: response.status === 200 } : { status: 'unknown' };
+  }
+  return { status: REFUSALS.find((code) => code === body.code) ?? 'rejected' };
+}
+
 export type BookingResult =
   /** 'alreadyMade': made by an earlier request with the same id, maybe with other data. */
   | { status: 'ok'; booking: Booking; alreadyMade: boolean }
-  /** 'unknown': the booking may have been made. */
-  | { status: (typeof REFUSALS)[number] | 'rejected' | 'unknown' };
+  | { status: Refusal };
 
 export async function createBooking(request: BookingRequest): Promise<BookingResult> {
   try {
-    const response = await send('POST', '/api/bookings', request);
-    // Only these say that no booking exists with this id.
-    if (!response.ok && response.status !== 400 && response.status !== 409) {
-      return { status: 'unknown' };
-    }
-    // A refusal has its reason in 'code', a booking the code to show.
-    const body = (await response.json()) as Booking;
-    if (response.ok) {
-      return typeof body.day === 'string' && CODE.test(body.code)
-        ? { status: 'ok', booking: body, alreadyMade: response.status === 200 }
-        : { status: 'unknown' };
-    }
-    return { status: REFUSALS.find((code) => code === body.code) ?? 'rejected' };
+    const answer = await readBookingAnswer<Booking>(
+      await send('POST', '/api/bookings', request),
+      (body) => typeof body.day === 'string' && CODE.test(body.code),
+    );
+    return answer.status === 'ok' ? { status: 'ok', booking: answer.body, alreadyMade: answer.alreadyMade } : answer;
   } catch {
     return { status: 'unknown' };
   }

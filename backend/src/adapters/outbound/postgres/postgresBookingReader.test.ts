@@ -46,3 +46,19 @@ describe('PostgreSQL booking reader', () => {
     await expect(fakePool().reader.findById(999)).resolves.toBeUndefined();
   });
 });
+
+describe('PostgreSQL booking reader, the number of a request', () => {
+  const requestId = '0b9f4c2e-6a1d-4f3b-9c8e-2d5a7b1e4f60';
+
+  it('reads the number only', async () => {
+    const { reader, query } = fakePool([{ id: 43 }]);
+
+    await expect(reader.findIdByRequestId(requestId)).resolves.toBe(43);
+    expect(sqlOf(query)).toBe('SELECT id FROM bookings WHERE request_id = $1');
+    expect(query.mock.calls[0][1]).toEqual([requestId]);
+  });
+
+  it('finds no number for a request never made', async () => {
+    await expect(fakePool().reader.findIdByRequestId(requestId)).resolves.toBeUndefined();
+  });
+});

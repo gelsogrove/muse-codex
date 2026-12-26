@@ -3,7 +3,7 @@ import { createBooking, type Booking, type Contact } from '../../api/bookings';
 import type { Language } from '../../api/guides';
 import { type BookableDays, fetchSlots, type SlotGuide } from '../../api/slots';
 import { fetchTariffs, type TariffList } from '../../api/tariffs';
-import { nextRequest, type Participants, priceSummary, type SentRequest } from './booking';
+import { nextRequest, type Participants, priceSummary, type SentRequest, visitChoice } from './booking';
 import type { Who } from './WhoStep';
 
 /** 'who' is the question before the three steps, 'groups' what schools and large groups get instead. */
@@ -111,8 +111,7 @@ export function useBooking(pageLanguage: Language) {
     const content = {
       day,
       start,
-      ...(guide && { guideId: guide.id, language: guide.language }),
-      participants: Object.fromEntries(Object.entries(participants).filter(([, count]) => count > 0)),
+      ...visitChoice(guide, participants),
       contact,
       total: summary.totalCents,
     };

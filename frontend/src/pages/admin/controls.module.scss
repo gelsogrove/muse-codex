@@ -45,6 +45,12 @@
   @include label;
 }
 
+.hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
 // The title of a fieldset: the gap of the flex layouts does not reach it.
 .legend {
   @extend .label;

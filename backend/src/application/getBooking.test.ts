@@ -7,7 +7,7 @@ import { getBooking } from './getBooking';
 const admin = Admin.from({ username: 'anna', role: 'admin' });
 
 function readerOf(booking?: BookingDetail): jest.Mocked<BookingReader> {
-  return { findByDay: jest.fn(), findById: jest.fn().mockResolvedValue(booking) };
+  return { findByDay: jest.fn(), findById: jest.fn().mockResolvedValue(booking), findIdByRequestId: jest.fn() };
 }
 
 const saved: BookingDetail = {

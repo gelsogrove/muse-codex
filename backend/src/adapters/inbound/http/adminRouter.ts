@@ -1,11 +1,10 @@
 import express from 'express';
 import { authenticateAdmin } from '../../../application/authenticateAdmin';
 import type { AccessStore } from '../../../ports/accessStore';
-import type { BookingReader } from '../../../ports/bookingReader';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { GuideStore } from '../../../ports/guideStore';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
-import { createAdminBookingsRouter } from './adminBookingsRouter';
+import { type AdminBookingsDependencies, createAdminBookingsRouter } from './adminBookingsRouter';
 import { adminOf } from './adminOf';
 import { createCalendarRouter } from './calendarRouter';
 import { createGuidesRouter } from './guidesRouter';
@@ -20,7 +19,7 @@ export function createAdminRouter(
   calendarStore: CalendarStore,
   guideStore: GuideStore,
   pricesAndLimitsStore: PricesAndLimitsStore,
-  bookingReader: BookingReader,
+  bookings: AdminBookingsDependencies,
 ) {
   const router = express.Router();
 
@@ -39,7 +38,7 @@ export function createAdminRouter(
     response.json({ username: adminOf(response).username });
   });
 
-  router.use('/bookings', createAdminBookingsRouter(bookingReader));
+  router.use(createAdminBookingsRouter(bookings));
   router.use('/calendar', createCalendarRouter(calendarStore));
   router.use('/guides', createGuidesRouter(guideStore));
   router.use('/prices-and-limits', createPricesAndLimitsRouter(pricesAndLimitsStore));

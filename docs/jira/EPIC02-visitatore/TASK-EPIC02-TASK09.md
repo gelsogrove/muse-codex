@@ -20,7 +20,7 @@
 - Le credenziali del servizio di posta non sono nel repository.
 
 **Deciso**
-- L'email è di solo testo e non contiene niente di scritto da chi prenota. Parte solo quando prenota un visitatore.
+- L'email è di solo testo e non contiene niente di scritto da chi prenota. Parte quando prenota un visitatore e, da TASK-EPIC03-TASK06, anche quando prenota l'amministratore, se scrive l'email del referente.
 - Al massimo 5 email in 24 ore allo stesso indirizzo e 200 in tutto. Oltre, la prenotazione vale lo stesso.
 - Se l'email non parte il sistema non riprova. La conferma avverte che può non arrivare e invita a scaricare subito il QR code.
 - In locale le email arrivano in una casella di prova e non escono mai dal computer.
@@ -30,4 +30,4 @@
 - Chi gestisce il dominio imposta SPF, DKIM e DMARC, altrimenti le email finiscono nella posta indesiderata.
 
 **Fuori da questo task**
-- L'email quando l'amministratore crea, modifica o cancella una prenotazione: si decide in TASK-EPIC03-TASK06 e TASK-EPIC03-TASK04.
+- L'email quando l'amministratore modifica o cancella una prenotazione: si decide in TASK-EPIC03-TASK04.

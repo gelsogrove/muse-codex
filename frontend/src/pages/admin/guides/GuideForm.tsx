@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createGuide, setGuideActive, updateGuide, type Guide, type Language } from '../../../api/guides';
 import shared from '../AdminPage.module.scss';
 import controls from '../controls.module.scss';
+import { LEAVE_FORM_QUESTION } from '../messages';
 import screen from '../screen.module.scss';
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import { AbsenceList } from './AbsenceList';
 import { AvailabilityTable } from './AvailabilityTable';
 import styles from './GuideForm.module.scss';
 import { GuideState } from './GuideState';
-import { LabelledInput } from './LabelledInput';
+import { LabelledInput } from '../LabelledInput';
 import { LANGUAGES, sameDetails, toDetails, toForm, withStart, type GuideForm as Values } from './guideText';
 
 // The same rules of the server: the browser shows its message next to the field.
@@ -21,7 +22,6 @@ const UNCONFIRMED_MESSAGE =
   'Salvataggio non confermato: il servizio non risponde. I dati sono ancora qui, riprova più tardi.';
 const MAYBE_CREATED_MESSAGE =
   'La guida potrebbe essere già stata creata: controlla nell’elenco prima di riprovare.';
-const BACK_QUESTION = 'Ci sono modifiche non salvate. Tornare all’elenco e perderle?';
 
 interface GuideFormProps {
   /** Null for a new guide. */
@@ -125,7 +125,7 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
   }
 
   function back() {
-    if (!working.current && (!dirty || window.confirm(BACK_QUESTION))) {
+    if (!working.current && (!dirty || window.confirm(LEAVE_FORM_QUESTION))) {
       void run(onBack);
     }
   }

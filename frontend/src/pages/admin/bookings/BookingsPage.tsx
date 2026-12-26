@@ -5,6 +5,7 @@ import shared from '../AdminPage.module.scss';
 import { EXPIRED_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
 import { BookingCard } from './BookingCard';
+import { BookingForm } from './BookingForm';
 import { BookingList } from './BookingList';
 import { isWholeDay, todayAtMuseum } from './bookingsText';
 
@@ -17,9 +18,10 @@ export function BookingsPage() {
   // Null while the day is being read.
   const [rows, setRows] = useState<BookingRow[] | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [openId, setOpenId] = useState<number | null>(null);
+  // Null shows the list, 'new' the form. `saved` is there only for a booking just made.
+  const [open, setOpen] = useState<'new' | { id: number; saved?: { changesLost: boolean } } | null>(null);
   const lastRequest = useRef(0);
-  // False until a booking is closed: opening the screen does not move the focus.
+  // False until the list is left: opening the screen does not move the focus.
   const returned = useRef(false);
 
   const focusTitle = useCallback((title: HTMLHeadingElement | null) => {
@@ -67,10 +69,16 @@ export function BookingsPage() {
     }
   }
 
-  function back() {
+  function back(listDay = day) {
     returned.current = true;
-    setOpenId(null);
-    show(day);
+    setOpen(null);
+    show(listDay);
+  }
+
+  /** The booking is shown at once. Its day is kept for the way back, in case it cannot be read. */
+  function showSaved(id: number, booked: string, changesLost: boolean) {
+    setDay(booked);
+    setOpen({ id, saved: { changesLost } });
   }
 
   if (failure === 'expired') {
@@ -83,7 +91,7 @@ export function BookingsPage() {
 
   return (
     <div className={screen.screen}>
-      {openId === null ? (
+      {open === null && (
         <BookingList
           day={day}
           typed={typed}
@@ -93,10 +101,13 @@ export function BookingsPage() {
           onShow={show}
           onType={type}
           onTypingEnd={() => setTyped(day)}
-          onOpen={setOpenId}
+          onOpen={(id) => setOpen({ id })}
+          onNew={() => setOpen('new')}
         />
-      ) : (
-        <BookingCard id={openId} onBack={back} onExpired={expire} />
+      )}
+      {open === 'new' && <BookingForm listDay={day} onSaved={showSaved} onBack={() => back()} onExpired={expire} />}
+      {typeof open === 'object' && open && (
+        <BookingCard id={open.id} saved={open.saved} onBack={back} onExpired={expire} />
       )}
     </div>
   );

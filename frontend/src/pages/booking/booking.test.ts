@@ -7,6 +7,7 @@ import {
   parseCount,
   priceSummary,
   type SentRequest,
+  visitChoice,
 } from './booking';
 
 const tariffs = [
@@ -181,5 +182,19 @@ describe('the characters of an email address that the server refuses', () => {
     const contact = { name: 'Anna Prova', email: `anna${character}b@example.com`, phone: '+39 000 0000000' };
 
     expect(invalidContactFields(contact)).toEqual(['email']);
+  });
+});
+
+describe('visitChoice', () => {
+  it('gives the guide with the language, and only the tariffs with people', () => {
+    expect(visitChoice({ id: 7, language: 'de' }, { full: 2, youth: 0, school: 25 })).toEqual({
+      guideId: 7,
+      language: 'de',
+      participants: { full: 2, school: 25 },
+    });
+  });
+
+  it('gives neither guide nor language without a guide', () => {
+    expect(visitChoice(null, { full: 1 })).toStrictEqual({ participants: { full: 1 } });
   });
 });

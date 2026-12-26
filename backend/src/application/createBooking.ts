@@ -1,3 +1,4 @@
+import type { Admin } from '../domain/access';
 import { newBookingCode } from '../domain/bookingCode';
 import {
   type BookingSummary,
@@ -12,7 +13,7 @@ import {
 } from '../domain/bookings';
 import { checkGroupSize } from '../domain/groupLimits';
 import type { Guide, Language, Slot } from '../domain/guides';
-import { bookableDays, museumTime } from '../domain/museumTime';
+import { canBeBooked, museumTime } from '../domain/museumTime';
 import { bookingTotal, type Participants, priceBooking } from '../domain/pricing';
 import type { BookingStore, SavedBooking } from '../ports/bookingStore';
 import type { InTransaction } from '../ports/inTransaction';
@@ -44,19 +45,32 @@ function alreadyMade(saved: SavedBooking): BookingResult {
   return { created: false, booking: summaryOf(saved) };
 }
 
-/** Public: a visitor books a visit and pays it, with a simulated payment. */
+/** What only an administrator can do. An `Admin` cannot be made up: the public requests never have one. */
+export interface AdminBooking {
+  admin: Admin;
+  /** The group outside the limits has been confirmed. */
+  sizeConfirmed: boolean;
+}
+
+/**
+ * A visit is booked and paid, with a simulated payment. By a visitor, or by the administrator, who has no
+ * limit of months ahead and can confirm a group outside the limits: every other rule is the same.
+ */
 export async function createBooking(
   inTransaction: InTransaction,
   /** Reads outside the transaction. */
   madeBookings: BookingStore,
   request: BookingRequest,
   clock: () => Date = () => new Date(),
+  byAdmin?: AdminBooking,
 ): Promise<BookingResult> {
   const { requestId, day, start, participants, contact } = request;
 
+  const isOpenTo = (today: string) => canBeBooked(day, today, byAdmin !== undefined);
+
   // A day outside the window cannot be booked: it must not wait for, or hold up, the other bookings.
   // The same request may have made its booking when the day was still inside.
-  if (!bookableDays(museumTime(clock()).day).includes(day)) {
+  if (!isOpenTo(museumTime(clock()).day)) {
     const made = await madeBookings.findByRequestId(requestId);
     if (made) {
       return alreadyMade(made);
@@ -75,13 +89,13 @@ export async function createBooking(
     const { prices, groupLimits, maxSimultaneousVisits } = await pricesAndLimits.get();
     // The minimum is asked only of a group that takes a guide.
     const limits = request.guideId === undefined ? { min: 1, max: groupLimits.max } : groupLimits;
-    if (checkGroupSize(participants, limits)) {
+    if (checkGroupSize(participants, limits, byAdmin?.sizeConfirmed)) {
       throw new GroupSizeOutOfLimits();
     }
 
     // Read now, after any wait for other bookings: the visit may have begun in the meantime.
     const now = museumTime(clock());
-    if (!bookableDays(now.day).includes(day)) {
+    if (!isOpenTo(now.day)) {
       throw new SlotNotAvailable();
     }
     const settings = await calendar.getSettings();

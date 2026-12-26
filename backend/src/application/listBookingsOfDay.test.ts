@@ -6,7 +6,7 @@ import { listBookingsOfDay } from './listBookingsOfDay';
 const admin = Admin.from({ username: 'anna', role: 'admin' });
 
 function readerOf(rows: BookingRow[]): jest.Mocked<BookingReader> {
-  return { findByDay: jest.fn().mockResolvedValue(rows), findById: jest.fn() };
+  return { findByDay: jest.fn().mockResolvedValue(rows), findById: jest.fn(), findIdByRequestId: jest.fn() };
 }
 
 const guided: BookingRow = {

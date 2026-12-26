@@ -1,4 +1,4 @@
-import { fetchBooking, fetchBookings } from './adminBookings';
+import { createAdminBooking, fetchBooking, fetchBookingOptions, fetchBookings, type AdminBookingRequest } from './adminBookings';
 
 function respondWith(status: number, body: unknown = {}) {
   global.fetch = jest.fn().mockResolvedValue({ ok: status < 300, status, json: async () => body });
@@ -52,5 +52,74 @@ describe('fetchBooking', () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
 
     await expect(fetchBooking(41)).resolves.toEqual({ status: 'unavailable' });
+  });
+});
+
+const request: AdminBookingRequest = {
+  requestId: '3f8b2c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c',
+  day: '2027-01-12',
+  start: '10:00',
+  participants: { school: 25 },
+  contact: { name: 'Scuola Esempio', email: '', phone: '+39 000 0000000' },
+  total: 7500,
+};
+
+describe('fetchBookingOptions', () => {
+  const body = { slots: [], tariffs: [{ tariff: 'full' }], groupLimits: { min: 1, max: 16 } };
+
+  it('reads what can be booked on a day', async () => {
+    respondWith(200, body);
+
+    await expect(fetchBookingOptions('2027-01-12')).resolves.toEqual({ status: 'ok', data: body });
+    expect(global.fetch).toHaveBeenCalledWith('/api/admin/booking-options?day=2027-01-12', options);
+  });
+
+  it.each([
+    [200, 'unavailable'],
+    [401, 'expired'],
+    [500, 'unavailable'],
+  ])('reads status %i without them as %s', async (status, expected) => {
+    respondWith(status);
+
+    await expect(fetchBookingOptions('2027-01-12')).resolves.toEqual({ status: expected });
+  });
+});
+
+describe('createAdminBooking', () => {
+  it.each([
+    [201, false],
+    [200, true],
+  ])('reads status %i as the booking made, already before: %s', async (status, alreadyMade) => {
+    respondWith(status, { id: 43 });
+
+    await expect(createAdminBooking(request)).resolves.toEqual({ status: 'ok', id: 43, alreadyMade });
+    expect(global.fetch).toHaveBeenCalledWith('/api/admin/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it.each([
+    [400, { code: 'GROUP_SIZE_OUT_OF_LIMITS' }, 'GROUP_SIZE_OUT_OF_LIMITS'],
+    [409, { code: 'SLOT_NOT_AVAILABLE' }, 'SLOT_NOT_AVAILABLE'],
+    [409, { code: 'GUIDE_NOT_AVAILABLE' }, 'GUIDE_NOT_AVAILABLE'],
+    [409, { code: 'TOTAL_CHANGED' }, 'TOTAL_CHANGED'],
+    [400, { code: 'INVALID_REQUEST' }, 'rejected'],
+    [401, {}, 'expired'],
+    [403, {}, 'expired'],
+    [500, {}, 'unknown'],
+    [201, {}, 'unknown'],
+  ])('reads status %i with %j as %s', async (status, answer, expected) => {
+    respondWith(status, answer);
+
+    await expect(createAdminBooking(request)).resolves.toEqual({ status: expected });
+  });
+
+  it('does not know the outcome without an answer', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
+
+    await expect(createAdminBooking(request)).resolves.toEqual({ status: 'unknown' });
   });
 });

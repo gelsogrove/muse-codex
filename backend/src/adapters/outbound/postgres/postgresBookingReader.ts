@@ -22,6 +22,8 @@ const FIND_BY_ID = `
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE bookings.id = $1 AND status = 'confirmed'`;
 
+const FIND_ID_BY_REQUEST_ID = 'SELECT id FROM bookings WHERE request_id = $1';
+
 export function createPostgresBookingReader(pool: Pick<Pool, 'query'>): BookingReader {
   return {
     findByDay: async (day) => {
@@ -32,6 +34,11 @@ export function createPostgresBookingReader(pool: Pick<Pool, 'query'>): BookingR
     findById: async (id) => {
       const { rows } = await pool.query<BookingDetail>(FIND_BY_ID, [id]);
       return rows[0];
+    },
+
+    findIdByRequestId: async (requestId) => {
+      const { rows } = await pool.query<{ id: number }>(FIND_ID_BY_REQUEST_ID, [requestId]);
+      return rows[0]?.id;
     },
   };
 }
