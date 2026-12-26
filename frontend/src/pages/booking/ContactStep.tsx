@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Contact } from '../../api/bookings';
-import { language, type MessageKey, t } from '../../i18n/translate';
+import { useLanguage } from '../../i18n/LanguageContext';
+import type { MessageKey } from '../../i18n/translate';
 import { type ContactField, invalidContactFields, withoutHidden, type PriceSummary as Amounts } from './booking';
 import styles from './ContactStep.module.scss';
 import { DetailList } from './DetailList';
@@ -25,9 +26,10 @@ const FIELDS = [
 
 interface ContactStepProps {
   contact: Contact;
-  /** Day, time, language and people, as name and value. */
+  /** The visit, as names and values. */
   details: [string, string][];
   summary: Amounts;
+  guided: boolean;
   sending: boolean;
   problem: PaymentProblem | null;
   onChange: (contact: Contact) => void;
@@ -35,7 +37,9 @@ interface ContactStepProps {
   onBack: () => void;
 }
 
-export function ContactStep({ contact, details, summary, sending, problem, onChange, onPay, onBack }: ContactStepProps) {
+export function ContactStep(props: ContactStepProps) {
+  const { contact, details, summary, guided, sending, problem, onChange, onPay, onBack } = props;
+  const { language, t } = useLanguage();
   const [pressed, setPressed] = useState(false);
   const invalid: ContactField[] = pressed ? invalidContactFields(contact) : [];
 
@@ -73,7 +77,7 @@ export function ContactStep({ contact, details, summary, sending, problem, onCha
           {t('summary.title')}
         </h2>
         <DetailList details={details} />
-        <PriceSummary summary={summary} />
+        <PriceSummary summary={summary} guided={guided} />
       </section>
       <div className={shared.actions}>
         <p className={shared.status} role="status">

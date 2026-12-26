@@ -32,8 +32,13 @@ export function clockTime(language: Language, time: string): string {
   return format(language, { hour: '2-digit', minute: '2-digit' }, `1970-01-01T${time}:00Z`);
 }
 
+/** With the capital letter only where the language of the page always writes it. */
+export function languageInSentence(language: Language, visitLanguage: Language): string {
+  return new Intl.DisplayNames(language, { type: 'language' }).of(visitLanguage) ?? visitLanguage;
+}
+
 export function languageName(language: Language, visitLanguage: Language): string {
-  return capitalize(new Intl.DisplayNames(language, { type: 'language' }).of(visitLanguage) ?? visitLanguage);
+  return capitalize(languageInSentence(language, visitLanguage));
 }
 
 /** Euro cents, with the decimals only when there are cents. */

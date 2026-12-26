@@ -1,6 +1,6 @@
-# PRD: prenotazione delle visite guidate del Museo del Codex di Rossano
+# PRD: prenotazione delle visite del Museo del Codex di Corigliano-Rossano
 
-Il Museo del Codex di Rossano vuole un'applicazione web con cui i gruppi prenotano le visite guidate.
+Il Museo del Codex di Corigliano-Rossano vuole un'applicazione web con cui i gruppi prenotano l'ingresso al museo e, se vogliono, una visita guidata.
 Oggi la visita guidata si prenota per telefono o per email.
 
 ## Indice
@@ -10,8 +10,12 @@ Oggi la visita guidata si prenota per telefono o per email.
 - [Glossario](glossario.md): slot, guida, prenotazione, tariffe, pagamento e QR code.
 - [Flussi](flussi.md): come si prenota, come si entra e come l'amministratore gestisce il sistema.
 - [Requisiti](requisiti.md): le regole che il sistema deve rispettare.
-- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite».
+- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite». I disegni del visitatore sono da aggiornare: mancano la domanda «Chi siete?», la guida facoltativa, «Altre tariffe» e le sigle della lingua in alto. Fino ad allora valgono i [flussi](flussi.md) e i [requisiti](requisiti.md).
 
 ## Cose ancora da analizzare
 
+- Guida facoltativa: due regole sono ipotesi, accettate per partire e da verificare con il museo. Senza guida si sceglie comunque uno slot. La quota guida resta di 5 euro a persona, mentre sul sito del museo la visita guidata costa 30 euro a gruppo in italiano e 40 nelle altre lingue.
+- Capienza: il museo deve dire quante persone possono entrare nello stesso slot.
+- Guide: nome, lingue e orari liberi di ogni guida sono visibili a tutti nella pagina dei visitatori. Prima dell'uso vero il museo deve avvisarle.
+- IVA: la pagina scrive «IVA inclusa»; come si applica a biglietti e quota guida lo deve confermare il commercialista del museo.
 - Privacy: per ora chi prenota non deve accettare niente e il sistema non mostra un'informativa. Prima di usarlo con visitatori veri il museo deve fornirne una e verificare le regole, ricordando che la tariffa per le persone con disabilità rivela un dato sulla salute, che si prenota anche al telefono, e che dopo 12 mesi, tolti nome, email e telefono, il resto della prenotazione può ancora far riconoscere un gruppo.

@@ -17,18 +17,24 @@ export interface PriceSummary {
   totalCents: number;
 }
 
-export function priceSummary(participants: Participants, tariffs: TariffPrice[]): PriceSummary {
+/** The guide fee of one person, the same for all who pay it. */
+export function guideFeeOf(tariffs: TariffPrice[]): number {
+  return Math.max(0, ...tariffs.map(({ guideFee }) => guideFee));
+}
+
+/** Without a guide only the tickets are paid. */
+export function priceSummary(participants: Participants, tariffs: TariffPrice[], withGuide = true): PriceSummary {
   const summary = { people: 0, payingPeople: 0, ticketsCents: 0, guidedPeople: 0, guideFee: 0, guideCents: 0 };
-  for (const { tariff, ticketPrice, guideFee } of tariffs) {
+  for (const { tariff, ticketPrice, guideFee: fee } of tariffs) {
+    const guideFee = withGuide ? fee : 0;
     const count = participants[tariff] ?? 0;
     summary.people += count;
     summary.payingPeople += ticketPrice > 0 ? count : 0;
     summary.ticketsCents += count * ticketPrice;
     summary.guidedPeople += guideFee > 0 ? count : 0;
     summary.guideCents += count * guideFee;
-    // One fee for all who pay it.
-    summary.guideFee = Math.max(summary.guideFee, guideFee);
   }
+  summary.guideFee = withGuide ? guideFeeOf(tariffs) : 0;
   return { ...summary, totalCents: summary.ticketsCents + summary.guideCents };
 }
 

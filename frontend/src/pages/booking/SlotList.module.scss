@@ -18,25 +18,23 @@
 
 .list {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: $space-cell;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.slot {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: $slot-height;
-  padding: 0 $space-visitor;
+.time {
+  min-width: $time-width;
+  min-height: $touch-size;
+  padding: 0 $space-field;
   background: $color-surface;
-  border: $border-width solid $color-border;
-  border-radius: $radius-button;
-  font-size: $font-size-slot;
   color: $color-text;
-  font-family: inherit;
+  border: $border-width solid $color-control-border;
+  border-radius: $radius-button;
+  font: inherit;
+  font-size: $font-size-slot;
   font-weight: $font-weight-strong;
   cursor: pointer;
 

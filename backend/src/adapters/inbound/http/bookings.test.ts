@@ -14,6 +14,7 @@ const valid = {
   requestId: '0b9f4c2e-6a1d-4f3b-9c8e-2d5a7b1e4f60',
   day: '2027-01-13',
   start: '10:00',
+  guideId: 7,
   language: 'it',
   participants: { full: 3, disability: 1 },
   contact: CONTACT,
@@ -117,7 +118,7 @@ describe('POST /bookings', () => {
 
     const response = await post(app, {
       ...valid,
-      participants: { full: 3 },
+      participants: { full: 17 },
       confirmed: true,
       confirmedByAdmin: true,
     });
@@ -127,21 +128,40 @@ describe('POST /bookings', () => {
     expect(inserted()).toBeUndefined();
   });
 
-  it('ignores a confirmation, prices and a guide sent by the client', async () => {
+  // Without a guide: the three full tickets alone.
+  const unguided = { ...valid, guideId: undefined, language: undefined, total: 2100 };
+
+  it('answers 201 to a booking without a guide, with no language and no name', async () => {
+    const { app, inserted } = setup();
+
+    const response = await post(app, unguided);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toStrictEqual({
+      day: '2027-01-13',
+      start: '10:00',
+      language: null,
+      participants: 4,
+      total: 2100,
+      guideName: null,
+    });
+    expect(inserted()?.slice(3, 5)).toEqual([null, null]);
+  });
+
+  it('ignores a confirmation, prices and a state sent by the client', async () => {
     const { app, inserted } = setup();
 
     const response = await post(app, {
       ...valid,
       confirmedByAdmin: true,
       prices: { full: 0 },
-      guideId: 99,
       status: 'cancelled',
       contact: { ...CONTACT, admin: true },
     });
 
     expect(response.status).toBe(201);
     expect(inserted()).toEqual(expect.arrayContaining([7, 4100, 'confirmed', 'paid']));
-    expect(inserted()).not.toContain(99);
+    expect(inserted()).not.toContain('cancelled');
   });
 
   it.each<[string, object | string]>([
@@ -151,6 +171,13 @@ describe('POST /bookings', () => {
     ['a day that does not exist', { ...valid, day: '2027-02-30' }],
     ['a time that does not exist', { ...valid, start: '25:00' }],
     ['a language outside the five', { ...valid, language: 'pt' }],
+    ['a guide without a language', { ...valid, language: undefined }],
+    ['a language without a guide', { ...valid, guideId: undefined }],
+    ['a guide and a language both null', { ...valid, guideId: null, language: null }],
+    ['the guide number 0', { ...valid, guideId: 0 }],
+    ['a guide number with a fraction', { ...valid, guideId: 7.5 }],
+    ['a guide number that is text', { ...valid, guideId: '7' }],
+    ['an enormous guide number', { ...valid, guideId: 2147483648 }],
     ['no participants', { ...valid, participants: undefined }],
     ['participants as a list', { ...valid, participants: [4] }],
     ['a group of nobody', { ...valid, participants: {} }],
@@ -159,6 +186,8 @@ describe('POST /bookings', () => {
     ['a decimal quantity', { ...valid, participants: { full: 4.5 } }],
     ['a quantity that is not a number', { ...valid, participants: { full: '4' } }],
     ['an unknown tariff', { ...valid, participants: { full: 4, vip: 1 } }],
+    ['the school tariff, which is not for visitors', { ...valid, participants: { school: 4 } }],
+    ['the school tariff with nobody in it', { ...valid, participants: { full: 3, disability: 1, school: 0 } }],
     ['a tariff named as a property of every object', '{"participants":{"__proto__":1}}'],
     ['no contact', { ...valid, contact: undefined }],
     ['a name of spaces only', { ...valid, contact: { ...CONTACT, name: '   ' } }],
@@ -187,9 +216,10 @@ describe('POST /bookings', () => {
   });
 
   it.each([
-    ['3 people', { ...valid, participants: { full: 3 } }, 400, 'GROUP_SIZE_OUT_OF_LIMITS'],
+    ['17 people', { ...valid, participants: { full: 17 } }, 400, 'GROUP_SIZE_OUT_OF_LIMITS'],
     ['an enormous quantity', { ...valid, participants: { full: 1e300 } }, 400, 'GROUP_SIZE_OUT_OF_LIMITS'],
     ['a day already passed', { ...valid, day: '2027-01-11' }, 409, 'SLOT_NOT_AVAILABLE'],
+    ['a guide who is not there', { ...valid, guideId: 99 }, 409, 'GUIDE_NOT_AVAILABLE'],
     ['another total', { ...valid, total: 1 }, 409, 'TOTAL_CHANGED'],
     ['an enormous total', { ...valid, total: 1e300 }, 409, 'TOTAL_CHANGED'],
   ])('refuses %s with its code and saves nothing', async (_case, body, status, code) => {
@@ -221,6 +251,16 @@ describe('POST /bookings', () => {
     expect(response.body).toEqual({ code: 'INTERNAL_ERROR' });
     expect(logged()).toContain('22P02');
     PERSONAL.forEach((value) => expect(logged()).not.toContain(value));
+  });
+
+  it('documents the tariffs of the visitors only, in the request and in the price list', () => {
+    const visitors = ['full', 'reduced', 'youth', 'childUnder7', 'disability'];
+    const body = openApiDocument.paths['/bookings'].post.requestBody.content['application/json'].schema;
+    const list = openApiDocument.paths['/tariffs'].get.responses['200'].content['application/json'].schema;
+
+    expect(body).toHaveProperty('properties.participants.properties');
+    expect(Object.keys((body as { properties: { participants: { properties: object } } }).properties.participants.properties)).toEqual(visitors);
+    expect(list).toHaveProperty('properties.tariffs.items.properties.tariff.enum', visitors);
   });
 
   it('has in the documentation an example that the server accepts, and every answer', () => {

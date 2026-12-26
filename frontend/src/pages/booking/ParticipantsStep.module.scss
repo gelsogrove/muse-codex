@@ -3,3 +3,8 @@
   padding: 0;
   list-style: none;
 }
+
+// The rates behind the button, while closed: no gap of the column for an empty list.
+.tariffs:empty {
+  position: absolute;
+}

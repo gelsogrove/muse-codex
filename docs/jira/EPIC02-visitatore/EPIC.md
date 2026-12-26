@@ -2,7 +2,7 @@
 
 ## Descrizione
 
-Tutto quello che fa il visitatore. Sceglie la lingua della visita e uno slot dal calendario, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e il nome della guida. Non servono un account né email. I suoi dati personali si eliminano 12 mesi dopo la visita.
+Tutto quello che fa il visitatore. Dice chi prenota: una scuola o un gruppo numeroso vede solo i contatti del museo. Sceglie dal calendario uno slot e, se vuole, una guida con la lingua della visita, indica quante persone partecipano per ogni tariffa, vede il totale, inserisce i dati del referente e conferma con un pagamento simulato. Riceve a video un riepilogo con il QR code e, se ha scelto una guida, il suo nome. Non servono un account né email. I suoi dati personali si eliminano 12 mesi dopo la visita.
 
 ## Obiettivo
 
@@ -16,6 +16,8 @@ Un visitatore completa da solo la prenotazione, dal proprio dispositivo e nella 
 - [TASK-EPIC02-TASK04](TASK-EPIC02-TASK04.md): QR code e riepilogo
 - [TASK-EPIC02-TASK05](TASK-EPIC02-TASK05.md): Interfaccia visitatore responsive e multilingua
 - [TASK-EPIC02-TASK06](TASK-EPIC02-TASK06.md): Eliminazione dei dati personali dopo 12 mesi
+- [TASK-EPIC02-TASK07](TASK-EPIC02-TASK07.md): Guida facoltativa e scelta della guida
+- [TASK-EPIC02-TASK08](TASK-EPIC02-TASK08.md): Capienza per slot
 
 ## Dipendenze
 

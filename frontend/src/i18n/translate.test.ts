@@ -59,7 +59,7 @@ describe('translate', () => {
   });
 
   it('fills in the values', () => {
-    expect(translate('en', 'calendar.noVisitsDay', { day: 'Monday' })).toBe('Monday, no tours available');
+    expect(translate('en', 'calendar.noVisitsDay', { day: 'Monday' })).toBe('Monday, no visits available');
   });
 });
 

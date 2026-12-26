@@ -18,6 +18,19 @@
   overflow-wrap: break-word;
 }
 
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-group;
+}
+
+// Takes the room that the languages leave on the row.
+.museum {
+  flex: 1;
+}
+
 .brand {
   font-size: $font-size-brand;
   font-weight: $font-weight-label;
@@ -27,6 +40,8 @@
 .city {
   font-size: $font-size-city;
   letter-spacing: $letter-spacing-city;
+  // "Corigliano-Rossano" stays whole: on a narrow screen the languages go below instead.
+  white-space: nowrap;
 }
 
 .main {

@@ -5,7 +5,7 @@ describe('initial prices and limits', () => {
   it('are those of the glossary, with no limit to the simultaneous visits', () => {
     expect(INITIAL_PRICES_AND_LIMITS).toEqual({
       prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
-      groupLimits: { min: 4, max: 16 },
+      groupLimits: { min: 1, max: 16 },
       maxSimultaneousVisits: null,
     });
   });

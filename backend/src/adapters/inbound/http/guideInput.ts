@@ -8,10 +8,9 @@ import {
   isName,
   isPhone,
   isTime,
+  MAX_ID,
 } from './inputChecks';
 
-// The largest number of an integer column.
-const MAX_ID = 2_147_483_647;
 
 /** The number of a guide, as written in the address. */
 export function parseGuideId(value: string): number | undefined {

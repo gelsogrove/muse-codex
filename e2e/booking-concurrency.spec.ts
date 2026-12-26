@@ -5,15 +5,20 @@ import { expect, test as base } from './fixtures';
 interface OpenSlot {
   language: string;
   day: string;
+  /** The identifiers of the guides created for the test. */
+  guides: number[];
 }
 
 /** No other spec gives a guide this time in German or French. */
 const START = '11:30';
 
-/** The free starts of one day, as a visitor sees them. */
-async function startsOf(request: APIRequestContext, { language, day }: OpenSlot): Promise<string[]> {
-  const days: { day: string; slots: string[] }[] = await (await request.get(`/api/slots?language=${language}`)).json();
-  return days.find((entry) => entry.day === day)?.slots ?? [];
+/** What a visitor sees of the time of the test: its free guides, or undefined if it is not offered. */
+async function guidesAt(request: APIRequestContext, { day }: OpenSlot): Promise<number[] | undefined> {
+  const days: { day: string; slots: { start: string; guides: { id: number }[] }[] }[] = await (
+    await request.get('/api/slots')
+  ).json();
+  const slot = days.find((entry) => entry.day === day)?.slots.find(({ start }) => start === START);
+  return slot?.guides.map(({ id }) => id);
 }
 
 /** 'YYYY-MM', two months ahead: all its days can be booked. */
@@ -48,7 +53,7 @@ const test = base.extend<{ openSlot: (guides: number, visit: number) => Promise<
         await request.get(`/api/admin/calendar/days?month=${monthInTwo()}`, { headers })
       ).json();
       const open = month.filter(({ day, slots }) => new Date(day).getUTCDay() !== 3 && slots.includes(START));
-      const { day } = open[((testInfo.repeatEachIndex * 2 + visit) * 2 + Number(mobile)) % open.length];
+      const { day } = open[((testInfo.repeatEachIndex * 3 + visit) * 2 + Number(mobile)) % open.length];
 
       for (let count = 0; count < guides; count += 1) {
         const lastName = `E2E-${randomUUID()}`;
@@ -71,7 +76,7 @@ const test = base.extend<{ openSlot: (guides: number, visit: number) => Promise<
         const all = await (await request.get('/api/admin/guides', { headers })).json();
         created.push(all.find((guide: { lastName: string }) => guide.lastName === lastName).id);
       }
-      return { language, day };
+      return { language, day, guides: [...created] };
     });
 
     for (const id of created) {
@@ -83,18 +88,21 @@ const test = base.extend<{ openSlot: (guides: number, visit: number) => Promise<
 // A trace of a failed test would keep the password and the session cookie of the test administrator.
 test.use({ trace: 'off' });
 
-/** Four school tickets: the specs of the administrator change the full ticket and the group limits only. */
-async function bookingOf(request: APIRequestContext, { language, day }: OpenSlot) {
+/**
+ * Four reduced tickets: the specs of the administrator change the full ticket and the group limits only.
+ * With the identifier of a guide the visit is with that guide, without one there are the tickets only.
+ */
+async function bookingOf(request: APIRequestContext, { language, day }: OpenSlot, guideId?: number) {
   const { tariffs } = await (await request.get('/api/tariffs')).json();
-  const { ticketPrice, guideFee } = tariffs.find(({ tariff }: { tariff: string }) => tariff === 'school');
+  const { ticketPrice, guideFee } = tariffs.find(({ tariff }: { tariff: string }) => tariff === 'reduced');
   return () => ({
     requestId: randomUUID(),
     day,
     start: START,
-    language,
-    participants: { school: 4 },
+    ...(guideId !== undefined && { guideId, language }),
+    participants: { reduced: 4 },
     contact: { name: 'Visitatore di prova', email: 'prova@example.com', phone: '000 0000000' },
-    total: 4 * (ticketPrice + guideFee),
+    total: 4 * (guideId === undefined ? ticketPrice : ticketPrice + guideFee),
   });
 }
 
@@ -103,22 +111,26 @@ async function book(request: APIRequestContext, data: object) {
   return { status: response.status(), body: await response.json() };
 }
 
-test('ten visitors confirming the last place together get one booking', async ({ request, openSlot }) => {
+test('ten visitors confirming the same guide together get one booking', async ({ request, openSlot }) => {
   const slot = await openSlot(1, 0);
-  const booking = await bookingOf(request, slot);
-  expect(await startsOf(request, slot)).toContain(START);
+  const booking = await bookingOf(request, slot, slot.guides[0]);
+  expect(await guidesAt(request, slot)).toContain(slot.guides[0]);
 
   const answers = await Promise.all(Array.from({ length: 10 }, () => book(request, booking())));
 
   expect(answers.map(({ status }) => status).sort()).toEqual([201, ...Array(9).fill(409)]);
   const refused = answers.filter(({ status }) => status === 409);
-  expect(refused.map(({ body }) => body)).toEqual(Array(9).fill({ code: 'SLOT_NOT_AVAILABLE' }));
-  expect(await startsOf(request, slot)).not.toContain(START);
+  expect(refused.map(({ body }) => body)).toEqual(Array(9).fill({ code: 'GUIDE_NOT_AVAILABLE' }));
+  // The time is still offered, without that guide.
+  const free = await guidesAt(request, slot);
+  expect(free).toBeDefined();
+  expect(free).not.toContain(slot.guides[0]);
 });
 
 test('one request sent five times together books one visit and takes one guide', async ({ request, openSlot }) => {
   const slot = await openSlot(2, 1);
-  const booking = await bookingOf(request, slot);
+  const [first, second] = slot.guides;
+  const booking = await bookingOf(request, slot, first);
   const sent = booking();
 
   const answers = await Promise.all(Array.from({ length: 5 }, () => book(request, sent)));
@@ -135,8 +147,24 @@ test('one request sent five times together books one visit and takes one guide',
   expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 200, 200, 201]);
   expect(answers.map(({ body }) => body)).toEqual(Array(5).fill(made));
   // The second guide is still free: one more group, and only one.
-  expect(await startsOf(request, slot)).toContain(START);
-  expect((await book(request, booking())).status).toBe(201);
-  expect((await book(request, booking())).status).toBe(409);
-  expect(await startsOf(request, slot)).not.toContain(START);
+  expect(await guidesAt(request, slot)).not.toContain(first);
+  expect(await guidesAt(request, slot)).toContain(second);
+  const other = await bookingOf(request, slot, second);
+  expect((await book(request, other())).status).toBe(201);
+  expect((await book(request, other())).status).toBe(409);
+  expect(await guidesAt(request, slot)).not.toContain(second);
+});
+
+test('two visits without a guide at the same time are both booked', async ({ request, openSlot }) => {
+  const slot = await openSlot(1, 2);
+  const booking = await bookingOf(request, slot);
+
+  const answers = await Promise.all([book(request, booking()), book(request, booking())]);
+
+  expect(answers.map(({ status }) => status)).toEqual([201, 201]);
+  expect(answers.map(({ body }) => body)).toEqual(
+    Array(2).fill(expect.objectContaining({ language: null, guideName: null, total: booking().total })),
+  );
+  // Nobody has taken the guide.
+  expect(await guidesAt(request, slot)).toContain(slot.guides[0]);
 });

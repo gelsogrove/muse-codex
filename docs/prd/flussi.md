@@ -4,7 +4,7 @@ I termini sono definiti nel [glossario](glossario.md).
 
 ## Il visitatore prenota una visita
 
-Il visitatore sceglie la lingua della visita, apre il calendario e vede gli slot prenotabili in quella lingua. Sceglie uno slot, indica quante persone partecipano per ogni tariffa e vede il totale. Inserisce i dati del referente e completa il pagamento simulato. Il sistema controlla i limiti dei partecipanti e la disponibilità dello slot. Se tutto è in regola, salva la prenotazione, assegna una guida che parla la lingua della visita e mostra il riepilogo con il nome della guida e il QR code, che il visitatore può scaricare in PDF. Se lo slot si è esaurito nel frattempo, la prenotazione non viene accettata.
+Il visitatore, se vuole, cambia la lingua della pagina. Risponde alla domanda iniziale «Chi siete?»: visitatori, residenti a Corigliano-Rossano, oppure scuola o gruppo numeroso. Per una scuola o un gruppo numeroso vede solo i contatti del museo, senza calendario. Altrimenti apre il calendario, sceglie un giorno e poi uno slot. Per quello slot vede le guide libere, con il nome e la bandierina della lingua: se vuole una guida ne sceglie una, insieme alla lingua della visita, altrimenti lascia «Senza guida». Indica quante persone partecipano per ogni tariffa, partendo da quelle adatte alla sua risposta, e vede il totale, che comprende la quota guida solo se ha scelto una guida. Inserisce i dati del referente e completa il pagamento simulato. Il sistema controlla i limiti dei partecipanti e che la guida scelta sia ancora libera. Se tutto è in regola, salva la prenotazione e mostra il riepilogo con il QR code, che il visitatore può scaricare in PDF, e con il nome della guida e la lingua della visita, se ha scelto una guida. Se nel frattempo la guida è stata presa da un altro gruppo, la prenotazione non viene accettata: il visitatore ne sceglie un'altra o continua senza guida, e non perde quello che ha scritto.
 
 ## Il gruppo entra alla visita
 
@@ -21,7 +21,7 @@ L'amministratore definisce i periodi dell'anno con gli orari di mattina e pomeri
 
 ## L'amministratore gestisce una prenotazione
 
-L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Può creare una prenotazione, scaricare il PDF con il QR code e darlo al gruppo, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se lo slot non ha guide libere che parlano la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
+L'amministratore apre l'elenco delle prenotazioni e si sposta di giorno in giorno, avanti e indietro. Di ogni prenotazione vede quanto è stato pagato e per che cosa. Può creare una prenotazione, scaricare il PDF con il QR code e darlo al gruppo, oppure modificarne una: data, orario, guida, dati del referente e partecipanti. Vede il totale precedente, quello nuovo e la differenza. Può anche cancellarla. Se la prenotazione ha una guida e nello slot non ce n'è una libera che parla la lingua della visita, il sistema rifiuta l'operazione. Se il numero di partecipanti è fuori dai limiti, chiede una conferma esplicita.
 
 ## L'amministratore gestisce guide e disponibilità
 
@@ -29,8 +29,8 @@ L'amministratore aggiunge, modifica, disattiva o riattiva una guida, e imposta l
 
 ## L'amministratore gestisce prezzi e limiti
 
-L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. I nuovi prezzi valgono per le nuove prenotazioni. I nuovi limiti valgono anche quando si modifica una prenotazione già fatta.
+L'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti, il limite di visite contemporanee e la capienza degli slot. I nuovi prezzi valgono per le nuove prenotazioni. I nuovi limiti valgono anche quando si modifica una prenotazione già fatta.
 
 ## L'amministratore consulta le statistiche
 
-L'amministratore vede, per un periodo, visitatori, prenotazioni e incasso simulato, i visitatori per mese, la lingua delle visite, le persone per tariffa e le visite per guida.
+L'amministratore vede, per un periodo, visitatori, prenotazioni e incasso simulato, i visitatori per mese, le persone per tariffa e, per le visite con la guida, la lingua e la guida.

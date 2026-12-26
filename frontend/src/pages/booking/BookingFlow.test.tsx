@@ -1,7 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { type BookingResult, createBooking } from '../../api/bookings';
-import { fetchSlots } from '../../api/slots';
+import type { Language } from '../../api/guides';
+import { fetchSlots, type SlotGuide } from '../../api/slots';
 import { fetchTariffs, type TariffList } from '../../api/tariffs';
 import { BookingPage } from './BookingPage';
 
@@ -13,15 +14,25 @@ const fetchSlotsMock = jest.mocked(fetchSlots);
 const fetchTariffsMock = jest.mocked(fetchTariffs);
 const createBookingMock = jest.mocked(createBooking);
 
-const days = [{ day: '2027-01-12', slots: ['10:00', '11:30'] }];
+const maria = (language: Language): SlotGuide => ({ id: 7, name: 'Maria', language });
+const paola: SlotGuide = { id: 9, name: 'Paola', language: 'es' };
 
-function tariffList(school = 300, min = 4): TariffList {
+/** The days that can be booked: the same times on both, each with its free guides. */
+const bookable = (...times: [string, ...SlotGuide[]][]) => ({
+  status: 'ok' as const,
+  data: ['2027-01-12', '2027-01-13'].map((day) => ({
+    day,
+    slots: times.map(([start, ...guides]) => ({ start, guides })),
+  })),
+});
+const slots = bookable(['10:00', maria('it'), maria('en'), paola], ['11:30', maria('en')], ['15:00']);
+
+function tariffList(reduced = 500, min = 4): TariffList {
   return {
     tariffs: [
       { tariff: 'full', ticketPrice: 700, guideFee: 500 },
-      { tariff: 'reduced', ticketPrice: 500, guideFee: 500 },
+      { tariff: 'reduced', ticketPrice: reduced, guideFee: 500 },
       { tariff: 'youth', ticketPrice: 400, guideFee: 500 },
-      { tariff: 'school', ticketPrice: school, guideFee: 500 },
       { tariff: 'childUnder7', ticketPrice: 0, guideFee: 0 },
       { tariff: 'disability', ticketPrice: 0, guideFee: 500 },
     ],
@@ -32,7 +43,7 @@ function tariffList(school = 300, min = 4): TariffList {
 const confirmed: Extract<BookingResult, { status: 'ok' }> = {
   status: 'ok',
   alreadyMade: false,
-  booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 3200, guideName: 'Maria' },
+  booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 4000, guideName: 'Maria' },
 };
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -41,29 +52,62 @@ const field = (name: string) => screen.getByRole('textbox', { name });
 const alerts = () => screen.getAllByRole('alert').map((alert) => alert.textContent).join('');
 const sentRequest = (call: number) => createBookingMock.mock.calls[call][0];
 
-async function open() {
+/** The page as it opens, on its question. */
+function start() {
   const user = userEvent.setup();
   render(<BookingPage />);
+  return user;
+}
+
+const answer = (name: RegExp) => screen.getByRole('radio', { name });
+
+/** Answers the question and goes on, as a visitor unless told otherwise. */
+async function answerAs(user: UserEvent, who = /^Visitors/) {
+  await user.click(answer(who));
+  await user.click(button('Continue'));
+}
+
+/** On the participants step, the reduced rate of who is not a resident is behind a button. */
+async function openReduced(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Other rates' }));
+  return screen.getByRole('textbox', { name: 'Reduced' });
+}
+
+async function open(who?: RegExp) {
+  const user = start();
+  await answerAs(user, who);
   await screen.findByRole('button', { name: 'Next month' });
   return user;
 }
 
+const day = (date: number) => screen.getByRole('button', { name: new RegExp(`${date} January 2027$`) });
+
+const radio = (name: string) => screen.getByRole('radio', { name });
+const guide = (language = 'English') => radio(`Maria Tour in ${language}`);
+const noGuide = () => radio('Without a guide Ticket only');
+
 async function chooseTime(user: UserEvent, time = '10:00') {
-  await user.click(screen.getByRole('button', { name: /12 January 2027$/ }));
+  await user.click(day(12));
   await user.click(button(time));
+}
+
+/** The time, and the guide Maria in the language asked. */
+async function chooseVisit(user: UserEvent, language = 'English') {
+  await chooseTime(user);
+  await user.click(guide(language));
 }
 
 async function toParticipants() {
   const user = await open();
-  await chooseTime(user);
+  await chooseVisit(user);
   await user.click(button('Continue'));
-  await screen.findByRole('textbox', { name: 'School groups' });
+  await openReduced(user);
   return user;
 }
 
 async function toContact(people = '4') {
   const user = await toParticipants();
-  await user.type(field('School groups'), people);
+  await user.type(field('Reduced'), people);
   await user.click(button('Continue'));
   return user;
 }
@@ -81,16 +125,24 @@ async function toPayment() {
 }
 
 beforeEach(() => {
-  fetchSlotsMock.mockReset().mockResolvedValue({ status: 'ok', data: days });
+  localStorage.clear();
+  fetchSlotsMock.mockReset().mockResolvedValue(slots);
   fetchTariffsMock.mockReset().mockResolvedValue({ status: 'ok', data: tariffList() });
   createBookingMock.mockReset().mockResolvedValue(confirmed);
 });
 
 describe('the first step', () => {
   it('leaves the focus where it is on the page just opened', async () => {
-    await open();
+    start();
+    await act(async () => {});
 
     expect(title()).not.toHaveFocus();
+  });
+
+  it('is the first of the three counted, after the question', async () => {
+    await open();
+
+    expect(title()).toHaveFocus();
     expect(title()).toHaveAccessibleDescription('Step 1 of 3 · Date and time');
   });
 
@@ -99,7 +151,7 @@ describe('the first step', () => {
 
     await user.click(button('Continue'));
     expect(alerts()).toBe('Choose a day and a time to continue.');
-    await user.click(screen.getByRole('button', { name: /12 January 2027$/ }));
+    await user.click(day(12));
     expect(alerts()).toBe('Choose a time to continue.');
     await user.click(button('11:30'));
 
@@ -107,31 +159,399 @@ describe('the first step', () => {
     expect(title()).toHaveTextContent('When would you like to visit?');
   });
 
-  it('lets only one time be chosen', async () => {
+  it('shows a button for each time, and one time only can be chosen', async () => {
     const user = await open();
     await chooseTime(user);
 
     await user.click(button('11:30'));
 
+    const times = within(screen.getByRole('list', { name: '' })).getAllByRole('button');
+    expect(times.map((item) => item.textContent)).toEqual(['10:00', '11:30', '15:00']);
+    expect(times.map((item) => item.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+  });
+
+  it('forgets time and guide when the day changes', async () => {
+    const user = await open();
+    await chooseVisit(user);
+
+    await user.click(day(13));
+    await user.click(day(12));
+
     expect(button('10:00')).toHaveAttribute('aria-pressed', 'false');
-    expect(button('11:30')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+});
+
+describe('the question the page opens with', () => {
+  const calendar = () => screen.queryByRole('heading', { level: 2, name: 'January 2027' });
+  const sentence = 'School groups and groups of more than 16 people book by contacting the museum.';
+
+  it('asks who is coming, with visitors already chosen', async () => {
+    start();
+
+    expect(await screen.findByRole('radio', { name: 'Visitors Up to 16 people' })).toBeChecked();
+    expect(title()).toHaveTextContent('Who are you?');
+    expect(title()).not.toHaveAccessibleDescription();
+    expect(screen.getByRole('group', { name: 'Who are you?' })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toEqual([
+      answer(/^Visitors/),
+      answer(/^Residents of Corigliano-Rossano Reduced ticket$/),
+      answer(/^School or large group School groups, or more than 16 people$/),
+    ]);
+    expect(calendar()).not.toBeInTheDocument();
+  });
+
+  it('can be answered without the limits of a group, with no number made up', async () => {
+    fetchTariffsMock.mockResolvedValue({ status: 'unavailable' });
+    const user = start();
+    await act(async () => {});
+
+    expect(answer(/^Visitors Individuals and small groups$/)).toBeChecked();
+    await user.click(answer(/^School or large group Book by contacting the museum$/));
+    await user.click(button('Continue'));
+
+    expect(screen.getByText('School groups and large groups book by contacting the museum.')).toBeInTheDocument();
+  });
+
+  it.each([/^Visitors/, /^Residents/])('opens the calendar for %s', async (who) => {
+    await open(who);
+
+    expect(calendar()).toBeInTheDocument();
+    expect(title()).toHaveTextContent('When would you like to visit?');
+    expect(title()).toHaveFocus();
+  });
+
+  it('gives schools and large groups the contacts only, and a way back', async () => {
+    const user = start();
+    await screen.findByRole('radio', { name: /or more than 16 people/ });
+
+    await answerAs(user, /^School or large group/);
+
+    expect(title()).toHaveTextContent('School or large group');
+    expect(title()).toHaveFocus();
+    expect(screen.getByText(sentence)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+39 0983 525263' })).toHaveAttribute('href', 'tel:+390983525263');
+    expect(screen.getByRole('link', { name: '+39 340 4759406' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'info@museocodexrossano.it' })).toBeInTheDocument();
+    expect(calendar()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument();
+
+    await user.click(button('Back'));
+
+    expect(title()).toHaveTextContent('Who are you?');
+    expect(answer(/^School or large group/)).toBeChecked();
+  });
+
+  it('can be answered again without losing day, time, guide, people, data or the request', async () => {
+    createBookingMock.mockResolvedValueOnce({ status: 'unknown' });
+    const user = await toPayment();
+    await user.click(button('Pay and confirm'));
+    await user.click(button('Back'));
+    await user.click(button('Back'));
+    await user.click(button('Back'));
+    await answerAs(user, /^School or large group/);
+    await user.click(button('Back'));
+
+    await answerAs(user, /^Residents/);
+
+    expect(day(12)).toHaveAttribute('aria-pressed', 'true');
+    expect(button('10:00')).toHaveAttribute('aria-pressed', 'true');
+    expect(guide()).toBeChecked();
+    await user.click(button('Continue'));
+    expect(field('Reduced for residents')).toHaveValue('4');
+    await user.click(button('Continue'));
+    expect(field('Email')).toHaveValue('anna@example.com');
+    await user.click(button('Pay and confirm'));
+    expect(sentRequest(1)).toEqual(sentRequest(0));
+  });
+});
+
+describe('the rates shown', () => {
+  const rates = () => screen.getAllByRole('textbox').map((item) => (item as HTMLInputElement).labels![0].textContent);
+  const otherRates = () => button('Other rates');
+  const children = 'Children under 7';
+  const disability = 'People with a disability over 74% and their companions';
+
+  async function participantsOf(who: RegExp) {
+    const user = await open(who);
+    await chooseTime(user);
+    await user.click(button('Continue'));
+    await screen.findByRole('button', { name: 'Other rates' });
+    return user;
+  }
+
+  it('are the full one first for visitors, with the reduced one behind a button', async () => {
+    const user = await participantsOf(/^Visitors/);
+    expect(rates()).toEqual(['Full price', 'Young people', children, disability]);
+    expect(otherRates()).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(otherRates());
+
+    expect(otherRates()).toHaveAttribute('aria-expanded', 'true');
+    expect(rates()).toEqual(['Full price', 'Young people', children, disability, 'Reduced']);
+    expect(field('Reduced')).toHaveAccessibleDescription(/For residents of Corigliano-Rossano; AMEI/);
+
+    await user.click(otherRates());
+
+    expect(rates()).toEqual(['Full price', 'Young people', children, disability]);
+  });
+
+  it('are the reduced one first for residents, with the full one behind the button', async () => {
+    const user = await participantsOf(/^Residents/);
+    expect(rates()).toEqual(['Reduced for residents', 'Young people', children, disability]);
+    expect(field('Reduced for residents')).toHaveAccessibleDescription(/^€5 per person/);
+
+    await user.click(otherRates());
+
+    expect(rates()).toEqual(['Reduced for residents', 'Young people', children, disability, 'Full price']);
+  });
+
+  it('do not tell residents who has the reduced one: they have just said that they are', async () => {
+    await participantsOf(/^Residents/);
+
+    expect(field('Reduced for residents')).toHaveAccessibleDescription('€5 per person');
+    expect(screen.queryByText(/AMEI/)).not.toBeInTheDocument();
+  });
+
+  it('tell visitors who has the reduced one, next to it', async () => {
+    const user = await participantsOf(/^Visitors/);
+
+    await user.click(otherRates());
+
+    expect(field('Reduced')).toHaveAccessibleDescription(
+      '€5 per person For residents of Corigliano-Rossano; AMEI, FAI and ICOM members; clergy and seminarians; law enforcement officers and journalists off duty.',
+    );
+  });
+
+  it('keep the one with people in sight, also closed, and add up all of them', async () => {
+    const user = await participantsOf(/^Residents/);
+    await user.type(field('Reduced for residents'), '2');
+    await user.click(otherRates());
+    await user.type(field('Full price'), '1');
+
+    await user.click(otherRates());
+
+    expect(field('Full price')).toHaveValue('1');
+    expect(screen.getByText('Total · 3 people').parentElement).toHaveTextContent('€17');
+    // The row is in sight: the button says so, and that it cannot close it.
+    expect(otherRates()).toHaveAttribute('aria-expanded', 'true');
+    expect(otherRates()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(button('Remove: Full price'));
+    expect(otherRates()).toHaveAttribute('aria-disabled', 'false');
+    await user.click(otherRates());
+    expect(screen.queryByRole('textbox', { name: 'Full price' })).not.toBeInTheDocument();
+  });
+
+  it('do not take away the field while it is typed again', async () => {
+    const user = await participantsOf(/^Visitors/);
+    await user.click(otherRates());
+    await user.type(field('Reduced'), '2');
+    await user.click(button('Back'));
+    await user.click(button('Continue'));
+
+    await user.clear(field('Reduced'));
+    await user.type(field('Reduced'), '3');
+
+    expect(field('Reduced')).toHaveValue('3');
+  });
+
+  it('keep the people typed when the answer changes', async () => {
+    const user = await participantsOf(/^Residents/);
+    await user.type(field('Reduced for residents'), '2');
+    await user.click(button('Back'));
+    await user.click(button('Back'));
+
+    await answerAs(user);
+    await user.click(button('Continue'));
+
+    expect(rates()).toEqual(['Full price', 'Young people', children, disability, 'Reduced']);
+    expect(field('Reduced')).toHaveValue('2');
+  });
+
+  it('send to the museum who is above the maximum, not who is below the minimum', async () => {
+    const user = await participantsOf(/^Visitors/);
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(guide());
+    await user.click(button('Continue'));
+    await user.type(field('Full price'), '3');
+    await user.click(button('Continue'));
+    expect(alerts()).not.toContain('contact the museum');
+
+    await user.type(field('Full price'), '17');
+
+    expect(alerts()).toContain('People chosen: 17. For larger groups, contact the museum.');
+  });
+});
+
+describe('the choice of the guide', () => {
+  const choice = () => screen.getByRole('group', { name: 'Would you like a guide?' });
+
+  it('appears after the time, with no guide already chosen', async () => {
+    const user = await open();
+    await user.click(day(12));
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+
+    await user.click(button('10:00'));
+
+    expect(noGuide()).toBeChecked();
+    expect(choice()).toHaveAccessibleDescription('Optional, €5 more per person.');
+  });
+
+  it('lists the free guides of the time, by name, with the language in words and as a flag', async () => {
+    const user = await open();
+
+    await chooseTime(user);
+
+    const names = within(choice()).getAllByRole('radio').slice(1);
+    expect(names).toEqual([guide('Italian'), guide('English'), radio('Paola Tour in Spanish')]);
+    const flags = Array.from(choice().querySelectorAll('svg'));
+    expect(flags.map((flag) => flag.getAttribute('data-flag'))).toEqual(['it', 'en', 'es']);
+    expect(flags.map((flag) => flag.getAttribute('aria-hidden'))).toEqual(['true', 'true', 'true']);
+  });
+
+  it('takes one guide in one language, also from the keyboard', async () => {
+    const user = await open();
+    await chooseTime(user);
+
+    noGuide().focus();
+    await user.keyboard('{ArrowDown}');
+    expect(guide('Italian')).toBeChecked();
+    await user.click(screen.getByText('Tour in Spanish'));
+
+    expect(radio('Paola Tour in Spanish')).toBeChecked();
+    expect(guide('Italian')).not.toBeChecked();
+  });
+
+  it('forgets the guide when the time changes', async () => {
+    const user = await open();
+    await chooseVisit(user);
+
+    await user.click(button('11:30'));
+    await user.click(button('10:00'));
+
+    expect(noGuide()).toBeChecked();
+  });
+
+  it('keeps the guide when the same time is pressed again', async () => {
+    const user = await open();
+    await chooseVisit(user);
+
+    await user.click(button('10:00'));
+
+    expect(guide()).toBeChecked();
+  });
+
+  it('says when no guide is free, and the time can be booked all the same', async () => {
+    const user = await open();
+
+    await chooseTime(user, '15:00');
+
+    expect(within(choice()).getAllByRole('radio')).toEqual([noGuide()]);
+    expect(within(choice()).getByText('No guides are free at this time.')).toBeInTheDocument();
+    await user.click(button('Continue'));
+    expect(title()).toHaveTextContent('Who is coming?');
+  });
+
+  it('says it is optional, with no price, when the prices cannot be read', async () => {
+    fetchTariffsMock.mockResolvedValue({ status: 'unavailable' });
+    const user = await open();
+
+    await chooseTime(user);
+
+    expect(choice()).toHaveAccessibleDescription('Optional.');
+  });
+});
+
+describe('a visit without a guide', () => {
+  async function toTickets() {
+    const user = await open();
+    await chooseTime(user);
+    await user.click(button('Continue'));
+    await openReduced(user);
+    return user;
+  }
+
+  async function book(user: UserEvent) {
+    await user.type(field('Reduced'), '2');
+    await user.click(button('Continue'));
+    await fillContact(user);
+    await user.click(button('Pay and confirm'));
+  }
+
+  it('asks for the tickets only, from one person', async () => {
+    const user = await toTickets();
+
+    expect(screen.getByText('Ticket price per person.')).toBeInTheDocument();
+    expect(screen.getByText('A group has from 1 to 16 people.')).toBeInTheDocument();
+    expect(field('People with a disability over 74% and their companions')).toHaveAccessibleDescription('Free');
+    await user.type(field('Reduced'), '2');
+    expect(screen.getByText('Total · 2 people').parentElement).toHaveTextContent('€10');
+    expect(screen.queryByText(/^Guide ·/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the maximum of a group', async () => {
+    const user = await toTickets();
+
+    await user.type(field('Reduced'), '17');
+
+    expect(alerts()).toContain('from 1 to 16 people. People chosen: 17.');
+  });
+
+  it('sends no guide and no language, and says so before and after paying', async () => {
+    createBookingMock.mockResolvedValue({
+      ...confirmed,
+      booking: { ...confirmed.booking, participants: 2, total: 1000, language: null, guideName: null },
+    });
+    const user = await toTickets();
+    await user.type(field('Reduced'), '2');
+    await user.click(button('Continue'));
+    const visit = screen.getByRole('region', { name: 'Your visit' });
+    expect(visit).toHaveTextContent('GuideWithout a guidePeople2');
+    // No language of a guide, in brackets or elsewhere.
+    expect(visit).not.toHaveTextContent(/English|Italian/);
+    await fillContact(user);
+
+    await user.click(button('Pay and confirm'));
+
+    expect(sentRequest(0)).not.toHaveProperty('guideId');
+    expect(sentRequest(0)).not.toHaveProperty('language');
+    expect(sentRequest(0).total).toBe(1000);
+    expect(title()).toHaveTextContent('Booking confirmed');
+    expect(screen.getByText('Guide').nextSibling).toHaveTextContent('Without a guide');
+    expect(screen.queryByText(/English\)|Italian\)/)).not.toBeInTheDocument();
+  });
+
+  it('can be chosen again after a guide', async () => {
+    const user = await open();
+    await chooseVisit(user);
+    await user.click(noGuide());
+    await user.click(button('Continue'));
+    await openReduced(user);
+
+    await book(user);
+
+    expect(sentRequest(0)).not.toHaveProperty('guideId');
   });
 });
 
 describe('the participants', () => {
   it('moves the focus to the title of the step', async () => {
-    await toParticipants();
+    const user = await open();
+    await chooseVisit(user);
+    await user.click(button('Continue'));
 
     expect(title()).toHaveTextContent('Who is coming?');
     expect(title()).toHaveFocus();
     expect(title()).toHaveAccessibleDescription('Step 2 of 3 · Participants');
   });
 
-  it('shows the six tariffs with their price, the guide fee and the limits', async () => {
+  it('shows the five tariffs with their price, the guide fee and the limits', async () => {
     await toParticipants();
 
-    expect(screen.getAllByRole('textbox')).toHaveLength(6);
-    expect(field('School groups')).toHaveAccessibleDescription('€3 per person');
+    expect(screen.getAllByRole('textbox')).toHaveLength(5);
+    expect(field('Reduced')).toHaveAccessibleDescription(
+      '€5 per person For residents of Corigliano-Rossano; AMEI, FAI and ICOM members; clergy and seminarians; law enforcement officers and journalists off duty.',
+    );
     expect(field('People with a disability over 74% and their companions')).toHaveAccessibleDescription(
       'Free ticket, you only pay for the guide',
     );
@@ -145,11 +565,11 @@ describe('the participants', () => {
     await user.click(button('Add: Full price'));
     await user.click(button('Add: Full price'));
     await user.click(button('Remove: Full price'));
-    await user.type(field('School groups'), '12');
+    await user.type(field('Reduced'), '12');
 
     expect(field('Full price')).toHaveValue('1');
-    expect(field('School groups')).toHaveValue('12');
-    expect(screen.getByText('Total · 13 people').parentElement).toHaveTextContent('€108');
+    expect(field('Reduced')).toHaveValue('12');
+    expect(screen.getByText('Total · 13 people').parentElement).toHaveTextContent('€132');
   });
 
   it('does not go below zero', async () => {
@@ -163,7 +583,7 @@ describe('the participants', () => {
 
   it('does not go on with a group too small, and says why', async () => {
     const user = await toParticipants();
-    await user.type(field('School groups'), '3');
+    await user.type(field('Reduced'), '3');
     expect(alerts()).toBe('');
 
     await user.click(button('Continue'));
@@ -175,7 +595,7 @@ describe('the participants', () => {
   it('says at once that a group is too big', async () => {
     const user = await toParticipants();
 
-    await user.type(field('School groups'), '17');
+    await user.type(field('Reduced'), '17');
 
     expect(alerts()).toContain('People chosen: 17.');
   });
@@ -201,24 +621,13 @@ describe('going back', () => {
     await user.click(button('Back'));
     await user.click(button('Back'));
     expect(button('10:00')).toHaveAttribute('aria-pressed', 'true');
+    expect(guide()).toBeChecked();
     expect(title()).toHaveFocus();
     await user.click(button('Continue'));
-    expect(field('School groups')).toHaveValue('4');
+    expect(field('Reduced')).toHaveValue('4');
     await user.click(button('Continue'));
 
     expect(field('Full name')).toHaveValue('Anna');
-  });
-
-  it('drops the time that the new visit language does not have', async () => {
-    const user = await toParticipants();
-    await user.click(button('Back'));
-    fetchSlotsMock.mockResolvedValue({ status: 'ok', data: [{ day: '2027-01-12', slots: ['11:30'] }] });
-
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tour language' }), 'de');
-    await screen.findByRole('button', { name: '11:30' });
-    await user.click(button('Continue'));
-
-    expect(alerts()).toBe('Choose a time to continue.');
   });
 });
 
@@ -227,7 +636,7 @@ describe('the contact and the payment', () => {
     await toContact();
 
     expect(screen.getByRole('region', { name: 'Your visit' })).toHaveTextContent(
-      /DayTuesday 12 January.*Time10:00.*Tour languageEnglish.*People4.*€32/,
+      /DayTuesday 12 January.*Time10:00.*GuideMaria \(English\)People4.*€40/,
     );
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByText('Simulated payment: nothing is charged.')).toBeInTheDocument();
@@ -255,15 +664,16 @@ describe('the contact and the payment', () => {
       requestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       day: '2027-01-12',
       start: '10:00',
+      guideId: 7,
       language: 'en',
-      participants: { school: 4 },
+      participants: { reduced: 4 },
       contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '+39 000 0000000' },
-      total: 3200,
+      total: 4000,
     });
     expect(title()).toHaveTextContent('Booking confirmed');
     expect(title()).toHaveFocus();
-    expect(screen.getByText('Guide').nextSibling).toHaveTextContent('Maria');
-    expect(screen.getByText('Total paid').nextSibling).toHaveTextContent('€32');
+    expect(screen.getByText('Guide').nextSibling).toHaveTextContent('Maria (English)');
+    expect(screen.getByText('Total paid').nextSibling).toHaveTextContent('€40');
     expect(screen.getByRole('heading', { name: 'To change or cancel, contact the museum' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '+39 0983 525263' })).toBeInTheDocument();
   });
@@ -306,18 +716,20 @@ describe('the contact and the payment', () => {
     expect(alerts()).toContain('was not accepted');
   });
 
-  it('goes back to the times, read again, when the slot is gone, keeping the rest', async () => {
+  it('goes back to the times, read again, when the time is gone, keeping the rest', async () => {
     createBookingMock.mockResolvedValueOnce({ status: 'SLOT_NOT_AVAILABLE' });
     const user = await toPayment();
-    fetchSlotsMock.mockResolvedValue({ status: 'ok', data: [{ day: '2027-01-12', slots: ['11:30'] }] });
+    fetchSlotsMock.mockResolvedValue(bookable(['11:30', maria('en')]));
 
     await user.click(button('Pay and confirm'));
 
     expect(title()).toHaveTextContent('When would you like to visit?');
     expect(title()).toHaveFocus();
-    expect(alerts()).toContain('no longer available');
+    expect(alerts()).toContain('The time you chose is no longer available.');
     expect(await screen.findByRole('button', { name: '11:30' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByRole('button', { name: '10:00' })).not.toBeInTheDocument();
+    await user.click(button('Continue'));
+    expect(alerts()).toContain('Choose a time to continue.');
     await user.click(button('11:30'));
     await user.click(button('Continue'));
     await user.click(button('Continue'));
@@ -325,17 +737,81 @@ describe('the contact and the payment', () => {
     expect(screen.queryByText(/no longer available/)).not.toBeInTheDocument();
   });
 
+  it('forgets the time after the refusal, also when it is read again', async () => {
+    createBookingMock.mockResolvedValueOnce({ status: 'SLOT_NOT_AVAILABLE' });
+    const user = await toPayment();
+
+    await user.click(button('Pay and confirm'));
+
+    expect(await screen.findByRole('button', { name: '10:00' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  // Also when the guide is read again as free: the visitor has been told that it is not.
+  it.each([
+    ['gone', bookable(['10:00', paola])],
+    ['still listed', slots],
+  ])('goes back with no guide, keeping day, time and the rest, when the guide is %s', async (_case, left) => {
+    createBookingMock.mockResolvedValueOnce({ status: 'GUIDE_NOT_AVAILABLE' });
+    const user = await toPayment();
+    fetchSlotsMock.mockResolvedValue(left);
+
+    await user.click(button('Pay and confirm'));
+
+    expect(title()).toHaveTextContent('When would you like to visit?');
+    expect(title()).toHaveFocus();
+    expect(alerts()).toBe(
+      'The guide you chose is no longer available. Choose another one or continue without a guide.',
+    );
+    expect(await screen.findByRole('button', { name: '10:00' })).toHaveAttribute('aria-pressed', 'true');
+    expect(noGuide()).toBeChecked();
+    expect(fetchSlotsMock).toHaveBeenCalledTimes(2);
+    await user.click(button('Continue'));
+    expect(field('Reduced')).toHaveValue('4');
+    await user.click(button('Continue'));
+    expect(field('Email')).toHaveValue('anna@example.com');
+    await user.click(button('Pay and confirm'));
+    expect(sentRequest(1)).not.toHaveProperty('guideId');
+    expect(sentRequest(1).requestId).not.toBe(sentRequest(0).requestId);
+  });
+
+  it('sends the guide and the language chosen, and shows them', async () => {
+    const user = await open();
+    await chooseVisit(user, 'Italian');
+    await user.click(button('Continue'));
+    await user.type(await openReduced(user), '4');
+    await user.click(button('Continue'));
+    expect(screen.getByRole('region', { name: 'Your visit' })).toHaveTextContent('GuideMaria (Italian)People4');
+    await fillContact(user);
+
+    await user.click(button('Pay and confirm'));
+
+    expect(sentRequest(0)).toMatchObject({ guideId: 7, language: 'it' });
+  });
+
+  it('says next to every total that VAT is included', async () => {
+    const user = await toParticipants();
+    expect(screen.getByText(/^Total ·/).parentElement).toHaveTextContent('€0VAT included');
+    await user.type(field('Reduced'), '4');
+    await user.click(button('Continue'));
+    expect(screen.getByRole('region', { name: 'Your visit' })).toHaveTextContent('€40VAT included');
+    await fillContact(user);
+
+    await user.click(button('Pay and confirm'));
+
+    expect(screen.getByText('Total paid').nextSibling).toHaveTextContent('€40 · VAT included');
+  });
+
   it('shows the new total and asks to confirm again when the prices have changed', async () => {
     createBookingMock.mockResolvedValueOnce({ status: 'TOTAL_CHANGED' });
     const user = await toPayment();
-    fetchTariffsMock.mockResolvedValue({ status: 'ok', data: tariffList(400) });
+    fetchTariffsMock.mockResolvedValue({ status: 'ok', data: tariffList(600) });
 
     await user.click(button('Pay and confirm'));
 
-    expect(alerts()).toContain('the total is now €36');
+    expect(alerts()).toContain('the total is now €44');
     expect(createBookingMock).toHaveBeenCalledTimes(1);
     await user.click(button('Pay and confirm'));
-    expect(sentRequest(1).total).toBe(3600);
+    expect(sentRequest(1).total).toBe(4400);
     expect(sentRequest(1).requestId).not.toBe(sentRequest(0).requestId);
   });
 
@@ -363,7 +839,7 @@ describe('the contact and the payment', () => {
   it('goes back to the participants, with the new limits, when the group is outside them', async () => {
     createBookingMock.mockResolvedValueOnce({ status: 'GROUP_SIZE_OUT_OF_LIMITS' });
     const user = await toPayment();
-    fetchTariffsMock.mockResolvedValue({ status: 'ok', data: tariffList(300, 6) });
+    fetchTariffsMock.mockResolvedValue({ status: 'ok', data: tariffList(500, 6) });
 
     await user.click(button('Pay and confirm'));
 
@@ -470,5 +946,58 @@ describe('the confirmation', () => {
     const line = screen.getByText('No email will be sent: please make a note of the day and time of your visit.');
     const contacts = screen.getByRole('heading', { name: 'To change or cancel, contact the museum' });
     expect(line.compareDocumentPosition(contacts)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+// After the refusal the times are read again, and they may be very different.
+describe('the calendar read again', () => {
+  /** One visit on each of the days given. */
+  const visitsOn = (...open: string[]) => ({
+    status: 'ok' as const,
+    data: open.map((date) => ({ day: date, slots: [{ start: '10:00', guides: [maria('en')] }] })),
+  });
+  const monthTitle = () => screen.getByRole('heading', { level: 2, name: / 2027$/ });
+
+  async function refusedInFebruary(left: ReturnType<typeof visitsOn>) {
+    createBookingMock.mockResolvedValueOnce({ status: 'SLOT_NOT_AVAILABLE' });
+    fetchSlotsMock.mockResolvedValue(visitsOn('2027-01-12', '2027-02-02', '2027-02-03'));
+    const user = await open();
+    await user.click(button('Next month'));
+    await user.click(screen.getByRole('button', { name: /2 February 2027$/ }));
+    await user.click(button('10:00'));
+    await user.click(guide());
+    await user.click(button('Continue'));
+    await user.type(await openReduced(user), '4');
+    await user.click(button('Continue'));
+    await fillContact(user);
+    fetchSlotsMock.mockResolvedValue(left);
+    await user.click(button('Pay and confirm'));
+  }
+
+  it('keeps the month, with no day chosen, when the chosen day is gone', async () => {
+    await refusedInFebruary(visitsOn('2027-01-12', '2027-02-03'));
+
+    expect(await screen.findByRole('button', { name: /3 February 2027$/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(monthTitle()).toHaveTextContent('February 2027');
+    expect(screen.getByText('Choose a day to see the times.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('opens on a month with visits when the chosen one is no longer there', async () => {
+    await refusedInFebruary(visitsOn('2027-03-09'));
+
+    expect(await screen.findByRole('button', { name: /9 March 2027$/ })).toBeEnabled();
+    expect(monthTitle()).toHaveTextContent('March 2027');
+  });
+
+  it('says that there are no visits, with the contacts, when none is left', async () => {
+    await refusedInFebruary({
+      status: 'ok',
+      data: ['2027-01-12', '2027-02-02'].map((date) => ({ day: date, slots: [] })),
+    });
+
+    expect(await screen.findByText(/There are no visits available/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Contact the museum' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next month' })).not.toBeInTheDocument();
   });
 });

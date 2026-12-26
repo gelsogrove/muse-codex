@@ -1,6 +1,7 @@
 import { LANGUAGES } from '../../../domain/guides';
 import { bookableDays, museumTime } from '../../../domain/museumTime';
-import { TARIFFS } from '../../../domain/pricing';
+import { VISITOR_TARIFFS } from '../../../domain/pricing';
+import { MAX_ID } from './inputChecks';
 import { MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
 
 const healthResponse = (status: 'ok' | 'unavailable') => ({
@@ -85,6 +86,41 @@ const calendarDay = {
   properties: { day: { type: 'string', format: 'date' }, slots: { type: 'array', items: time } },
 };
 
+const freeGuide = {
+  type: 'object',
+  required: ['id', 'name', 'language'],
+  properties: {
+    id: { type: 'integer' },
+    name: { type: 'string', description: 'First name only' },
+    language: { type: 'string', enum: [...LANGUAGES] },
+  },
+};
+
+const bookableDay = {
+  type: 'object',
+  required: ['day', 'slots'],
+  properties: {
+    day: { type: 'string', format: 'date' },
+    slots: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['start', 'guides'],
+        properties: {
+          start: time,
+          guides: {
+            type: 'array',
+            items: freeGuide,
+            description:
+              'The free guides, one item per guide and language, by language and then number. Empty: the visit ' +
+              'can still be booked without a guide',
+          },
+        },
+      },
+    },
+  },
+};
+
 const calendarSettings = {
   type: 'object',
   required: ['periods', 'specialClosures'],
@@ -165,7 +201,7 @@ const guideId = {
   name: 'id',
   in: 'path',
   required: true,
-  schema: { type: 'integer', minimum: 1, maximum: 2147483647 },
+  schema: { type: 'integer', minimum: 1, maximum: MAX_ID },
 };
 
 const guideNotFound = errorResponse('There is no such guide', 'GUIDE_NOT_FOUND');
@@ -188,7 +224,7 @@ const pricesAndLimits = {
       description: 'Participants of a group; min is not higher than max',
       properties: { min: count, max: count },
     },
-    maxSimultaneousVisits: { ...count, nullable: true, description: 'null: only the free guides count' },
+    maxSimultaneousVisits: { ...count, nullable: true, description: 'Visits with a guide at once; null: only the free guides count' },
   },
 };
 
@@ -197,7 +233,7 @@ const exampleDay = bookableDays(museumTime(new Date()).day)
   .slice(7)
   .find((day) => new Date(day).getUTCDay() === 2);
 
-const tariff = { type: 'string', enum: [...TARIFFS] };
+const tariff = { type: 'string', enum: [...VISITOR_TARIFFS] };
 const cents = { type: 'integer', minimum: 0, description: 'Euro cents' };
 
 const tariffList = {
@@ -206,7 +242,7 @@ const tariffList = {
   properties: {
     tariffs: {
       type: 'array',
-      description: 'Every tariff, always in this order',
+      description: 'The tariffs of the visitors, always in this order; schools book through the museum',
       items: {
         type: 'object',
         required: ['tariff', 'ticketPrice', 'guideFee'],
@@ -216,6 +252,7 @@ const tariffList = {
     groupLimits: {
       type: 'object',
       required: ['min', 'max'],
+      description: 'The minimum applies only to a booking with a guide',
       properties: { min: count, max: count },
     },
   },
@@ -223,7 +260,8 @@ const tariffList = {
 
 const bookingRequest = {
   type: 'object',
-  required: ['requestId', 'day', 'start', 'language', 'participants', 'contact', 'total'],
+  required: ['requestId', 'day', 'start', 'participants', 'contact', 'total'],
+  description: 'guideId and language go together: both for a guided visit, neither without a guide',
   properties: {
     requestId: {
       type: 'string',
@@ -232,12 +270,13 @@ const bookingRequest = {
     },
     day: { type: 'string', format: 'date' },
     start: time,
-    language: { type: 'string', enum: [...LANGUAGES] },
+    guideId: { type: 'integer', minimum: 1, maximum: MAX_ID, description: 'One of the free guides of /slots' },
+    language: { type: 'string', enum: [...LANGUAGES], description: 'The language of the guided visit' },
     participants: {
       type: 'object',
       description: 'People per tariff, a missing one is 0; at least one person in all',
       additionalProperties: false,
-      properties: Object.fromEntries(TARIFFS.map((name) => [name, { type: 'integer', minimum: 0 }])),
+      properties: Object.fromEntries(VISITOR_TARIFFS.map((name) => [name, { type: 'integer', minimum: 0 }])),
     },
     contact: {
       type: 'object',
@@ -257,11 +296,11 @@ const bookingRequest = {
   example: {
     requestId: '3f8b2c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c',
     day: exampleDay,
+    // Without a guide, so that it works on any database.
     start: '10:00',
-    language: 'it',
     participants: { full: 3, reduced: 1 },
     contact: { name: 'Anna Prova', email: 'anna.prova@example.com', phone: '+39 333 1234567' },
-    total: 4600,
+    total: 2600,
   },
 };
 
@@ -271,10 +310,10 @@ const booking = {
   properties: {
     day: { type: 'string', format: 'date' },
     start: time,
-    language: { type: 'string', enum: [...LANGUAGES] },
+    language: { type: 'string', enum: [...LANGUAGES], nullable: true, description: 'null without a guide' },
     participants: { type: 'integer', minimum: 1, description: 'People in all' },
     total: cents,
-    guideName: { type: 'string', description: 'First name only' },
+    guideName: { type: 'string', nullable: true, description: 'First name only; null without a guide' },
   },
 };
 
@@ -296,16 +335,12 @@ export const openApiDocument = {
     },
     '/slots': {
       get: {
-        summary: 'Returns the visits a visitor can book in one language, from today to three months later',
-        parameters: [
-          { name: 'language', in: 'query', required: true, schema: { type: 'string', enum: [...LANGUAGES] } },
-        ],
+        summary: 'Returns the visits a visitor can book, from today to three months later, with the free guides',
         responses: {
           '200': {
             description: 'Every day of the window in the time of Rossano; no slots means nothing to book',
-            ...jsonContent({ type: 'array', items: calendarDay }),
+            ...jsonContent({ type: 'array', items: bookableDay }),
           },
-          '400': errorResponse('Missing, repeated or unknown language', 'INVALID_REQUEST'),
           '500': internalError,
         },
       },
@@ -321,7 +356,7 @@ export const openApiDocument = {
     },
     '/bookings': {
       post: {
-        summary: 'Books a visit, assigns a guide and records the simulated payment',
+        summary: 'Books a visit, with the guide chosen or without, and records the simulated payment',
         requestBody: { required: true, ...jsonContent(bookingRequest) },
         responses: {
           '200': {
@@ -335,8 +370,10 @@ export const openApiDocument = {
             'GROUP_SIZE_OUT_OF_LIMITS',
           ),
           '409': errorResponse(
-            'The visit cannot be booked any more, or the total is not the one of the current prices',
+            'The visit cannot be booked any more, the guide cannot lead it, or the total is not the one of the ' +
+              'current prices',
             'SLOT_NOT_AVAILABLE',
+            'GUIDE_NOT_AVAILABLE',
             'TOTAL_CHANGED',
           ),
           ...bodyErrors,

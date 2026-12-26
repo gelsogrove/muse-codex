@@ -1,34 +1,57 @@
 import { fetchSlots } from './slots';
 
-const days = [{ day: '2027-01-12', slots: ['10:00'] }];
+const luisa = { id: 7, name: 'Luisa', language: 'it' };
+const days = [
+  { day: '2027-01-12', slots: [{ start: '10:00', guides: [luisa] }, { start: '11:30', guides: [] }] },
+  { day: '2027-01-13', slots: [] },
+];
 
 function respondWith(status: number, body: unknown = {}) {
   global.fetch = jest.fn().mockResolvedValue({ ok: status < 300, status, json: async () => body });
 }
 
+const withSlot = (slot: unknown) => [{ day: '2027-01-12', slots: [slot] }];
+const withGuide = (guide: unknown) => withSlot({ start: '10:00', guides: [guide] });
+
 describe('fetchSlots', () => {
-  it('reads the days that can be booked in a language', async () => {
+  it('reads the days that can be booked, with the free guides of each time', async () => {
     respondWith(200, days);
 
-    await expect(fetchSlots('de')).resolves.toEqual({ status: 'ok', data: days });
-    expect(global.fetch).toHaveBeenCalledWith('/api/slots?language=de', { signal: expect.any(AbortSignal) });
+    await expect(fetchSlots()).resolves.toEqual({ status: 'ok', data: days });
+    expect(global.fetch).toHaveBeenCalledWith('/api/slots', { signal: expect.any(AbortSignal) });
   });
 
   it.each([400, 401, 403, 500])('is unavailable on status %i', async (status) => {
     respondWith(status);
 
-    await expect(fetchSlots('it')).resolves.toEqual({ status: 'unavailable' });
+    await expect(fetchSlots()).resolves.toEqual({ status: 'unavailable' });
   });
 
-  it.each([{}, [], [{ day: '2027-01-12' }]])('is unavailable when the answer is %j', async (body) => {
+  it.each([
+    {},
+    [],
+    [null],
+    [{ day: '2027-01-12' }],
+    withSlot('10:00'),
+    withSlot(null),
+    withSlot({ guides: [] }),
+    withSlot({ start: '10:00' }),
+    withSlot({ start: '10:00', languages: ['it'] }),
+    withSlot({ start: '10:00', guides: 'Luisa' }),
+    withGuide(null),
+    withGuide({ name: 'Luisa', language: 'it' }),
+    withGuide({ ...luisa, id: '7' }),
+    withGuide({ ...luisa, name: undefined }),
+    withGuide({ ...luisa, language: 'pt' }),
+  ])('is unavailable when the answer is %j', async (body) => {
     respondWith(200, body);
 
-    await expect(fetchSlots('it')).resolves.toEqual({ status: 'unavailable' });
+    await expect(fetchSlots()).resolves.toEqual({ status: 'unavailable' });
   });
 
   it('is unavailable when the API cannot be reached', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
 
-    await expect(fetchSlots('it')).resolves.toEqual({ status: 'unavailable' });
+    await expect(fetchSlots()).resolves.toEqual({ status: 'unavailable' });
   });
 });
