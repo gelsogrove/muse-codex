@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import type { APIRequestContext } from '@playwright/test';
-import { expect, nextMonthDay, signIn, test } from './fixtures';
+import type { APIRequestContext, Page } from '@playwright/test';
+import { PORTS } from './environment';
+import { CODE, emailsTo, expect, nextMonthDay, readEmail, signIn, test } from './fixtures';
 
 // A trace of a failed test would keep the password and the session cookie of the test administrator.
 // The guide leads on Tuesday: no other spec books guided visits then, and the limit of simultaneous
@@ -113,4 +114,88 @@ test('the bookings are not given without signing in', async ({ page, request }) 
   const detail = await request.get('/api/admin/bookings/1');
 
   expect([list.status(), detail.status()]).toEqual([401, 401]);
+});
+
+/**
+ * Fills the form of a new booking without a guide, the choice it opens with, at a time of the next month.
+ * Returns the name of the contact, of this run only.
+ */
+async function fillNewBooking(page: Page, people: { tariff: RegExp; count: number }, email: string) {
+  const name = `Referente ${randomUUID()}`;
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Prenotazioni' }).click();
+  await page.getByRole('button', { name: '+ Nuova prenotazione' }).click();
+  await page.getByLabel('Giorno', { exact: true }).fill(nextMonthDay(2).day);
+  await page.getByLabel('Orario').selectOption(START);
+  await page.getByLabel('Nome e cognome, o nome della scuola').fill(name);
+  await page.getByLabel('Telefono').fill('+39 000 0000000');
+  await page.getByLabel('Email (facoltativa)').fill(email);
+  await page.getByLabel(people.tariff).fill(String(people.count));
+  return name;
+}
+
+const save = (page: Page) => page.getByRole('button', { name: 'Salva prenotazione' });
+const saved = (page: Page) => page.getByRole('status').filter({ hasText: 'Prenotazione salvata.' });
+/** The code of the booking, as its detail shows it. */
+const codeShown = (page: Page) => page.getByRole('region', { name: 'Visita' }).getByText(CODE);
+const newAddress = () => `e2e-${randomUUID()}@example.com`;
+
+test('the administrator books a school of 20 pupils after confirming, and the school gets the code by email', async ({
+  page,
+  request,
+  admin,
+}) => {
+  const address = newAddress();
+  await signIn(page, admin);
+  const name = await fillNewBooking(page, { tariff: /^Scuole/, count: 20 }, address);
+
+  await save(page).click();
+  await expect(page.getByText(/Il gruppo è di 20 persone, fuori dai limiti impostati/)).toBeVisible();
+  await page.getByRole('button', { name: 'Sì', exact: true }).click();
+
+  await expect(saved(page)).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Prenotazione di ${name}` })).toBeVisible();
+  const code = await codeShown(page).innerText();
+  const message = await readEmail(request, address);
+  expect(message.Subject).toBe('Prenotazione confermata · Museo del Codex');
+  expect(message.Text).toContain(code);
+});
+
+test('a booking without an email is saved and sends no message', async ({ page, request, admin }) => {
+  await signIn(page, admin);
+  await fillNewBooking(page, { tariff: /^Intero/, count: 2 }, '');
+  await save(page).click();
+  await expect(saved(page)).toBeVisible();
+  const code = await codeShown(page).innerText();
+
+  // A later booking has its email: one for this booking would have arrived by then.
+  const address = newAddress();
+  await fillNewBooking(page, { tariff: /^Intero/, count: 2 }, address);
+  await save(page).click();
+  await expect(saved(page)).toBeVisible();
+  const laterCode = await codeShown(page).innerText();
+  await expect.poll(async () => (await emailsTo(request, address)).length).toBe(1);
+
+  // No address to search: every email has the code of its booking in the text.
+  const emailsWith = async (text: string): Promise<unknown[]> => {
+    const found = await request.get(`http://127.0.0.1:${PORTS.MAIL_HOST_PORT}/api/v1/search`, {
+      params: { query: text },
+    });
+    return (await found.json()).messages;
+  };
+  // The search does find a code: finding none is not its own failure.
+  expect(await emailsWith(laterCode)).toHaveLength(1);
+  expect(await emailsWith(code)).toHaveLength(0);
+});
+
+test('a double click on «Salva prenotazione» makes one booking', async ({ page, admin }) => {
+  await signIn(page, admin);
+  const name = await fillNewBooking(page, { tariff: /^Intero/, count: 2 }, '');
+
+  await save(page).dblclick();
+
+  await expect(saved(page)).toBeVisible();
+  // Back on the list of the day booked.
+  await page.getByRole('button', { name: '‹ Torna all’elenco' }).click();
+  await expect(page.getByRole('button', { name: `Apri la prenotazione di ${name} delle ${START}` })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(1);
 });

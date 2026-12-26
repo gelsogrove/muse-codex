@@ -1,5 +1,5 @@
 import { type CalendarSettings, slotsOn } from './calendar';
-import { canLead, type Guide, type Language, type Slot } from './guides';
+import { canLead, type Guide, type Language, LANGUAGES, type Slot } from './guides';
 import type { BookingLine } from './pricing';
 
 /** What a confirmed booking takes: a guide, and a place among the visits of its slot. */
@@ -56,6 +56,20 @@ export function freeGuides(
     return [];
   }
   return guides.filter((guide) => canLead(guide, slot, language) && !inSlot.some(({ guideId }) => guideId === guide.id));
+}
+
+/** The free guides of a slot, one item per guide and language, by language and then number. */
+export function freeGuidesByLanguage(
+  slot: Slot,
+  guides: Guide[],
+  booked: BookedVisit[],
+  maxSimultaneousVisits: number | null,
+): { guide: Guide; language: Language }[] {
+  return LANGUAGES.flatMap((language) =>
+    freeGuides(slot, language, guides, booked, maxSimultaneousVisits)
+      .sort((a, b) => a.id - b.id)
+      .map((guide) => ({ guide, language })),
+  );
 }
 
 export function countParticipants(lines: Pick<BookingLine, 'participants'>[]): number {

@@ -403,6 +403,93 @@ const bookingDetail = {
   },
 };
 
+const adminBookingRequest = {
+  type: 'object',
+  required: ['requestId', 'day', 'start', 'participants', 'contact', 'total'],
+  description: 'guideId and language go together: both for a guided visit, neither without a guide',
+  properties: {
+    ...Object.fromEntries(
+      (['requestId', 'day', 'start', 'guideId', 'language'] as const).map((name) => [name, bookingRequest.properties[name]]),
+    ),
+    participants: {
+      type: 'object',
+      description: 'People per tariff, schools included; a missing one is 0, at least one person in all',
+      additionalProperties: false,
+      properties: Object.fromEntries(TARIFFS.map((name) => [name, { type: 'integer', minimum: 0, maximum: 999 }])),
+    },
+    contact: {
+      type: 'object',
+      required: ['name', 'email', 'phone'],
+      properties: {
+        ...bookingRequest.properties.contact.properties,
+        email: {
+          type: 'string',
+          maxLength: 254,
+          description: 'An email address, or empty when there is none: then no email is sent',
+        },
+      },
+    },
+    total: { ...cents, description: 'Euro cents the administrator has seen: compared with the server total' },
+    confirmed: {
+      type: 'boolean',
+      description: 'true books a group outside the limits; any other value does not count',
+    },
+  },
+  example: {
+    requestId: '8d9e0f1a-2b3c-4f6a-9b7c-3f8b2c1a5d4e',
+    day: exampleDay,
+    start: '10:00',
+    participants: { school: 25, full: 2 },
+    contact: { name: 'Scuola Esempio', email: '', phone: '+39 000 0000000' },
+    total: 8900,
+    confirmed: true,
+  },
+};
+
+const bookingNumber = { type: 'object', required: ['id'], properties: { id: { type: 'integer', example: 43 } } };
+
+const bookingOptions = {
+  type: 'object',
+  required: ['slots', 'tariffs', 'groupLimits'],
+  properties: {
+    slots: {
+      type: 'array',
+      description: 'The starts not yet begun; empty for a closed day or a day gone by',
+      items: {
+        type: 'object',
+        required: ['start', 'guides'],
+        properties: {
+          start: time,
+          guides: {
+            type: 'array',
+            description: 'The free guides, one item per guide and language, by language and then number',
+            items: {
+              type: 'object',
+              required: ['id', 'firstName', 'lastName', 'language'],
+              properties: {
+                id: { type: 'integer' },
+                firstName: { type: 'string' },
+                lastName: { type: 'string' },
+                language: { type: 'string', enum: [...LANGUAGES] },
+              },
+            },
+          },
+        },
+      },
+    },
+    tariffs: {
+      type: 'array',
+      description: 'All six tariffs, schools included, always in this order',
+      items: {
+        type: 'object',
+        required: ['tariff', 'ticketPrice', 'guideFee'],
+        properties: { tariff: { type: 'string', enum: [...TARIFFS] }, ticketPrice: cents, guideFee: cents },
+      },
+    },
+    groupLimits: tariffList.properties.groupLimits,
+  },
+};
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: { title: 'Museum guided tours API', version: '1.0.0' },
@@ -546,6 +633,49 @@ export const openApiDocument = {
         ],
         responses: {
           '200': { description: 'The bookings of the day', ...jsonContent({ type: 'array', items: listedBooking }) },
+          '400': errorResponse('Missing or invalid day', 'INVALID_REQUEST'),
+          ...adminErrors,
+        },
+      },
+      post: {
+        summary:
+          'Books for someone, with the simulated payment: no limit of months ahead, and a group outside the ' +
+          'limits can be confirmed',
+        security: [{ session: [] }],
+        requestBody: { required: true, ...jsonContent(adminBookingRequest) },
+        responses: {
+          '200': { description: 'The booking made earlier by the same requestId', ...jsonContent(bookingNumber) },
+          '201': {
+            description:
+              'Booked now. With an address, the confirmation email of the visitors is sent in Italian, within ' +
+              'the same limits, without waiting for it',
+            ...jsonContent(bookingNumber),
+          },
+          '400': errorResponse(
+            'Missing or invalid data, or a group outside the limits without the confirmation; nothing is saved',
+            'INVALID_REQUEST',
+            'GROUP_SIZE_OUT_OF_LIMITS',
+          ),
+          '409': errorResponse(
+            'The visit cannot be booked, the guide cannot lead it, or the total is not the one of the current prices',
+            'SLOT_NOT_AVAILABLE',
+            'GUIDE_NOT_AVAILABLE',
+            'TOTAL_CHANGED',
+          ),
+          ...adminErrors,
+          ...bodyErrors,
+        },
+      },
+    },
+    '/admin/booking-options': {
+      get: {
+        summary: 'Returns what the administrator can choose from to book in a day',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'day', in: 'query', required: true, schema: { type: 'string', format: 'date' }, example: exampleDay },
+        ],
+        responses: {
+          '200': { description: 'Starts, free guides, tariffs and group limits', ...jsonContent(bookingOptions) },
           '400': errorResponse('Missing or invalid day', 'INVALID_REQUEST'),
           ...adminErrors,
         },

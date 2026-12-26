@@ -31,10 +31,12 @@ export interface BookingDetail extends ReadVisit, Slot {
 
 /**
  * What only the administrator reads. Apart from BookingStore, so that the public use cases cannot reach
- * the contacts. Confirmed bookings only.
+ * the contacts. It reads confirmed bookings only.
  */
 export interface BookingReader {
   /** By time, then by the order they were made in. */
   findByDay(day: string): Promise<BookingRow[]>;
   findById(id: number): Promise<BookingDetail | undefined>;
+  /** The number of the booking a request has made, whatever its status. */
+  findIdByRequestId(requestId: string): Promise<number | undefined>;
 }

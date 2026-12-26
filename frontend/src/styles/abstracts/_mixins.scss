@@ -66,3 +66,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// Cards one below the other, side by side on wider screens.
+@mixin columns($template) {
+  display: grid;
+  gap: $space-element;
+
+  @media (min-width: $breakpoint-wide) {
+    grid-template-columns: $template;
+    align-items: start;
+  }
+}

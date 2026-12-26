@@ -1,17 +1,15 @@
 import express from 'express';
 import { bookAsVisitor } from '../../../application/bookAsVisitor';
-import { createEmailLimits } from '../../../domain/emailLimits';
+import type { Mail } from '../../../application/confirmByEmail';
 import type { BookingStore } from '../../../ports/bookingStore';
 import type { InTransaction } from '../../../ports/inTransaction';
-import type { Mailer } from '../../../ports/mailer';
 import { parseBookingRequest } from './bookingInput';
 
 const BODY_LIMIT = '4kb';
 
 /** Public: the visitors have no account. */
-export function createBookingsRouter(inTransaction: InTransaction, bookings: BookingStore, mailer?: Mailer) {
+export function createBookingsRouter(inTransaction: InTransaction, bookings: BookingStore, mail?: Mail) {
   const router = express.Router();
-  const mail = mailer && { mailer, allow: createEmailLimits() };
 
   // Set before the body is read, so that its errors carry it too.
   router.use((_request, response, next) => {

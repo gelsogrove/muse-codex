@@ -1,6 +1,6 @@
-import type { Contact } from './bookings';
+import { type BookingRequest, type Contact, readBookingAnswer, type Refusal } from './bookings';
 import type { Language } from './guides';
-import { read, type Loaded } from './http';
+import { failureOf, read, send, type Loaded } from './http';
 import type { Tariff } from './tariffs';
 
 /** The administration area knows the tariff of the schools too, which visitors do not see. */
@@ -56,4 +56,47 @@ export function fetchBooking(id: number): Promise<Loaded<BookingDetail> | { stat
   return read<BookingDetail, 'not-found'>(`${PATH}/${id}`, (body) => Array.isArray(body?.payment?.tickets), {
     404: 'not-found',
   });
+}
+
+export interface OptionGuide extends GuideName {
+  id: number;
+  language: Language;
+}
+
+/** What can be booked on one day. */
+export interface BookingOptions {
+  /** A guide free at a time, once for each language spoken. No time for a day closed or past. */
+  slots: { start: string; guides: OptionGuide[] }[];
+  tariffs: { tariff: AnyTariff; ticketPrice: number; guideFee: number }[];
+  groupLimits: { min: number; max: number };
+}
+
+export interface AdminBookingRequest extends Omit<BookingRequest, 'participants' | 'pageLanguage'> {
+  participants: Partial<Record<AnyTariff, number>>;
+  /** Only after the administrator has said to save a group outside the limits. */
+  confirmed?: true;
+}
+
+export type AdminBookingResult =
+  /** 'alreadyMade': made by an earlier request with the same id, maybe with other data. */
+  { status: 'ok'; id: number; alreadyMade: boolean } | { status: Refusal | 'expired' };
+
+export function fetchBookingOptions(day: string): Promise<Loaded<BookingOptions>> {
+  return read<BookingOptions>(
+    `/api/admin/booking-options?day=${day}`,
+    (body) => Array.isArray(body?.slots) && Array.isArray(body.tariffs) && typeof body.groupLimits?.max === 'number',
+  );
+}
+
+export async function createAdminBooking(request: AdminBookingRequest): Promise<AdminBookingResult> {
+  try {
+    const response = await send('POST', PATH, request);
+    if (failureOf(response.status) === 'expired') {
+      return { status: 'expired' };
+    }
+    const answer = await readBookingAnswer<{ id: number }>(response, (body) => Number.isInteger(body.id));
+    return answer.status === 'ok' ? { status: 'ok', id: answer.body.id, alreadyMade: answer.alreadyMade } : answer;
+  } catch {
+    return { status: 'unknown' };
+  }
 }

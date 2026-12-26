@@ -1,12 +1,12 @@
 # TASK-EPIC03-TASK06: Elenco e creazione delle prenotazioni
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: l'amministratore vede le prenotazioni giorno per giorno e può crearne una, per esempio per chi prenota al telefono.
 
-Si fa in due pull request:
-1. Fatta: elenco del giorno, dettaglio del pagamento, PDF con il QR code.
-2. Da fare: creazione di una prenotazione.
+Fatto in due pull request:
+1. Elenco del giorno, dettaglio del pagamento, PDF con il QR code.
+2. Creazione di una prenotazione.
 
 **Sotto-task**
 - Mostrare le prenotazioni di un giorno e spostarsi al giorno precedente e al successivo.
@@ -29,6 +29,7 @@ Si fa in due pull request:
 - Una prenotazione in un giorno già passato viene rifiutata.
 - Il totale è calcolato dal server con i prezzi attuali.
 - L'amministratore può usare tutte le tariffe, compresa quella per le scuole, che i visitatori non vedono.
+- Senza email la prenotazione si salva e non parte nessuna email. Con l'email ne parte una sola, con gli stessi limiti di TASK-EPIC02-TASK09.
 - La prenotazione creata risulta pagata, ha la guida scelta, se c'è, e un QR code che l'amministratore può scaricare in PDF.
 - Senza accesso da amministratore il server rifiuta l'elenco, il pagamento, la creazione e i dati per creare il PDF, che nasce nel browser come quello del visitatore.
 
@@ -36,7 +37,5 @@ Si fa in due pull request:
 - L'elenco si apre su oggi e ci si sposta con le frecce o scegliendo la data.
 - Il PDF scaricato dall'amministratore è sempre in italiano, perché la lingua della pagina del visitatore non si salva.
 - La colonna «Ingresso», che è nei disegni, arriva con TASK-EPIC04-TASK02; come mostrare le prenotazioni cancellate si decide in TASK-EPIC03-TASK04.
-
-**Da decidere per la creazione**
-- L'email del referente può mancare quando prenota al telefono? Oggi il glossario la vuole.
-- L'email di conferma parte anche quando prenota l'amministratore?
+- L'email del referente è facoltativa solo quando prenota l'amministratore. Se c'è, il QR code parte per email, in italiano; se manca, l'amministratore scarica il PDF.
+- Il giorno proposto è quello dell'elenco, o oggi se è già passato. «Senza guida» è già selezionato.

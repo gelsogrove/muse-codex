@@ -14,12 +14,15 @@ import { PaymentBox } from './PaymentBox';
 
 interface BookingCardProps {
   id: number;
-  onBack: () => void;
+  /** Only just after the booking is made. */
+  saved?: { changesLost: boolean };
+  /** With the day of a booking just made: it is not always the day written last in the form. */
+  onBack: (bookedDay?: string) => void;
   onExpired: () => void;
 }
 
 /** One booking: the visit, who booked it, what was paid and the QR code to download. */
-export function BookingCard({ id, onBack, onExpired }: BookingCardProps) {
+export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) {
   const [result, setResult] = useState<BookingDetail | 'not-found' | 'unavailable' | null>(null);
   // Null until the PDF is asked for.
   const [downloaded, setDownloaded] = useState<boolean | null>(null);
@@ -59,13 +62,33 @@ export function BookingCard({ id, onBack, onExpired }: BookingCardProps) {
 
   return (
     <>
+      {/* There before the booking is read, so that the message is announced. */}
+      {saved && (
+        <div className={screen.status} role="status">
+          {/* Said even when the booking cannot be read, or it could be made a second time. */}
+          {result !== null && (
+            <>
+              <p className={shared.text}>
+                Prenotazione salvata.
+                {booking &&
+                  (booking.contact.email
+                    ? ' Il QR code parte anche per email. Può non arrivare: se serve, scarica il PDF.'
+                    : ' Scarica il PDF con il QR code e dallo al gruppo.')}
+              </p>
+              {saved.changesLost && (
+                <p className={shared.text}>La prenotazione era già stata salvata: le modifiche fatte dopo non ci sono.</p>
+              )}
+            </>
+          )}
+        </div>
+      )}
       <div className={screen.header}>
         {result !== null && (
           <h2 className={screen.title} ref={focusTitle} tabIndex={-1}>
             {booking ? `Prenotazione di ${booking.contact.name}` : 'Prenotazione'}
           </h2>
         )}
-        <button className={`${controls.secondaryButton} ${styles.back}`} type="button" onClick={onBack}>
+        <button className={`${controls.secondaryButton} ${styles.back}`} type="button" onClick={() => onBack(saved && booking?.day)}>
           ‹ Torna all’elenco
         </button>
       </div>
@@ -96,7 +119,7 @@ export function BookingCard({ id, onBack, onExpired }: BookingCardProps) {
               details={[
                 ['Nome', booking.contact.name],
                 ['Telefono', booking.contact.phone],
-                ['Email', booking.contact.email],
+                ['Email', booking.contact.email || 'Non indicata'],
               ]}
             />
           </div>

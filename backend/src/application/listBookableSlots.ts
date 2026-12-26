@@ -1,5 +1,5 @@
-import { freeGuides, startsStillToCome } from '../domain/bookings';
-import { type Language, LANGUAGES } from '../domain/guides';
+import { freeGuidesByLanguage, startsStillToCome } from '../domain/bookings';
+import type { Language } from '../domain/guides';
 import { bookableDays, museumTime } from '../domain/museumTime';
 import type { Stores } from '../ports/inTransaction';
 
@@ -38,10 +38,8 @@ export async function listBookableSlots(
     // A start stays without free guides too: it can be booked without one.
     slots: startsStillToCome(day, today, settings, chosen.get(day)).map((start) => ({
       start,
-      guides: LANGUAGES.flatMap((language) =>
-        freeGuides({ day, start }, language, allGuides, booked, maxSimultaneousVisits)
-          .sort((a, b) => a.id - b.id)
-          .map(({ id, firstName }) => ({ id, name: firstName, language })),
+      guides: freeGuidesByLanguage({ day, start }, allGuides, booked, maxSimultaneousVisits).map(
+        ({ guide: { id, firstName }, language }) => ({ id, name: firstName, language }),
       ),
     })),
   }));

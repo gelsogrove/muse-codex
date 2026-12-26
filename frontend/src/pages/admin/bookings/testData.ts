@@ -1,4 +1,4 @@
-import type { BookingDetail, BookingRow } from '../../../api/adminBookings';
+import type { BookingDetail, BookingOptions, BookingRow } from '../../../api/adminBookings';
 
 export const annaRow: BookingRow = {
   id: 41,
@@ -39,4 +39,26 @@ export const annaDetail: BookingDetail = {
     guideFee: { people: 4, price: 500, amount: 2000 },
     total: 4600,
   },
+};
+
+export const options: BookingOptions = {
+  slots: [
+    {
+      start: '10:00',
+      guides: [
+        { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'it' },
+        { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'de' },
+      ],
+    },
+    { start: '11:30', guides: [] },
+  ],
+  tariffs: [
+    { tariff: 'full', ticketPrice: 700, guideFee: 500 },
+    { tariff: 'reduced', ticketPrice: 500, guideFee: 500 },
+    { tariff: 'youth', ticketPrice: 400, guideFee: 500 },
+    { tariff: 'school', ticketPrice: 300, guideFee: 500 },
+    { tariff: 'childUnder7', ticketPrice: 0, guideFee: 0 },
+    { tariff: 'disability', ticketPrice: 0, guideFee: 500 },
+  ],
+  groupLimits: { min: 2, max: 16 },
 };

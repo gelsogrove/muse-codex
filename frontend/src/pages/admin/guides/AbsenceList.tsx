@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import controls from '../controls.module.scss';
 import styles from './AbsenceList.module.scss';
 import type { AbsenceRow } from './guideText';
-import { LabelledInput } from './LabelledInput';
+import { LabelledInput } from '../LabelledInput';
 
 // Years of four digits, as the server asks.
 const FIRST_DAY = '1000-01-01';

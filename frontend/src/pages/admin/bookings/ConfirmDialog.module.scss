@@ -1,0 +1,23 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.dialog {
+  max-width: $card-width;
+  padding: $space-card;
+  color: $color-text;
+  border: $border-width solid $color-border;
+  border-radius: $radius-card;
+
+  &::backdrop {
+    background: rgba($color-text, 0.4);
+  }
+}
+
+.question {
+  margin: 0 0 $space-element;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-field;
+}

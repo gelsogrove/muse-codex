@@ -1,0 +1,14 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.columns {
+  @include columns(minmax(0, 1fr) minmax(0, 1.25fr));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-element;
+}

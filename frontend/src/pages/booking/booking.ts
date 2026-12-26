@@ -1,6 +1,7 @@
 // The calculations and checks of a booking, with no interface.
 import { isEmail } from '../../../../backend/src/shared/emailAddress';
 import type { Contact } from '../../api/bookings';
+import type { Language } from '../../api/guides';
 import type { Tariff, TariffPrice } from '../../api/tariffs';
 
 export type Participants = Partial<Record<Tariff, number>>;
@@ -19,12 +20,17 @@ export interface PriceSummary {
 }
 
 /** The guide fee of one person, the same for all who pay it. */
-export function guideFeeOf(tariffs: TariffPrice[]): number {
+export function guideFeeOf(tariffs: Pick<TariffPrice, 'guideFee'>[]): number {
   return Math.max(0, ...tariffs.map(({ guideFee }) => guideFee));
 }
 
 /** Without a guide only the tickets are paid. */
-export function priceSummary(participants: Participants, tariffs: TariffPrice[], withGuide = true): PriceSummary {
+export function priceSummary<T extends string>(
+  participants: Partial<Record<NoInfer<T>, number>>,
+  // Any tariff: the administration area books the one of the schools too.
+  tariffs: (Omit<TariffPrice, 'tariff'> & { tariff: T })[],
+  withGuide = true,
+): PriceSummary {
   const summary = { people: 0, payingPeople: 0, ticketsCents: 0, guidedPeople: 0, guideFee: 0, guideCents: 0 };
   for (const { tariff, ticketPrice, guideFee: fee } of tariffs) {
     const guideFee = withGuide ? fee : 0;
@@ -37,6 +43,20 @@ export function priceSummary(participants: Participants, tariffs: TariffPrice[],
   }
   summary.guideFee = withGuide ? guideFeeOf(tariffs) : 0;
   return { ...summary, totalCents: summary.ticketsCents + summary.guideCents };
+}
+
+/** What a request says of the guide and of the people: guide and language together or not at all. */
+export function visitChoice<T extends string>(
+  guide: { id: number; language: Language } | null,
+  participants: Partial<Record<T, number>>,
+) {
+  return {
+    ...(guide && { guideId: guide.id, language: guide.language }),
+    // No tariff without people.
+    participants: Object.fromEntries(
+      Object.entries<number | undefined>(participants).filter(([, count]) => (count ?? 0) > 0),
+    ) as Partial<Record<T, number>>,
+  };
 }
 
 /** What is typed in a number field: digits only, at most three. */
