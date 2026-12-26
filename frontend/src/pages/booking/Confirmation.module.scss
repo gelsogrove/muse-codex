@@ -32,3 +32,13 @@
   padding: $space-element;
   border-top: $space-day solid $color-accent;
 }
+
+// Never broken on two lines: it is read and typed as one.
+.code {
+  margin: 0;
+  font-family: $font-family-code;
+  font-size: $font-size-total;
+  font-weight: $font-weight-strong;
+  white-space: nowrap;
+  text-align: center;
+}

@@ -1,3 +1,4 @@
+import { BOOKING_CODE_PATTERN } from '../domain/bookingCode';
 import { GroupSizeOutOfLimits, GuideNotAvailable, SlotNotAvailable, TotalChanged } from '../domain/bookings';
 import { INITIAL_CALENDAR } from '../domain/calendar';
 import type { Guide } from '../domain/guides';
@@ -82,6 +83,9 @@ function setup({ guides = [guide], booked = [], configuration = INITIAL_PRICES_A
   return { book, transaction, bookings };
 }
 
+/** Random at every booking: only its format can be foretold. */
+const anyCode = expect.stringMatching(BOOKING_CODE_PATTERN);
+
 describe('createBooking', () => {
   it('saves a confirmed and paid booking, with a guide, the six tariffs and their prices', async () => {
     const { book, transaction, bookings } = setup();
@@ -107,13 +111,32 @@ describe('createBooking', () => {
       total: 4600,
       status: 'confirmed',
       paymentStatus: 'paid',
+      code: anyCode,
     });
+  });
+
+  it('returns the code it has saved, a different one for every booking', async () => {
+    const { book, bookings } = setup();
+
+    const first = await book();
+    const second = await book();
+
+    expect(bookings.create.mock.calls.map(([saved]) => saved.code)).toEqual([first.booking.code, second.booking.code]);
+    expect(second.booking.code).not.toBe(first.booking.code);
   });
 
   it('says it has created the booking, with only the first name of the guide and nothing of the contact', async () => {
     await expect(setup().book()).resolves.toStrictEqual({
       created: true,
-      booking: { day: '2027-01-13', start: '10:00', language: 'it', participants: 4, total: 4600, guideName: 'Maria' },
+      booking: {
+        day: '2027-01-13',
+        start: '10:00',
+        language: 'it',
+        participants: 4,
+        total: 4600,
+        guideName: 'Maria',
+        code: anyCode,
+      },
     });
   });
 
@@ -166,7 +189,15 @@ describe('createBooking', () => {
 
     await expect(book(unguided)).resolves.toStrictEqual({
       created: true,
-      booking: { day: '2027-01-13', start: '10:00', language: null, participants: 4, total: 2600, guideName: null },
+      booking: {
+        day: '2027-01-13',
+        start: '10:00',
+        language: null,
+        participants: 4,
+        total: 2600,
+        guideName: null,
+        code: anyCode,
+      },
     });
     expect(bookings.create).toHaveBeenCalledWith(
       expect.objectContaining({ guideId: null, language: null, total: 2600 }),
@@ -203,7 +234,15 @@ describe('createBooking', () => {
 
     await expect(book()).resolves.toStrictEqual({
       created: false,
-      booking: { day: '2027-01-13', start: '10:00', language: null, participants: 4, total: 2600, guideName: null },
+      booking: {
+        day: '2027-01-13',
+        start: '10:00',
+        language: null,
+        participants: 4,
+        total: 2600,
+        guideName: null,
+        code: saved.code,
+      },
     });
     expect(bookings.create).not.toHaveBeenCalled();
   });
@@ -271,6 +310,7 @@ describe('createBooking', () => {
     ],
     total: 4300,
     guideName: 'Luca',
+    code: '7K3M-9QXT-2BFW',
   };
 
   it.each([
@@ -283,7 +323,15 @@ describe('createBooking', () => {
 
     await expect(book({ day, participants: { full: 1 } })).resolves.toStrictEqual({
       created: false,
-      booking: { day, start: '10:00', language: 'it', participants: 4, total: 4300, guideName: 'Luca' },
+      booking: {
+        day,
+        start: '10:00',
+        language: 'it',
+        participants: 4,
+        total: 4300,
+        guideName: 'Luca',
+        code: saved.code,
+      },
     });
     expect(bookings.findByRequestId).toHaveBeenCalledWith(request.requestId);
     expect(bookings.create).not.toHaveBeenCalled();

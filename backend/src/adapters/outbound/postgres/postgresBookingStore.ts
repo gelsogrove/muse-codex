@@ -4,7 +4,7 @@ import type { BookingStore, SavedBooking } from '../../../ports/bookingStore';
 
 // Days go in and come out as text: a Date would depend on the time zone of the server.
 const FIND_BY_REQUEST_ID = `
-  SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total,
+  SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code,
     guides.first_name AS "guideName"
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE request_id = $1`;
@@ -15,8 +15,8 @@ const FIND_CONFIRMED = `
 
 const CREATE = `
   INSERT INTO bookings (request_id, day, start_time, language, guide_id, contact_name, contact_email,
-    contact_phone, lines, total, status, payment_status)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`;
+    contact_phone, lines, total, status, payment_status, code)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`;
 
 export function createPostgresBookingStore(pool: Pick<Pool, 'query'>): BookingStore {
   return {
@@ -31,7 +31,7 @@ export function createPostgresBookingStore(pool: Pick<Pool, 'query'>): BookingSt
     },
 
     create: async (booking) => {
-      const { requestId, day, start, language, guideId, contact, lines, total, status, paymentStatus } = booking;
+      const { requestId, day, start, language, guideId, contact, lines, total, status, paymentStatus, code } = booking;
       try {
         await pool.query(CREATE, [
           requestId,
@@ -46,13 +46,15 @@ export function createPostgresBookingStore(pool: Pick<Pool, 'query'>): BookingSt
           total,
           status,
           paymentStatus,
+          code,
         ]);
       } catch (error) {
-        // The messages of PostgreSQL can quote the values, personal data included: only the codes go on.
-        const { code, constraint } = error as { code?: string; constraint?: string };
+        // The messages of PostgreSQL can quote the values, personal data and booking code included: only the
+        // error code and the constraint go on.
+        const { code: errorCode, constraint } = error as { code?: string; constraint?: string };
         // No `cause`: it would carry those values along.
         // eslint-disable-next-line preserve-caught-error
-        throw new Error(`Booking not saved: ${code ?? 'no code'} ${constraint ?? ''}`.trim());
+        throw new Error(`Booking not saved: ${errorCode ?? 'no code'} ${constraint ?? ''}`.trim());
       }
     },
   };

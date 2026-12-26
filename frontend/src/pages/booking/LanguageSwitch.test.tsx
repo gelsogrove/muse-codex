@@ -62,7 +62,7 @@ beforeEach(() => {
   createBookingMock.mockReset().mockResolvedValue({
     status: 'ok',
     alreadyMade: false,
-    booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 4000, guideName: 'Maria' },
+    booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 4000, guideName: 'Maria', code: '7K3M-9QXT-2BFW' },
   });
 });
 afterEach(() => jest.restoreAllMocks());
@@ -174,7 +174,10 @@ describe('the language of the page', () => {
 
     expect(title()).toHaveTextContent('Prenotazione confermata');
     expect(screen.getByText('Totale pagato').nextSibling).toHaveTextContent(/40\s€/);
-    expect(screen.getByRole('heading', { name: 'Per modificare o annullare contatti il museo' })).toBeInTheDocument();
+    // They are in the PDF.
+    expect(
+      screen.queryByRole('heading', { name: 'Per modificare o annullare contatti il museo' }),
+    ).not.toBeInTheDocument();
   });
 
   it('is found again when the visitor comes back', async () => {

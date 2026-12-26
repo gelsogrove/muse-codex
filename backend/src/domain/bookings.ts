@@ -21,6 +21,8 @@ export interface BookingSummary extends Slot {
   /** Euro cents. */
   total: number;
   guideName: string | null;
+  /** The content of the QR code. */
+  code: string;
 }
 
 export class SlotNotAvailable extends Error {}

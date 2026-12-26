@@ -10,7 +10,7 @@ const request: BookingRequest = {
   contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '+39 000 0000000' },
   total: 4800,
 };
-const booking = { day: '2027-01-12', start: '10:00', language: 'it', participants: 4, total: 4800, guideName: 'Maria' };
+const booking = { day: '2027-01-12', start: '10:00', language: 'it', participants: 4, total: 4800, guideName: 'Maria', code: '7K3M-9QXT-2BFW' };
 
 function respondWith(status: number, body: unknown = {}) {
   global.fetch = jest.fn().mockResolvedValue({ ok: status < 300, status, json: async () => body });

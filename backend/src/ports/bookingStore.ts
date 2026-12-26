@@ -12,6 +12,7 @@ export interface NewBooking extends Slot {
   total: number;
   status: 'confirmed' | 'cancelled';
   paymentStatus: 'paid';
+  code: string;
 }
 
 export interface SavedBooking extends Slot {
@@ -20,6 +21,7 @@ export interface SavedBooking extends Slot {
   total: number;
   /** The first name only. */
   guideName: string | null;
+  code: string;
 }
 
 export interface BookingStore {

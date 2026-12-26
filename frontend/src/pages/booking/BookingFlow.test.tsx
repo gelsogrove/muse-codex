@@ -43,7 +43,7 @@ function tariffList(reduced = 500, min = 4): TariffList {
 const confirmed: Extract<BookingResult, { status: 'ok' }> = {
   status: 'ok',
   alreadyMade: false,
-  booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 4000, guideName: 'Maria' },
+  booking: { day: '2027-01-12', start: '10:00', language: 'en', participants: 4, total: 4000, guideName: 'Maria', code: '7K3M-9QXT-2BFW' },
 };
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -674,8 +674,8 @@ describe('the contact and the payment', () => {
     expect(title()).toHaveFocus();
     expect(screen.getByText('Guide').nextSibling).toHaveTextContent('Maria (English)');
     expect(screen.getByText('Total paid').nextSibling).toHaveTextContent('€40');
-    expect(screen.getByRole('heading', { name: 'To change or cancel, contact the museum' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '+39 0983 525263' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'To change or cancel, contact the museum' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '+39 0983 525263' })).not.toBeInTheDocument();
   });
 
   it('cannot be sent twice, and keeps the focus on the button', async () => {
@@ -938,14 +938,14 @@ describe('after a lost answer', () => {
 });
 
 describe('the confirmation', () => {
-  it('says that no email arrives, before the contacts', async () => {
+  it('says that no email arrives, after the download, without the contacts', async () => {
     const user = await toPayment();
 
     await user.click(button('Pay and confirm'));
 
-    const line = screen.getByText('No email will be sent: please make a note of the day and time of your visit.');
-    const contacts = screen.getByRole('heading', { name: 'To change or cancel, contact the museum' });
-    expect(line.compareDocumentPosition(contacts)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const line = screen.getByText('Download it now: no email will be sent.');
+    expect(button('Download the QR code as a PDF').compareDocumentPosition(line)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole('heading', { name: 'To change or cancel, contact the museum' })).not.toBeInTheDocument();
   });
 });
 

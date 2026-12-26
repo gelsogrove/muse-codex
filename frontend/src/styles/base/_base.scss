@@ -19,3 +19,8 @@ body {
   outline: $focus-width solid $color-text;
   outline-offset: $focus-width;
 }
+
+// A title takes the focus from the code when its page appears: it is not a control, and has no outline.
+:is(h1, h2, h3)[tabindex='-1']:focus-visible {
+  outline: none;
+}

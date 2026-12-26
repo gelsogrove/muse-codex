@@ -102,7 +102,7 @@ function Booking() {
       );
     }
     if (step === 'done' && state.booking) {
-      return <Confirmation booking={state.booking} />;
+      return <Confirmation booking={state.booking} contacts={state.notice === 'changesNotIncluded'} />;
     }
     return (
       <WhenStep

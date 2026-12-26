@@ -1,3 +1,4 @@
+import { newBookingCode } from '../domain/bookingCode';
 import {
   type BookingSummary,
   type Contact,
@@ -35,8 +36,8 @@ export interface BookingResult {
   created: boolean;
 }
 
-function summaryOf({ day, start, language, lines, total, guideName }: SavedBooking): BookingSummary {
-  return { day, start, language, participants: countParticipants(lines), total, guideName };
+function summaryOf({ day, start, language, lines, total, guideName, code }: SavedBooking): BookingSummary {
+  return { day, start, language, participants: countParticipants(lines), total, guideName, code };
 }
 
 function alreadyMade(saved: SavedBooking): BookingResult {
@@ -107,6 +108,7 @@ export async function createBooking(
     }
 
     const language = request.language ?? null;
+    const code = newBookingCode();
     await bookings.create({
       requestId,
       day,
@@ -118,8 +120,9 @@ export async function createBooking(
       total,
       status: 'confirmed',
       paymentStatus: 'paid',
+      code,
     });
     const guideName = guide?.firstName ?? null;
-    return { created: true, booking: summaryOf({ day, start, language, lines, total, guideName }) };
+    return { created: true, booking: summaryOf({ day, start, language, lines, total, guideName, code }) };
   });
 }

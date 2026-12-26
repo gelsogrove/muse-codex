@@ -30,7 +30,7 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - da decidere con il museo prima del pagamento vero: un bambino sotto i 7 anni può prenotare senza un adulto? Oggi una prenotazione a totale 0 è accettata, e occupa una guida se la sceglie;
 - da verificare con il commercialista del museo prima del pagamento vero: come si applica l'IVA a biglietti e quota guida. Oggi la pagina scrive solo «IVA inclusa» accanto al totale;
 - HTTPS obbligatorio (con HSTS) nel proxy: nome, email, telefono e tariffa per la disabilità viaggiano dal browser;
-- PostgreSQL: `log_error_verbosity = terse`, perché un vincolo violato può scrivere nel suo log i dati della riga;
+- PostgreSQL: `log_error_verbosity = terse`, perché un vincolo violato può scrivere nel suo log i dati della riga, compreso il codice della prenotazione, che vale come un biglietto;
 - quando nasceranno esportazioni ed email: neutralizzare le formule nei nomi (`=…`) e codificare gli indirizzi;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 

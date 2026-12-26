@@ -96,7 +96,12 @@ const it: Record<MessageKey, string> = {
   'payment.rejected': 'La prenotazione non è stata accettata. Controlli i dati e riprovi.',
   'confirmation.title': 'Prenotazione confermata',
   'confirmation.changes': 'Per modificare o annullare contatti il museo',
-  'confirmation.noEmail': 'Non arriverà nessuna email: annoti il giorno e l’ora della visita.',
+  'confirmation.qrCode': 'QR code della prenotazione',
+  'confirmation.download': 'Scarica il QR code in PDF',
+  'confirmation.show': 'Mostri il QR code all’ingresso.',
+  'confirmation.noEmail': 'Lo scarichi ora: non arriverà nessuna email.',
+  'confirmation.downloaded': 'Se non trova il PDF, faccia una foto al QR code: all’ingresso basta quella.',
+  'confirmation.downloadFailed': 'Non è stato possibile creare il PDF. Faccia una foto al QR code: all’ingresso basta quella.',
   'confirmation.changesNotIncluded': 'La prenotazione risultava già fatta: le modifiche fatte dopo il primo invio non sono comprese. Per cambiarla contatti il museo.',
 };
 

@@ -67,6 +67,9 @@ export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: 
   },
 });
 
+/** The format of the code of a booking. */
+export const CODE = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/;
+
 /** Opens the administration area and logs in through the form. */
 export async function signIn(page: Page, { username, password }: Admin) {
   await page.goto('/admin');

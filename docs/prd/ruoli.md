@@ -4,9 +4,9 @@
 
 Il visitatore non ha un account.
 
-Può cambiare la lingua della pagina. Dice se prenota come visitatore, come residente a Corigliano-Rossano o per una scuola o un gruppo numeroso; in quest'ultimo caso vede solo i contatti del museo. Altrimenti consulta il calendario e sceglie uno slot. Se vuole una guida, la sceglie tra quelle libere in quello slot, insieme alla lingua della visita; altrimenti prenota solo l'ingresso. Indica quante persone partecipano per ogni tariffa e inserisce nome, email e telefono del referente. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code e, se l'ha scelta, il nome della guida. Non riceve nessuna email.
+Può cambiare la lingua della pagina. Dice se prenota come visitatore, come residente a Corigliano-Rossano o per una scuola o un gruppo numeroso; in quest'ultimo caso vede solo i contatti del museo. Altrimenti consulta il calendario e sceglie uno slot. Se vuole una guida, la sceglie tra quelle libere in quello slot, insieme alla lingua della visita; altrimenti prenota solo l'ingresso. Indica quante persone partecipano per ogni tariffa e inserisce nome, email e telefono del referente. Se la prenotazione va a buon fine, vede a video un riepilogo con il QR code e, se l'ha scelta, il nome della guida. Riceve anche un'email con il QR code in PDF.
 
-Non può modificare né annullare da solo una prenotazione: contatta il museo. Dalla schermata di conferma può scaricare il QR code in PDF: la schermata ricorda di farlo, perché non arriva nessuna email, e mostra i contatti del museo (0983 525263, 340 4759406, info@museocodexrossano.it). Se qualcosa cambia dopo la prenotazione, per esempio la guida, è il museo a contattarlo, e il QR code resta valido.
+Non può modificare né annullare da solo una prenotazione: contatta il museo. Dalla schermata di conferma può scaricare il QR code in PDF: lo riceve anche per email. I contatti del museo (0983 525263, 340 4759406, info@museocodexrossano.it) sono scritti nel PDF. Se qualcosa cambia dopo la prenotazione, per esempio la guida, è il museo a contattarlo, e il QR code resta valido.
 
 ## L'amministratore
 

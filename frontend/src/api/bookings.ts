@@ -30,9 +30,14 @@ export interface Booking {
   participants: number;
   total: number;
   guideName: string | null;
+  /** What the visitor shows at the entrance. */
+  code: string;
 }
 
 const REFUSALS = ['SLOT_NOT_AVAILABLE', 'GUIDE_NOT_AVAILABLE', 'TOTAL_CHANGED', 'GROUP_SIZE_OUT_OF_LIMITS'] as const;
+
+// The format of the server: without I, L, O and U, easy to mistake or to make rude words with.
+const CODE = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/;
 
 export type BookingResult =
   /** 'alreadyMade': made by an earlier request with the same id, maybe with other data. */
@@ -47,9 +52,10 @@ export async function createBooking(request: BookingRequest): Promise<BookingRes
     if (!response.ok && response.status !== 400 && response.status !== 409) {
       return { status: 'unknown' };
     }
-    const body = (await response.json()) as Booking & { code?: string };
+    // A refusal has its reason in 'code', a booking the code to show.
+    const body = (await response.json()) as Booking;
     if (response.ok) {
-      return typeof body.day === 'string'
+      return typeof body.day === 'string' && CODE.test(body.code)
         ? { status: 'ok', booking: body, alreadyMade: response.status === 200 }
         : { status: 'unknown' };
     }
