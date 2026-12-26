@@ -23,8 +23,15 @@ export default defineConfig({
     timeout: 300_000,
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    // Runs first: see e2e/warm-up.setup.ts.
+    { name: 'warm-up', testMatch: /warm-up\.setup\.ts$/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['warm-up'] },
     // The administration area on a phone is outside the first version.
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /admin-[^/\\]*\.spec\.ts$/ },
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      testIgnore: /admin-[^/\\]*\.spec\.ts$/,
+      dependencies: ['warm-up'],
+    },
   ],
 });
