@@ -1,0 +1,29 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.summary {
+  margin: 0;
+}
+
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-element;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start {
+  gap: $space-label;
+  min-width: $menu-width;
+}
+
+.time {
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
+.people {
+  font-size: $font-size-heading;
+  font-weight: $font-weight-strong;
+}

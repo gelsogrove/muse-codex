@@ -91,6 +91,8 @@ export function nextMonthDay(weekday: number) {
     new Intl.DateTimeFormat('it-IT', { ...options, timeZone: 'UTC' }).format(date);
   return {
     month: new RegExp(`^${write({ month: 'long', year: 'numeric' })}$`, 'i'),
+    /** 'YYYY-MM-DD'. */
+    day: date.toISOString().slice(0, 10),
     /** As the calendar names its buttons. */
     name: write({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   };

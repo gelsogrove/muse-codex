@@ -8,14 +8,7 @@ import {
   isName,
   isPhone,
   isTime,
-  MAX_ID,
 } from './inputChecks';
-
-
-/** The number of a guide, as written in the address. */
-export function parseGuideId(value: string): number | undefined {
-  return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= MAX_ID ? Number(value) : undefined;
-}
 
 /** A contact of a guide can be left empty. */
 function isEmptyOr(value: unknown, check: (value: unknown) => value is string): value is string {

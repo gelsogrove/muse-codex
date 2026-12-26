@@ -1,0 +1,23 @@
+@use '../../../styles/abstracts/variables' as *;
+
+// On the right, also while the title is not there yet.
+.back {
+  margin-left: auto;
+}
+
+.columns {
+  display: grid;
+  gap: $space-element;
+
+  @media (min-width: $breakpoint-wide) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-element;
+}

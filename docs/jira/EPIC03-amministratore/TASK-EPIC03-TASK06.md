@@ -1,17 +1,22 @@
 # TASK-EPIC03-TASK06: Elenco e creazione delle prenotazioni
 
-**Stato**: Da fare
+**Stato**: In corso
 
 **Descrizione**: l'amministratore vede le prenotazioni giorno per giorno e può crearne una, per esempio per chi prenota al telefono.
 
+Si fa in due pull request:
+1. Fatta: elenco del giorno, dettaglio del pagamento, PDF con il QR code.
+2. Da fare: creazione di una prenotazione.
+
 **Sotto-task**
 - Mostrare le prenotazioni di un giorno e spostarsi al giorno precedente e al successivo.
-- Mostrare il dettaglio del pagamento di una prenotazione: biglietti per tariffa, quota guida se c'è, totale IVA inclusa, data e stato «pagato». Non è una fattura fiscale. Partecipanti, prezzi e totale si salvano già; la data del pagamento no, e va aggiunta.
+- Mostrare il dettaglio del pagamento di una prenotazione: biglietti per tariffa, quota guida se c'è, totale IVA inclusa, data e stato «pagato». Non è una fattura fiscale. La data si salva da questo task in poi: per le prenotazioni già fatte la schermata dice che non è registrata.
 - Creare una prenotazione con slot, dati del referente e partecipanti per tariffa e, se il gruppo la vuole, guida e lingua della visita.
 - Applicare gli stessi controlli di TASK-EPIC02-TASK01 e TASK-EPIC02-TASK03, tranne il limite dei 3 mesi, che vale solo per il visitatore.
 
 **Criteri di accettazione**
-- L'elenco mostra solo le prenotazioni del giorno scelto. Come nei disegni, ogni riga ha slot, referente, persone, guida, totale e ingresso: da fare, entrato o cancellata. Senza guida la riga lo dice.
+- L'elenco mostra solo le prenotazioni del giorno scelto. Ogni riga ha ora, referente, persone, guida o «Senza guida», e totale. Sopra c'è quante persone arrivano a ogni ora.
+- Telefono, email, tariffe e codice si vedono solo aprendo una prenotazione, non nell'elenco.
 - Il pagamento mostra i prezzi fissati nella prenotazione, non quelli attuali, e la somma delle voci è uguale al totale pagato.
 - La tariffa per le persone con disabilità, che rivela un dato sulla salute, la vede solo l'amministratore: non compare nei log, negli indirizzi delle pagine né nel PDF.
 - Un doppio clic su «Salva» non crea due prenotazioni.
@@ -26,3 +31,12 @@
 - L'amministratore può usare tutte le tariffe, compresa quella per le scuole, che i visitatori non vedono.
 - La prenotazione creata risulta pagata, ha la guida scelta, se c'è, e un QR code che l'amministratore può scaricare in PDF.
 - Senza accesso da amministratore il server rifiuta l'elenco, il pagamento, la creazione e i dati per creare il PDF, che nasce nel browser come quello del visitatore.
+
+**Deciso**
+- L'elenco si apre su oggi e ci si sposta con le frecce o scegliendo la data.
+- Il PDF scaricato dall'amministratore è sempre in italiano, perché la lingua della pagina del visitatore non si salva.
+- La colonna «Ingresso», che è nei disegni, arriva con TASK-EPIC04-TASK02; come mostrare le prenotazioni cancellate si decide in TASK-EPIC03-TASK04.
+
+**Da decidere per la creazione**
+- L'email del referente può mancare quando prenota al telefono? Oggi il glossario la vuole.
+- L'email di conferma parte anche quando prenota l'amministratore?

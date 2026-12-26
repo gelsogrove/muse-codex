@@ -1,6 +1,7 @@
 import { createApp } from './adapters/inbound/http/app';
 import { migrateDatabase } from './adapters/outbound/postgres/migrate';
 import { createPostgresAccessStore } from './adapters/outbound/postgres/postgresAccessStore';
+import { createPostgresBookingReader } from './adapters/outbound/postgres/postgresBookingReader';
 import { createPostgresBookingStore } from './adapters/outbound/postgres/postgresBookingStore';
 import { createPostgresCalendarStore } from './adapters/outbound/postgres/postgresCalendarStore';
 import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresGuideStore';
@@ -28,6 +29,7 @@ async function start(databaseUrl: string): Promise<void> {
     guideStore: createPostgresGuideStore(pool),
     pricesAndLimitsStore: createPostgresPricesAndLimitsStore(pool),
     bookingStore: createPostgresBookingStore(pool),
+    bookingReader: createPostgresBookingReader(pool),
     inTransaction: createPostgresTransaction(bookingPool),
     mailer,
   });

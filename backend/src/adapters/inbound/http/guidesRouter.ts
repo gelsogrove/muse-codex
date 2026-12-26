@@ -5,7 +5,8 @@ import { setGuideActive } from '../../../application/setGuideActive';
 import { updateGuide } from '../../../application/updateGuide';
 import type { GuideStore } from '../../../ports/guideStore';
 import { adminOf } from './adminOf';
-import { parseActive, parseGuideDetails, parseGuideId } from './guideInput';
+import { parseActive, parseGuideDetails } from './guideInput';
+import { parseId } from './inputChecks';
 
 // Room for years of absences.
 const BODY_LIMIT = '32kb';
@@ -30,7 +31,7 @@ export function createGuidesRouter(store: GuideStore) {
   });
 
   router.put('/:id', json, async (request, response) => {
-    const id = parseGuideId(request.params.id);
+    const id = parseId(request.params.id);
     const details = parseGuideDetails(request.body);
     if (id === undefined || !details) {
       response.status(400).json({ code: 'INVALID_REQUEST' });
@@ -41,7 +42,7 @@ export function createGuidesRouter(store: GuideStore) {
   });
 
   router.put('/:id/active', json, async (request, response) => {
-    const id = parseGuideId(request.params.id);
+    const id = parseId(request.params.id);
     const active = parseActive(request.body);
     if (id === undefined || active === undefined) {
       response.status(400).json({ code: 'INVALID_REQUEST' });

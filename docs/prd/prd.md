@@ -10,7 +10,7 @@ Oggi la visita guidata si prenota per telefono o per email.
 - [Glossario](glossario.md): slot, guida, prenotazione, tariffe, pagamento e QR code.
 - [Flussi](flussi.md): come si prenota, come si entra e come l'amministratore gestisce il sistema.
 - [Requisiti](requisiti.md): le regole che il sistema deve rispettare.
-- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite». I disegni del visitatore sono da aggiornare: mancano la domanda «Chi siete?», la guida facoltativa, «Altre tariffe» e le sigle della lingua in alto. Fino ad allora valgono i [flussi](flussi.md) e i [requisiti](requisiti.md).
+- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite». I disegni del visitatore sono da aggiornare: mancano la domanda «Chi siete?», la guida facoltativa, «Altre tariffe» e le sigle della lingua in alto. In quelli dell'amministratore manca il dettaglio del pagamento. Fino ad allora valgono i [flussi](flussi.md) e i [requisiti](requisiti.md).
 
 ## Cose ancora da analizzare
 

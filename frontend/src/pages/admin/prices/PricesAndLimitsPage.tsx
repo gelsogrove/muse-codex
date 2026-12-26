@@ -11,6 +11,7 @@ import controls from '../controls.module.scss';
 import { EXPIRED_MESSAGE, UNAVAILABLE_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
 import table from '../table.module.scss';
+import { TARIFF_NAMES } from '../tariffNames';
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import { FieldRow } from './FieldRow';
 import { toConfiguration, toForm, type PriceForm } from './priceForm';
@@ -30,14 +31,8 @@ const EURO = { symbol: '€', name: 'in euro' };
 const PRICE_TITLE = 'Da 0 a 100 euro, con al massimo due decimali';
 const COUNT_TITLE = 'Un numero intero da 1 a 100';
 
-const PAID_TARIFFS = [
-  { field: 'full', name: 'Intero' },
-  { field: 'reduced', name: 'Ridotto' },
-  { field: 'youth', name: 'Ridotto ragazzi 7 - 17' },
-  { field: 'school', name: 'Scuole' },
-] as const;
-
-const FREE_TARIFFS = ['Bambini sotto i 7 anni', 'Persone con disabilità oltre il 74%, con accompagnatore'];
+const PAID_TARIFFS = ['full', 'reduced', 'youth', 'school'] as const;
+const FREE_TARIFFS = ['childUnder7', 'disability'] as const;
 
 /** The "Prezzi e limiti" screen. Everything is saved together by «Salva». */
 export function PricesAndLimitsPage() {
@@ -155,12 +150,12 @@ export function PricesAndLimitsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {PAID_TARIFFS.map(({ field: tariff, name }) => (
-                      <FieldRow key={tariff} label={name} {...price(tariff)} />
+                    {PAID_TARIFFS.map((tariff) => (
+                      <FieldRow key={tariff} label={TARIFF_NAMES[tariff]} {...price(tariff)} />
                     ))}
-                    {FREE_TARIFFS.map((name) => (
-                      <tr key={name}>
-                        <th scope="row">{name}</th>
+                    {FREE_TARIFFS.map((tariff) => (
+                      <tr key={tariff}>
+                        <th scope="row">{TARIFF_NAMES[tariff]}</th>
                         <td>
                           <span className={controls.activePill}>Gratis</span>
                         </td>

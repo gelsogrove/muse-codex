@@ -29,6 +29,11 @@ export function isIntegerBetween(value: unknown, min: number, max: number): valu
 /** The largest number of an integer column. */
 export const MAX_ID = 2_147_483_647;
 
+/** The number of a saved item, as written in the address. */
+export function parseId(value: string): number | undefined {
+  return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= MAX_ID ? Number(value) : undefined;
+}
+
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some((language) => language === value);
 }

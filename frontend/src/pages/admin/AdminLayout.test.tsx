@@ -17,6 +17,7 @@ describe('AdminLayout', () => {
 
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Calendario', '/admin'],
+      ['Prenotazioni', '/admin/prenotazioni'],
       ['Guide', '/admin/guide'],
       ['Prezzi e limiti', '/admin/prezzi-e-limiti'],
     ]);
@@ -40,6 +41,8 @@ describe('AdminLayout', () => {
 
     await user.tab();
     expect(menu.getByRole('link', { name: 'Calendario' })).toHaveFocus();
+    await user.tab();
+    expect(menu.getByRole('link', { name: 'Prenotazioni' })).toHaveFocus();
     await user.tab();
     expect(menu.getByRole('link', { name: 'Guide' })).toHaveFocus();
     await user.tab();

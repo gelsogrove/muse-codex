@@ -23,4 +23,5 @@
 - Senza accesso da amministratore il server rifiuta la modifica e la cancellazione.
 
 **Da decidere nell'analisi**
+- Come si vedono nell'elenco le prenotazioni cancellate.
 - L'amministratore può aggiungere la guida a una prenotazione che non ce l'ha, o toglierla? Se sì, come cambia il totale?

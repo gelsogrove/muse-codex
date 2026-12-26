@@ -12,6 +12,10 @@ const CalendarPage = lazy(async () => ({
   default: (await import('./pages/admin/calendar/CalendarPage')).CalendarPage,
 }));
 
+const BookingsPage = lazy(async () => ({
+  default: (await import('./pages/admin/bookings/BookingsPage')).BookingsPage,
+}));
+
 const GuidesPage = lazy(async () => ({
   default: (await import('./pages/admin/guides/GuidesPage')).GuidesPage,
 }));
@@ -25,11 +29,13 @@ const path = window.location.pathname.replace(/\/$/, '');
 const adminScreen =
   path === '/admin'
     ? { current: path, Screen: CalendarPage } as const
-    : path === '/admin/guide'
-      ? { current: path, Screen: GuidesPage } as const
-      : path === '/admin/prezzi-e-limiti'
-        ? { current: path, Screen: PricesAndLimitsPage } as const
-        : null;
+    : path === '/admin/prenotazioni'
+      ? { current: path, Screen: BookingsPage } as const
+      : path === '/admin/guide'
+        ? { current: path, Screen: GuidesPage } as const
+        : path === '/admin/prezzi-e-limiti'
+          ? { current: path, Screen: PricesAndLimitsPage } as const
+          : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

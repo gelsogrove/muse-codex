@@ -26,6 +26,7 @@ export interface BookingSummary extends Slot {
 }
 
 export class SlotNotAvailable extends Error {}
+export class BookingNotFound extends Error {}
 /** The guide asked for cannot take the group: the reason is not told. */
 export class GuideNotAvailable extends Error {}
 export class TotalChanged extends Error {}

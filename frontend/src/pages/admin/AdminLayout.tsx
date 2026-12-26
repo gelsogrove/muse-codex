@@ -4,6 +4,7 @@ import styles from './AdminLayout.module.scss';
 /** Only the screens that exist. */
 const SCREENS = [
   { path: '/admin', name: 'Calendario' },
+  { path: '/admin/prenotazioni', name: 'Prenotazioni' },
   { path: '/admin/guide', name: 'Guide' },
   { path: '/admin/prezzi-e-limiti', name: 'Prezzi e limiti' },
 ] as const;

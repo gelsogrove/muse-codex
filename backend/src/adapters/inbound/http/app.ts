@@ -3,6 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
 import {
+  BookingNotFound,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
   SlotNotAvailable,
@@ -12,6 +13,7 @@ import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
 import { InvalidGroupLimits } from '../../../domain/groupLimits';
 import { GuideNotFound } from '../../../domain/guides';
 import type { AccessStore } from '../../../ports/accessStore';
+import type { BookingReader } from '../../../ports/bookingReader';
 import type { BookingStore } from '../../../ports/bookingStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
@@ -33,6 +35,7 @@ export interface AppDependencies {
   guideStore: GuideStore;
   pricesAndLimitsStore: PricesAndLimitsStore;
   bookingStore: BookingStore;
+  bookingReader: BookingReader;
   inTransaction: InTransaction;
   /** Absent: no email is sent. */
   mailer?: Mailer;
@@ -47,6 +50,7 @@ const DOMAIN_ERRORS = [
   { type: InvalidOpeningHours, status: 400, code: 'INVALID_OPENING_HOURS' },
   { type: InvalidGroupLimits, status: 400, code: 'INVALID_GROUP_LIMITS' },
   { type: GuideNotFound, status: 404, code: 'GUIDE_NOT_FOUND' },
+  { type: BookingNotFound, status: 404, code: 'BOOKING_NOT_FOUND' },
   { type: GroupSizeOutOfLimits, status: 400, code: 'GROUP_SIZE_OUT_OF_LIMITS' },
   { type: SlotNotAvailable, status: 409, code: 'SLOT_NOT_AVAILABLE' },
   { type: GuideNotAvailable, status: 409, code: 'GUIDE_NOT_AVAILABLE' },
@@ -75,7 +79,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
 
 export function createApp(dependencies: AppDependencies) {
   const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
-  const { bookingStore, inTransaction, mailer } = dependencies;
+  const { bookingStore, bookingReader, inTransaction, mailer } = dependencies;
   const app = express();
   app.disable('x-powered-by');
 
@@ -96,7 +100,10 @@ export function createApp(dependencies: AppDependencies) {
   app.use('/tariffs', createTariffsRouter(pricesAndLimitsStore));
   app.use('/bookings', createBookingsRouter(inTransaction, bookingStore, mailer));
   app.use('/session', createSessionRouter(accessStore));
-  app.use('/admin', createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore));
+  app.use(
+    '/admin',
+    createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore, bookingReader),
+  );
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 

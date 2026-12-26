@@ -43,11 +43,16 @@ export async function save<T extends string>(
   }
 }
 
-export async function read<T>(path: string, isExpected: (body: T) => boolean): Promise<Loaded<T>> {
+/** `refusals` names the statuses that the caller tells apart from the failures. */
+export async function read<T, R extends string = never>(
+  path: string,
+  isExpected: (body: T) => boolean,
+  refusals: Readonly<Record<number, R>> = {},
+): Promise<Loaded<T> | { status: R }> {
   try {
     const response = await fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) {
-      return { status: failureOf(response.status) };
+      return { status: refusals[response.status] ?? failureOf(response.status) };
     }
     const data = (await response.json()) as T;
     return isExpected(data) ? { status: 'ok', data } : { status: 'unavailable' };
