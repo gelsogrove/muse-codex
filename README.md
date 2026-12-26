@@ -16,7 +16,7 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
    docker compose up --build
    ```
 
-3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>.
+3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>. Le email di prova si leggono su <http://localhost:8025>: non ne parte mai una vera.
 
 4. Crea un amministratore. Il comando mostra la password una volta sola; rilancialo per cambiarla:
 
@@ -31,6 +31,14 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
    ```bash
    docker compose exec api node dist/backend/adapters/inbound/cli/seedGuides.js
    ```
+
+## Email vere
+
+`docker-compose.yml` serve solo per lo sviluppo e manda ogni email alla casella di prova, qualunque cosa ci sia in `.env`. Per mandarle davvero, dove il museo installerà l'applicazione il processo `api` deve ricevere:
+
+- `SMTP_HOST` e `SMTP_PORT`: il servizio di posta. Senza `SMTP_HOST` l'API parte e non manda email;
+- `SMTP_USER` e `SMTP_PASSWORD`, sempre insieme: l'accesso al servizio, su una connessione cifrata;
+- `MAIL_FROM`: l'indirizzo da cui partono le email.
 
 ## Corso sull'harness
 

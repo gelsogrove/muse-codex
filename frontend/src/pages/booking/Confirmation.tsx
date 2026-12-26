@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Booking } from '../../api/bookings';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { bookingPdf } from './bookingPdf';
+import { bookingPdf } from '../../../../backend/src/shared/bookingPdf';
 import styles from './Confirmation.module.scss';
 import { Contacts } from './Contacts';
 import { DetailList } from './DetailList';
@@ -10,8 +10,8 @@ import { QrCode } from './QrCode';
 import { saveFile } from './saveFile';
 import shared from './steps.module.scss';
 import { useFocusOnMount } from './useFocusOnMount';
-import { visitDetails } from './visitDetails';
-import { money } from './visitText';
+import { visitDetails } from '../../../../backend/src/shared/visitDetails';
+import { money } from '../../../../backend/src/shared/visitText';
 
 interface ConfirmationProps {
   booking: Booking;
@@ -31,7 +31,7 @@ export function Confirmation({ booking, contacts }: ConfirmationProps) {
     flushSync(() => setDownloaded(null));
     try {
       const { fileName, content } = bookingPdf(language, booking);
-      saveFile(fileName, content, 'application/pdf');
+      saveFile(fileName, content);
       setDownloaded(true);
     } catch {
       setDownloaded(false);
@@ -78,7 +78,7 @@ export function Confirmation({ booking, contacts }: ConfirmationProps) {
         )}
       </div>
       <p className={shared.text}>{t('confirmation.show')}</p>
-      <p className={shared.text}>{t('confirmation.noEmail')}</p>
+      <p className={shared.text}>{t('confirmation.email')}</p>
       {contacts && <Contacts title={t('confirmation.changes')} />}
     </div>
   );

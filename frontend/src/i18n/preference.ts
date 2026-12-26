@@ -1,5 +1,5 @@
 // The language of the page, chosen by the visitor. It is not personal data: the browser can keep it.
-import { interfaceLanguage, type Language, LANGUAGES } from './translate';
+import { interfaceLanguage, type Language, LANGUAGES } from '../../../backend/src/shared/translate';
 
 const KEY = 'interfaceLanguage';
 

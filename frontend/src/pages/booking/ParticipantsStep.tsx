@@ -1,13 +1,13 @@
 import { useId, useState } from 'react';
 import type { TariffList, TariffPrice } from '../../api/tariffs';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Language } from '../../i18n/translate';
+import type { Language } from '../../../../backend/src/shared/translate';
 import { guideFeeOf, type Participants, type PriceSummary as Amounts } from './booking';
 import styles from './ParticipantsStep.module.scss';
 import { PriceSummary } from './PriceSummary';
 import shared from './steps.module.scss';
 import { TariffRow } from './TariffRow';
-import { money } from './visitText';
+import { money } from '../../../../backend/src/shared/visitText';
 
 interface ParticipantsStepProps {
   tariffList: TariffList | null;

@@ -24,6 +24,11 @@ export default tseslint.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
+      // Of the backend, the browser gets only what is written for both.
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '/backend/(?!src/shared/)', message: 'Import from backend/src/shared/ only.' }] },
+      ],
     },
   },
   {

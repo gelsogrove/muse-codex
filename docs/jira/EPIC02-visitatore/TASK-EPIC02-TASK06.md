@@ -7,7 +7,7 @@
 **Sotto-task**
 - Trovare le prenotazioni con la visita passata da più di 12 mesi.
 - Eliminare nome, email e telefono del referente, senza bisogno di un intervento manuale.
-- Conservare il resto della prenotazione, che serve alle statistiche. Decidere se togliere anche il codice e l'identificativo della richiesta, che dopo la visita non servono più.
+- Conservare il resto della prenotazione, che serve alle statistiche. Decidere se togliere anche il codice e l'identificativo della richiesta, che dopo la visita non servono più. Le copie delle email nel servizio di posta non le può cancellare il sistema: tocca al museo.
 
 **Criteri di accettazione**
 - L'eliminazione avviene senza che nessuno la avvii, e recupera anche le prenotazioni rimaste indietro.

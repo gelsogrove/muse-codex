@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Contact } from '../../api/bookings';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { MessageKey } from '../../i18n/translate';
+import type { MessageKey } from '../../../../backend/src/shared/translate';
 import { type ContactField, invalidContactFields, withoutHidden, type PriceSummary as Amounts } from './booking';
 import styles from './ContactStep.module.scss';
 import { DetailList } from './DetailList';
@@ -9,7 +9,7 @@ import { PriceSummary } from './PriceSummary';
 import shared from './steps.module.scss';
 import { TextField } from './TextField';
 import type { PaymentProblem } from './useBooking';
-import { money } from './visitText';
+import { money } from '../../../../backend/src/shared/visitText';
 
 const PROBLEMS: Record<PaymentProblem, MessageKey> = {
   totalChanged: 'payment.totalChanged',

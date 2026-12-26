@@ -64,3 +64,29 @@ describe('visit texts', () => {
     expect(languageName(language, visit)).toBe(name);
   });
 });
+
+// Safari gives the Italian and Spanish names with a capital letter, as written on their own.
+describe('the name of a language where Intl writes it with a capital letter', () => {
+  const safari: Record<string, string> = { it: 'Italiano', es: 'Italiano', fr: 'Italien', en: 'Italian', de: 'Italienisch' };
+
+  beforeEach(() => {
+    jest
+      .spyOn(Intl, 'DisplayNames')
+      .mockImplementation((locales) => ({ of: () => safari[String(locales)] }) as unknown as Intl.DisplayNames);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['it', 'italiano'],
+    ['es', 'italiano'],
+    ['fr', 'italien'],
+    ['en', 'Italian'],
+    ['de', 'Italienisch'],
+  ] as const)('writes it, in %s, as inside a sentence of that language', (language, name) => {
+    expect(languageInSentence(language, 'it')).toBe(name);
+  });
+
+  it('keeps the capital letter where the name stands alone', () => {
+    expect(languageName('it', 'it')).toBe('Italiano');
+  });
+});

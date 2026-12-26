@@ -98,10 +98,13 @@ const en = {
   'confirmation.qrCode': 'QR code of your booking',
   'confirmation.download': 'Download the QR code as a PDF',
   'confirmation.show': 'Show the QR code at the entrance.',
-  'confirmation.noEmail': 'Download it now: no email will be sent.',
+  'confirmation.email': 'You will also receive an email with the PDF. It may end up in your spam folder or not arrive: download the QR code now.',
   'confirmation.downloaded': 'If you cannot find the PDF, take a photo of the QR code: that is enough at the entrance.',
   'confirmation.downloadFailed': 'The PDF could not be created. Take a photo of the QR code: that is enough at the entrance.',
   'confirmation.changesNotIncluded': 'Your booking had already been made: the changes you made after first sending it are not included. To change it, contact the museum.',
+  'email.attachment': 'The QR code is in the attached PDF: show it at the entrance.',
+  'email.code': 'Code',
+  'email.notYou': 'If you did not make this booking, please ignore this email.',
 };
 
 export type MessageKey = keyof typeof en;

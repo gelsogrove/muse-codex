@@ -12,6 +12,6 @@ Una **prenotazione** è un gruppo in uno slot, con un pagamento e, se il gruppo 
 
 Il **pagamento**, nella prima versione, è simulato: il sistema ne registra lo stato nella prenotazione senza gestire denaro reale.
 
-Il **QR code** è il codice che il sistema mostra a video dopo la prenotazione. Contiene solo il **codice** della prenotazione, scritto anche sotto perché si possa inserire a mano, ed è il documento con cui il gruppo entra al museo. L'**ingresso** è la registrazione del gruppo entrato.
+Il **QR code** è il codice che il sistema mostra a video dopo la prenotazione e manda per email in un PDF. Contiene solo il **codice** della prenotazione, scritto anche sotto perché si possa inserire a mano, ed è il documento con cui il gruppo entra al museo. L'**ingresso** è la registrazione del gruppo entrato.
 
 Uno slot è prenotabile senza guida se il museo è aperto, se la visita non è cominciata e se le persone già prenotate sono meno della **capienza**, cioè il numero massimo di persone che possono entrare nello stesso slot, configurato dall'amministratore. Una guida è prenotabile in uno slot prenotabile, se è libera e se le visite guidate già confermate in quello slot sono meno del **limite di visite contemporanee**, un numero configurato dall'amministratore. All'inizio non è impostato: contano solo le guide libere.

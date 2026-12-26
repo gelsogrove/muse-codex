@@ -1,4 +1,4 @@
-import type { Language } from '../api/guides';
+import type { Language } from '../domain/guides';
 import de from './de';
 import en, { type MessageKey } from './en';
 import es from './es';

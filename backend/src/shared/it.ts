@@ -99,10 +99,13 @@ const it: Record<MessageKey, string> = {
   'confirmation.qrCode': 'QR code della prenotazione',
   'confirmation.download': 'Scarica il QR code in PDF',
   'confirmation.show': 'Mostri il QR code all’ingresso.',
-  'confirmation.noEmail': 'Lo scarichi ora: non arriverà nessuna email.',
+  'confirmation.email': 'Riceverà anche un’email con il PDF. Può finire nella posta indesiderata o non arrivare: scarichi ora il QR code.',
   'confirmation.downloaded': 'Se non trova il PDF, faccia una foto al QR code: all’ingresso basta quella.',
   'confirmation.downloadFailed': 'Non è stato possibile creare il PDF. Faccia una foto al QR code: all’ingresso basta quella.',
   'confirmation.changesNotIncluded': 'La prenotazione risultava già fatta: le modifiche fatte dopo il primo invio non sono comprese. Per cambiarla contatti il museo.',
+  'email.attachment': 'Il QR code è nel PDF allegato: lo mostri all’ingresso.',
+  'email.code': 'Codice',
+  'email.notYou': 'Se non ha prenotato Lei, ignori questa email.',
 };
 
 export default it;

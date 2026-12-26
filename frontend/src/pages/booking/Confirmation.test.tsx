@@ -4,7 +4,7 @@ import type { Booking } from '../../api/bookings';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { Confirmation } from './Confirmation';
 import { LanguageSelector } from './LanguageSelector';
-import { readQr } from './qrTestReader';
+import { readQr } from '../../../../backend/src/shared/qrTestReader';
 import { saveFile } from './saveFile';
 
 jest.mock('./saveFile');
@@ -55,7 +55,9 @@ describe('Confirmation', () => {
     show();
 
     const entrance = screen.getByText('Show the QR code at the entrance.');
-    const now = screen.getByText('Download it now: no email will be sent.');
+    const now = screen.getByText(
+      'You will also receive an email with the PDF. It may end up in your spam folder or not arrive: download the QR code now.',
+    );
     expect(download().compareDocumentPosition(entrance)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(entrance.compareDocumentPosition(now)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
@@ -67,7 +69,7 @@ describe('Confirmation', () => {
 
     await user.keyboard('{Enter}');
 
-    expect(saveFileMock).toHaveBeenCalledWith('museo-codex-2027-01-13.pdf', expect.any(Uint8Array), 'application/pdf');
+    expect(saveFileMock).toHaveBeenCalledWith('museo-codex-2027-01-13.pdf', expect.any(Uint8Array));
     expect(download()).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent(
       'If you cannot find the PDF, take a photo of the QR code: that is enough at the entrance.',

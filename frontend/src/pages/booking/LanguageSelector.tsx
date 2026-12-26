@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import { LANGUAGES } from '../../i18n/translate';
+import { LANGUAGES } from '../../../../backend/src/shared/translate';
 import styles from './LanguageSelector.module.scss';
-import { languageName } from './visitText';
+import { languageName } from '../../../../backend/src/shared/visitText';
 
 /**
  * The language of the page: short names, light in the header. The label of the group is read and not

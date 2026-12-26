@@ -10,7 +10,7 @@ import { ParticipantsStep } from './ParticipantsStep';
 import { StepHeader } from './StepHeader';
 import shared from './steps.module.scss';
 import { useBooking } from './useBooking';
-import { visitDetails } from './visitDetails';
+import { visitDetails } from '../../../../backend/src/shared/visitDetails';
 import { WhenStep } from './WhenStep';
 import { WhoStep } from './WhoStep';
 
@@ -40,7 +40,7 @@ export function BookingPage() {
 
 function Booking() {
   const { language, t } = useLanguage();
-  const state = useBooking();
+  const state = useBooking(language);
   const { step, goTo, when, summary } = state;
   const header = step === 'done' ? null : HEADERS[step];
   const maxGroup = state.tariffList?.groupLimits.max ?? null;

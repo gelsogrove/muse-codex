@@ -1,8 +1,8 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import { plural } from '../../i18n/translate';
+import { plural } from '../../../../backend/src/shared/translate';
 import type { PriceSummary as Amounts } from './booking';
 import styles from './PriceSummary.module.scss';
-import { money } from './visitText';
+import { money } from '../../../../backend/src/shared/visitText';
 
 /** What is paid for the tickets and for the guide, and in all. */
 export function PriceSummary({ summary, guided }: { summary: Amounts; guided: boolean }) {

@@ -293,6 +293,11 @@ const bookingRequest = {
       },
     },
     total: { ...cents, description: 'Euro cents the visitor has seen: compared with the server total, never saved' },
+    pageLanguage: {
+      type: 'string',
+      enum: [...LANGUAGES],
+      description: 'The language of the page, for the confirmation email; English when absent. Not saved',
+    },
   },
   example: {
     requestId: '3f8b2c1a-5d4e-4f6a-9b7c-8d9e0f1a2b3c',
@@ -302,6 +307,7 @@ const bookingRequest = {
     participants: { full: 3, reduced: 1 },
     contact: { name: 'Anna Prova', email: 'anna.prova@example.com', phone: '+39 333 1234567' },
     total: 2600,
+    pageLanguage: 'it',
   },
 };
 
@@ -370,7 +376,12 @@ export const openApiDocument = {
             description: 'The booking made earlier by the same requestId, as it was; nothing new is saved',
             ...jsonContent(booking),
           },
-          '201': { description: 'Booked now', ...jsonContent(booking) },
+          '201': {
+            description:
+              'Booked now. A confirmation email with the PDF is sent to the contact, without waiting for it: ' +
+              'the answer does not tell whether it leaves',
+            ...jsonContent(booking),
+          },
           '400': errorResponse(
             'Missing or invalid data, or a group outside the limits; nothing is saved',
             'INVALID_REQUEST',

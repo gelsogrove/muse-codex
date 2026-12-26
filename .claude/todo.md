@@ -25,13 +25,15 @@ Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
 - impedire che altri siti mostrino `/admin` dentro una loro pagina: `Content-Security-Policy: frame-ancestors 'none'` nel server di produzione;
 - immagini di base indicate per tag, non fissate per digest;
 - `/health` e `/slots` interrogano il database a ogni chiamata, senza accesso e senza limite di frequenza: aggiungerlo nel proxy, perché molte richieste insieme bloccano anche l'amministratore;
-- il pagamento è simulato, quindi chiunque può riempire il calendario di prenotazioni finte: limitare nel proxy le richieste a `POST /bookings` per indirizzo. Serve anche perché le prenotazioni passano una alla volta: chi ne manda molte insieme fa aspettare gli altri visitatori;
+- il pagamento è simulato, quindi chiunque può riempire il calendario di prenotazioni finte: limitare nel proxy le richieste a `POST /bookings` per indirizzo. Serve anche perché le prenotazioni passano una alla volta: chi ne manda molte insieme fa aspettare gli altri visitatori. Protegge anche le email: chi fa 200 prenotazioni finte ferma per un giorno quelle degli altri;
 - senza guida non c'è ancora un tetto di prenotazioni né di persone per orario: prima della produzione servono il limite nel proxy e la capienza per slot (TASK-EPIC02-TASK08);
 - da decidere con il museo prima del pagamento vero: un bambino sotto i 7 anni può prenotare senza un adulto? Oggi una prenotazione a totale 0 è accettata, e occupa una guida se la sceglie;
 - da verificare con il commercialista del museo prima del pagamento vero: come si applica l'IVA a biglietti e quota guida. Oggi la pagina scrive solo «IVA inclusa» accanto al totale;
 - HTTPS obbligatorio (con HSTS) nel proxy: nome, email, telefono e tariffa per la disabilità viaggiano dal browser;
 - PostgreSQL: `log_error_verbosity = terse`, perché un vincolo violato può scrivere nel suo log i dati della riga, compreso il codice della prenotazione, che vale come un biglietto;
-- quando nasceranno esportazioni ed email: neutralizzare le formule nei nomi (`=…`) e codificare gli indirizzi;
+- quando nasceranno le esportazioni: neutralizzare le formule nei nomi (`=…`);
+- email vere: servizio di posta e mittente del museo in `.env`, SPF, DKIM e DMARC sul dominio. Usare un servizio con utente e password: senza utente la cifratura non è obbligatoria, e indirizzo e PDF viaggerebbero in chiaro. I limiti di invio stanno in memoria: valgono per un solo processo e si azzerano al riavvio;
+- `nodemailer` riceve correzioni di sicurezza solo nell'ultima versione maggiore, che Dependabot qui non propone: controllarla a mano;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 
 ## Infrastruttura

@@ -1,5 +1,5 @@
-import type { Language } from '../../i18n/translate';
-import { capitalize } from '../../month';
+import type { Language } from './translate';
+import { capitalize } from './capitalize';
 
 // Days and times are those of the museum: they are written as they are, in UTC.
 
@@ -32,9 +32,14 @@ export function clockTime(language: Language, time: string): string {
   return format(language, { hour: '2-digit', minute: '2-digit' }, `1970-01-01T${time}:00Z`);
 }
 
+// These write the names of languages with a small letter inside a sentence.
+const SMALL_LANGUAGE_NAMES: Language[] = ['it', 'es', 'fr'];
+
 /** With the capital letter only where the language of the page always writes it. */
 export function languageInSentence(language: Language, visitLanguage: Language): string {
-  return new Intl.DisplayNames(language, { type: 'language' }).of(visitLanguage) ?? visitLanguage;
+  const name = new Intl.DisplayNames(language, { type: 'language' }).of(visitLanguage) ?? visitLanguage;
+  // Not left to Intl: Safari gives the names as written on their own, with the capital letter.
+  return SMALL_LANGUAGE_NAMES.includes(language) ? name.toLocaleLowerCase(language) : name;
 }
 
 export function languageName(language: Language, visitLanguage: Language): string {

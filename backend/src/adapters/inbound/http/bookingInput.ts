@@ -1,5 +1,6 @@
 import type { BookingRequest, GuideChoice } from '../../../application/createBooking';
 import type { Contact } from '../../../domain/bookings';
+import type { Language } from '../../../domain/guides';
 import { type Participants, VISITOR_TARIFFS } from '../../../domain/pricing';
 import {
   fieldsOf,
@@ -43,10 +44,13 @@ function parseGuideChoice(guideId: unknown, language: unknown): GuideChoice | un
   return isIntegerBetween(guideId, 1, MAX_ID) && isLanguage(language) ? { guideId, language } : undefined;
 }
 
+/** The request of a visitor, with the language of the page, for the email, when it is told. */
+export type VisitorBookingRequest = BookingRequest & { pageLanguage?: Language };
+
 /** Copies only the known fields: anything else, a confirmation or a price, has no effect. */
-export function parseBookingRequest(body: unknown): BookingRequest | undefined {
+export function parseBookingRequest(body: unknown): VisitorBookingRequest | undefined {
   const fields = fieldsOf(body);
-  const { requestId, day, start, total } = fields;
+  const { requestId, day, start, total, pageLanguage } = fields;
   const guide = parseGuideChoice(fields.guideId, fields.language);
   const participants = parseParticipants(fields.participants);
   const contact = parseContact(fields.contact);
@@ -58,9 +62,10 @@ export function parseBookingRequest(body: unknown): BookingRequest | undefined {
     !guide ||
     !participants ||
     !contact ||
-    !isCount(total)
+    !isCount(total) ||
+    !(pageLanguage === undefined || isLanguage(pageLanguage))
   ) {
     return undefined;
   }
-  return { requestId, day, start, ...guide, participants, contact, total };
+  return { requestId, day, start, ...guide, participants, contact, total, pageLanguage };
 }

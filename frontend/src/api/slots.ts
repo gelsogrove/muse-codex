@@ -1,4 +1,4 @@
-import { LANGUAGES } from '../i18n/translate';
+import { LANGUAGES } from '../../../backend/src/shared/translate';
 import type { Language } from './guides';
 import { read } from './http';
 

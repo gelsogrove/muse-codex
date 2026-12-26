@@ -20,6 +20,8 @@ export interface BookingRequest {
   contact: Contact;
   /** The total the visitor has seen, in cents. */
   total: number;
+  /** The language of the confirmation email. Not part of what is booked. */
+  pageLanguage?: Language;
 }
 
 export interface Booking {

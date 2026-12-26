@@ -7,11 +7,14 @@ import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresG
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
 import { createPostgresPricesAndLimitsStore } from './adapters/outbound/postgres/postgresPricesAndLimitsStore';
 import { createPostgresTransaction } from './adapters/outbound/postgres/postgresTransaction';
+import { createSmtpMailer } from './adapters/outbound/smtp/smtpMailer';
 
 const BOOKING_CONNECTIONS = 3;
 
 /** A failed migration stops the process before it accepts any request. */
 async function start(databaseUrl: string): Promise<void> {
+  // Before anything else: a mail service wrongly configured stops the process.
+  const mailer = createSmtpMailer(process.env);
   await migrateDatabase(databaseUrl);
 
   const port = Number(process.env.PORT ?? 3000);
@@ -26,6 +29,7 @@ async function start(databaseUrl: string): Promise<void> {
     pricesAndLimitsStore: createPostgresPricesAndLimitsStore(pool),
     bookingStore: createPostgresBookingStore(pool),
     inTransaction: createPostgresTransaction(bookingPool),
+    mailer,
   });
 
   app.listen(port, (error) => {

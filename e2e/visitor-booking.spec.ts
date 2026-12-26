@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import jsQR from 'jsqr';
-import { CODE, expect, nextMonthDay, openCalendar, test as base } from './fixtures';
+import { CODE, expect, nextMonthDay, openCalendar, readEmail, test as base } from './fixtures';
 
 // A trace of a failed test would keep the password and the session cookie of the test administrator.
 base.use({ trace: 'off', locale: 'it-IT' });
@@ -61,12 +62,12 @@ async function goOn(page: Page) {
 }
 
 /** The day booked, as sent to the server. */
-async function payAsVisitor(page: Page) {
+async function payAsVisitor(page: Page, email = 'visitatore@example.com') {
   await press(page, 'Continua');
   await expect(title(page, 'I suoi dati')).toBeFocused();
   // Unlike any other word of the confirmation: the PDF is searched for them.
   await page.getByLabel('Nome e cognome').fill('Referente Fittizio');
-  await page.getByLabel('Email').fill('visitatore@example.com');
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Telefono').fill('+39 000 0000000');
   const [request] = await Promise.all([page.waitForRequest('**/api/bookings'), press(page, 'Paga e conferma')]);
   await expect(title(page, 'Prenotazione confermata')).toBeVisible();
@@ -165,4 +166,23 @@ base('a group of the wrong size does not go on', async ({ page, guide, guideWeek
   await press(page, 'Continua');
   await expect(refused(17)).toBeVisible();
   await expect(title(page, 'Chi partecipa?')).toBeVisible();
+});
+
+base('the visitor receives by email the same PDF as the page', async ({ page, request }) => {
+  // Of this run only, to find its email among those of the other tests.
+  const address = `visitatore-${randomUUID()}@example.com`;
+  await chooseTime(page, 4);
+  await goOn(page);
+  await openReduced(page);
+  await reduced(page).fill('2');
+  await payAsVisitor(page, address);
+
+  const code = await bookingCode(page).innerText();
+  const [download] = await Promise.all([page.waitForEvent('download'), press(page, 'Scarica il QR code in PDF')]);
+
+  const message = await readEmail(request, address);
+  expect(message.Attachments.map(({ FileName }) => FileName)).toEqual([download.suggestedFilename()]);
+  // Byte for byte.
+  expect(message.attachment.equals(await readFile(await download.path()))).toBe(true);
+  expect(message.Text).toContain(code);
 });
