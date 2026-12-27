@@ -18,6 +18,8 @@ Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, no
 
 3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>. Le email di prova si leggono su <http://localhost:8025>: non ne parte mai una vera.
 
+   Se una porta è già occupata, cambiala con una variabile davanti al comando: `WEB_HOST_PORT` (pagina), `API_HOST_PORT` (API), `MAIL_HOST_PORT` (email di prova) o `DB_HOST_PORT` (database). Per esempio `WEB_HOST_PORT=8080 docker compose up --build`.
+
 4. Crea un amministratore. Il comando mostra la password una volta sola; rilancialo per cambiarla:
 
    ```bash
