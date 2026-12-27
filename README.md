@@ -61,3 +61,5 @@ Serve Node.js 22.13 o successivo. Lancia il comando e apri <http://localhost:876
 ```bash
 npm run course
 ```
+
+Le prove della lezione Evals sono in `evals/`, un file per prova: si fanno a mano, in una sessione nuova di Claude Code.
