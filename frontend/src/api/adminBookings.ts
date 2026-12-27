@@ -41,7 +41,8 @@ export interface BookingDetail {
   start: string;
   participants: number;
   contact: Contact;
-  guide: GuideName | null;
+  /** With the id: two guides can have the same name. */
+  guide: (GuideName & { id: number }) | null;
   language: Language | null;
   code: string;
   payment: Payment;
@@ -97,9 +98,14 @@ export type AdminBookingResult =
   /** 'alreadyMade': made by an earlier request with the same id, maybe with other data. */
   { status: 'ok'; id: number; alreadyMade: boolean } | { status: Refusal | 'expired' };
 
-export function fetchBookingOptions(day: string): Promise<Loaded<BookingOptions>> {
+/**
+ * With the booking being changed, its people and guide are not counted as taken and the prices are those
+ * fixed when it was made.
+ */
+export function fetchBookingOptions(day: string, booking?: number): Promise<Loaded<BookingOptions>> {
+  const leftOut = booking === undefined ? '' : `&booking=${booking}`;
   return read<BookingOptions>(
-    `/api/admin/booking-options?day=${day}`,
+    `/api/admin/booking-options?day=${day}${leftOut}`,
     (body) =>
       Array.isArray(body?.slots) &&
       body.slots.every((slot) => Number.isInteger(slot?.seatsLeft)) &&
@@ -119,4 +125,24 @@ export async function createAdminBooking(request: AdminBookingRequest): Promise<
   } catch {
     return { status: 'unknown' };
   }
+}
+
+/** The whole booking as it becomes. The same request sent again gives the same result. */
+export type AdminBookingChange = Omit<AdminBookingRequest, 'requestId'>;
+
+/** 'unknown': the booking may have been changed. */
+export type AdminBookingChangeResult = { status: 'ok' | 'cancelled' | 'not-found' | Refusal | 'expired' };
+
+export async function changeAdminBooking(id: number, change: AdminBookingChange): Promise<AdminBookingChangeResult> {
+  const status = await save<'cancelled' | 'not-found' | Refusal>(`${PATH}/${id}`, change, {
+    INVALID_REQUEST: 'rejected',
+    GROUP_SIZE_OUT_OF_LIMITS: 'GROUP_SIZE_OUT_OF_LIMITS',
+    BOOKING_NOT_FOUND: 'not-found',
+    BOOKING_CANCELLED: 'cancelled',
+    SLOT_NOT_AVAILABLE: 'SLOT_NOT_AVAILABLE',
+    NOT_ENOUGH_SEATS: 'NOT_ENOUGH_SEATS',
+    GUIDE_NOT_AVAILABLE: 'GUIDE_NOT_AVAILABLE',
+    TOTAL_CHANGED: 'TOTAL_CHANGED',
+  });
+  return { status: status === 'unavailable' ? 'unknown' : status };
 }

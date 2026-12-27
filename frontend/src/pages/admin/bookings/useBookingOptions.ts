@@ -6,6 +6,8 @@ export function useBookingOptions(
   firstDay: string,
   onRead: (options: BookingOptions) => void,
   onExpired: () => void,
+  /** The booking being changed, left out of what is taken. */
+  booking?: number,
 ) {
   // The last read stays while another day is read: the prices do not depend on the day.
   const [loaded, setLoaded] = useState<{ day: string; options: BookingOptions } | null>(null);
@@ -19,7 +21,7 @@ export function useBookingOptions(
       const request = lastRequest.current;
       setFailed(false);
       setLoaded((current) => current && { ...current, day: '' });
-      const result = await fetchBookingOptions(day);
+      const result = await (booking === undefined ? fetchBookingOptions(day) : fetchBookingOptions(day, booking));
       // A late answer must not replace a newer one.
       if (request !== lastRequest.current) {
         return false;
@@ -36,7 +38,7 @@ export function useBookingOptions(
       }
       return false;
     },
-    [onRead, onExpired],
+    [onRead, onExpired, booking],
   );
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import express from 'express';
 import { bookAsAdmin } from '../../../application/bookAsAdmin';
 import { cancelBooking } from '../../../application/cancelBooking';
+import { changeBooking } from '../../../application/changeBooking';
 import type { Mail } from '../../../application/confirmByEmail';
 import { getBooking } from '../../../application/getBooking';
 import { getBookingOptions } from '../../../application/getBookingOptions';
@@ -8,7 +9,7 @@ import { listBookingsOfDay } from '../../../application/listBookingsOfDay';
 import type { BookingReader } from '../../../ports/bookingReader';
 import type { ChangeStores, InTransaction, Stores } from '../../../ports/inTransaction';
 import { adminOf } from './adminOf';
-import { parseAdminBookingRequest } from './bookingInput';
+import { parseAdminBookingAmendment, parseAdminBookingRequest } from './bookingInput';
 import { fieldsOf, isDay, parseId } from './inputChecks';
 
 const BODY_LIMIT = '4kb';
@@ -27,12 +28,15 @@ export function createAdminBookingsRouter({ reader, stores, inTransaction, mail 
   const router = express.Router();
 
   router.get('/booking-options', async (request, response) => {
-    const { day } = request.query;
-    if (!isDay(day)) {
+    const { day, booking } = request.query;
+    // The number of the booking being changed, if one is.
+    const id = typeof booking === 'string' ? parseId(booking) : undefined;
+    if (!isDay(day) || (booking !== undefined && id === undefined)) {
       response.status(400).json({ code: 'INVALID_REQUEST' });
       return;
     }
-    response.json(await getBookingOptions(adminOf(response), stores, day));
+    const changing = id === undefined ? undefined : { reader, id };
+    response.json(await getBookingOptions(adminOf(response), stores, day, undefined, changing));
   });
 
   router.post('/bookings', express.json({ limit: BODY_LIMIT }), async (request, response) => {
@@ -69,6 +73,21 @@ export function createAdminBookingsRouter({ reader, stores, inTransaction, mail 
       return;
     }
     response.json(await getBooking(adminOf(response), reader, id));
+  });
+
+  router.put('/bookings/:id', express.json({ limit: BODY_LIMIT }), async (request, response) => {
+    const id = parseId(request.params.id);
+    const parsed = parseAdminBookingAmendment(request.body);
+    if (id === undefined || !parsed) {
+      response.status(400).json({ code: 'INVALID_REQUEST' });
+      return;
+    }
+    const admin = adminOf(response);
+    const { amendment, sizeConfirmed } = parsed;
+    const { previousTotal, total } = await changeBooking(admin, inTransaction, id, amendment, sizeConfirmed);
+    // Who did it and what was paid before, which is kept nowhere else, stay in the log: nothing of the visitor.
+    console.log(`Booking changed: ${id} by ${admin.username}, total ${previousTotal} -> ${total}`);
+    response.status(204).end();
   });
 
   router.put('/bookings/:id/status', express.json({ limit: BODY_LIMIT }), async (request, response) => {

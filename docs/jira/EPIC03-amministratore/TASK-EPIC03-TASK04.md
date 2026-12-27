@@ -1,12 +1,12 @@
 # TASK-EPIC03-TASK04: Modifica e cancellazione delle prenotazioni
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: l'amministratore modifica o cancella una prenotazione. Vede il totale precedente, quello nuovo e la differenza.
 
-Si fa in due pull request:
-1. In corso: la cancellazione.
-2. Da fare: la modifica.
+Fatto in due pull request:
+1. La cancellazione.
+2. La modifica.
 
 **Sotto-task**
 - Modificare data, orario, guida, dati del referente e partecipanti.

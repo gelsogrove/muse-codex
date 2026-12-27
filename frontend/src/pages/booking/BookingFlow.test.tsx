@@ -1102,3 +1102,46 @@ describe('the seats left of a time', () => {
     expect(field('Email')).toHaveValue('anna@example.com');
   });
 });
+
+describe('a booking cancelled by the museum', () => {
+  const phone = () => screen.queryByRole('link', { name: '+39 0983 525263' });
+
+  async function payCancelled() {
+    createBookingMock.mockResolvedValueOnce({ status: 'BOOKING_CANCELLED' });
+    const user = await toPayment();
+    await user.click(button('Pay and confirm'));
+    return user;
+  }
+
+  it('says it on the details, keeping them, with the contacts of the museum below', async () => {
+    await payCancelled();
+
+    expect(title()).toHaveTextContent('Your details');
+    expect(alerts()).toBe('This booking has been cancelled by the museum. Please contact the museum for information.');
+    expect(phone()).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'info@museocodexrossano.it' })).toBeInTheDocument();
+    expect(screen.getByText(/cancelled by the museum/).compareDocumentPosition(phone()!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field('Full name')).toHaveValue('Anna Prova');
+    expect(field('Email')).toHaveValue('anna@example.com');
+    expect(field('Phone')).toHaveValue('+39 000 0000000');
+  });
+
+  it('sends a new request when asked again, even with nothing changed', async () => {
+    const user = await payCancelled();
+
+    await user.click(button('Pay and confirm'));
+
+    expect(sentRequest(1)).toEqual({ ...sentRequest(0), requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+    expect(sentRequest(1).requestId).not.toBe(sentRequest(0).requestId);
+    expect(title()).toHaveTextContent('Booking confirmed');
+  });
+
+  it('shows no contacts on the details otherwise', async () => {
+    createBookingMock.mockResolvedValueOnce({ status: 'rejected' });
+    const user = await toPayment();
+
+    await user.click(button('Pay and confirm'));
+
+    expect(phone()).not.toBeInTheDocument();
+  });
+});

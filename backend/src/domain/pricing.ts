@@ -41,6 +41,11 @@ export function priceBooking(participants: Participants, prices: PriceList): Boo
   }));
 }
 
+/** Other people in a saved booking, which keeps the unit prices of every tariff. */
+export function withParticipants(lines: BookingLine[], participants: Participants): BookingLine[] {
+  return lines.map((line) => ({ ...line, participants: participants[line.tariff] ?? 0 }));
+}
+
 /** A line keeps the guide fee of the moment even without a guide: the total does not count it. */
 export function bookingTotal(lines: BookingLine[], withGuide = true): number {
   return lines.reduce(

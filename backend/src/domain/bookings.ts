@@ -38,6 +38,7 @@ export class TotalChanged extends Error {}
 export class GroupSizeOutOfLimits extends Error {}
 export class NotEnoughSeats extends Error {}
 export class VisitAlreadyStarted extends Error {}
+export class BookingCancelled extends Error {}
 
 /** The starts of the visits of a day that have not begun; none if the museum is closed. */
 export function startsStillToCome(
@@ -61,6 +62,17 @@ function visitsOf<Visit extends Slot>({ day, start }: Slot, booked: Visit[]): Vi
 /** The people who still fit in the slot: none, never less, when the capacity has been lowered below the booked. */
 export function seatsLeft(slot: Slot, booked: BookedVisit[], slotCapacity: number): number {
   return Math.max(0, slotCapacity - visitsOf(slot, booked).reduce((total, { people }) => total + people, 0));
+}
+
+/** What the other bookings take: what one booking takes in its slot, with its guide or without one, is left out. */
+export function withoutBooking(booked: BookedVisit[], own: BookedVisit): BookedVisit[] {
+  return booked.flatMap((visit) => {
+    if (visit.day !== own.day || visit.start !== own.start || visit.guideId !== own.guideId) {
+      return [visit];
+    }
+    const people = visit.people - own.people;
+    return people > 0 ? [{ ...visit, people }] : [];
+  });
 }
 
 /** The guides who can take one more group in the slot: none once the simultaneous visits are used up. */

@@ -1,5 +1,18 @@
-import { emptyForm, formErrors, guideKey, isWritten, keepOffered, lostChoice, startingDay, toRequest, type FormValues } from './formValues';
-import { options } from './testData';
+import {
+  currentOf,
+  emptyForm,
+  formErrors,
+  guideKey,
+  hasChanges,
+  isWritten,
+  keepOffered,
+  lostChoice,
+  offeredSlots,
+  startingDay,
+  toRequest,
+  type FormValues,
+} from './formValues';
+import { annaDetail, options } from './testData';
 
 const filled: FormValues = {
   day: '2027-01-12',
@@ -111,5 +124,92 @@ describe('keepOffered with a full time', () => {
     const kept = keepOffered(written, [{ ...options.slots[0], seatsLeft: 0 }]);
 
     expect(kept).toEqual({ ...written, start: '', guide: '' });
+  });
+});
+
+describe('currentOf', () => {
+  it('starts the form from the booking, with its guide in the language of the visit', () => {
+    expect(currentOf(annaDetail)).toEqual({
+      values: {
+        day: '2027-01-12',
+        start: '10:00',
+        guide: '7:it',
+        participants: { full: 3, reduced: 1 },
+        contact: annaDetail.contact,
+      },
+      guide: { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'it' },
+    });
+  });
+
+  it('has no guide for a booking without one', () => {
+    const current = currentOf({ ...annaDetail, guide: null, language: null });
+
+    expect(current.guide).toBeNull();
+    expect(current.values.guide).toBe('');
+  });
+});
+
+describe('offeredSlots', () => {
+  const current = currentOf(annaDetail);
+  const german = options.slots[0].guides[1];
+
+  it('is what the day offers for a new booking', () => {
+    expect(offeredSlots(options.slots, current.values, undefined)).toEqual(options.slots);
+  });
+
+  it('adds the time and the guide of the booking when they are no longer offered', () => {
+    expect(offeredSlots([options.slots[1]], current.values, current)).toEqual([
+      { start: '10:00', guides: [current.guide], own: true },
+      options.slots[1],
+    ]);
+  });
+
+  it('keeps the seats of its time, and does not list its guide twice', () => {
+    expect(offeredSlots(options.slots, current.values, current)).toEqual([
+      { ...options.slots[0], own: true },
+      options.slots[1],
+    ]);
+  });
+
+  it('adds nothing on another day', () => {
+    expect(offeredSlots([], { ...current.values, day: '2027-01-13' }, current)).toEqual([]);
+  });
+
+  it.each([
+    ['other people', { participants: { full: 4, reduced: 1 } }],
+    ['another time', { start: '11:30' }],
+  ])('does not add the guide with %s', (_case, change) => {
+    const slots = [{ start: '10:00', guides: [german], seatsLeft: 46 }];
+
+    const [first] = offeredSlots(slots, { ...current.values, ...change }, current);
+
+    expect(first.guides).toEqual([german]);
+  });
+});
+
+describe('keepOffered with the time of the booking changed', () => {
+  it('keeps it even when full', () => {
+    const current = currentOf(annaDetail);
+    const slots = offeredSlots([{ ...options.slots[0], seatsLeft: 0 }], current.values, current);
+
+    expect(keepOffered(current.values, slots)).toEqual(current.values);
+  });
+});
+
+describe('hasChanges', () => {
+  const { values } = currentOf(annaDetail);
+
+  it('is false for the same values, also with a tariff written as nobody', () => {
+    expect(hasChanges(values, { ...values, participants: { ...values.participants, school: 0 } })).toBe(false);
+  });
+
+  it.each([
+    { day: '2027-01-13' },
+    { start: '11:30' },
+    { guide: '' },
+    { participants: { full: 3 } },
+    { contact: { ...annaDetail.contact, phone: '+39 111' } },
+  ])('is true with %j', (change) => {
+    expect(hasChanges(values, { ...values, ...change })).toBe(true);
   });
 });

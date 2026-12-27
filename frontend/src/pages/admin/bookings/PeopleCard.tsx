@@ -7,7 +7,7 @@ import controls from '../controls.module.scss';
 import table from '../table.module.scss';
 import { TARIFF_NAMES } from '../tariffNames';
 import type { FormValues } from './formValues';
-import { peopleText } from './bookingsText';
+import { differenceText, peopleText } from './bookingsText';
 import styles from './PeopleCard.module.scss';
 
 interface PeopleCardProps {
@@ -17,12 +17,14 @@ interface PeopleCardProps {
   guided: boolean;
   error?: string;
   readOnly: boolean;
+  /** Only for a booking being changed: the total is then compared with this one. */
+  previousTotal?: number;
   onChange: (participants: FormValues['participants']) => void;
 }
 
 /** How many people of each tariff, and what they pay. */
 export function PeopleCard(props: PeopleCardProps) {
-  const { tariffs, groupLimits, participants, guided, error, readOnly, onChange } = props;
+  const { tariffs, groupLimits, participants, guided, error, readOnly, previousTotal, onChange } = props;
   const id = useId();
   const summary = priceSummary(participants, tariffs, guided);
   // The minimum is for who takes a guide: without one, one person is enough.
@@ -89,11 +91,27 @@ export function PeopleCard(props: PeopleCardProps) {
           <span>{money('it', summary.guideCents)}</span>
         </p>
       )}
+      {previousTotal !== undefined && (
+        <p className={styles.line}>
+          <span>Totale precedente</span>
+          <span>{money('it', previousTotal)}</span>
+        </p>
+      )}
       {/* Read again when the total changes. */}
       <p className={`${styles.line} ${styles.total}`} aria-live="polite" aria-atomic="true">
-        <span>Totale, IVA inclusa · {peopleText(summary.people)}</span>
+        <span>
+          {previousTotal === undefined
+            ? `Totale, IVA inclusa · ${peopleText(summary.people)}`
+            : 'Nuovo totale, IVA inclusa'}
+        </span>
         <span>{money('it', summary.totalCents)}</span>
       </p>
+      {previousTotal !== undefined && (
+        <p className={styles.line} aria-live="polite" aria-atomic="true">
+          <span>Differenza</span>
+          <span>{differenceText(summary.totalCents - previousTotal)}</span>
+        </p>
+      )}
     </section>
   );
 }

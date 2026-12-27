@@ -4,13 +4,13 @@ import type { BookingDetail, BookingReader, BookingRow } from '../../../ports/bo
 const CANCELLED = "status = 'cancelled' AS cancelled";
 
 // Without a guide there is no name either.
-const GUIDE = `
+const guideAs = (id = '') => `
   CASE WHEN guides.id IS NOT NULL
-    THEN json_build_object('firstName', guides.first_name, 'lastName', guides.last_name)
+    THEN json_build_object(${id}'firstName', guides.first_name, 'lastName', guides.last_name)
   END AS guide`;
 
 const FIND_BY_DAY = `
-  SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ${CANCELLED}, ${GUIDE}
+  SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ${CANCELLED}, ${guideAs()}
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE day = $1
   ORDER BY cancelled, start_time, bookings.id`;
@@ -20,7 +20,7 @@ const FIND_BY_DAY = `
 const FIND_BY_ID = `
   SELECT bookings.id, to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code,
     json_build_object('name', contact_name, 'email', contact_email, 'phone', contact_phone) AS contact,
-    to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${CANCELLED}, ${GUIDE}
+    to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${CANCELLED}, ${guideAs("'id', guides.id, ")}
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE bookings.id = $1`;
 

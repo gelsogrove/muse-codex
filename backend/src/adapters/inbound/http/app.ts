@@ -4,6 +4,7 @@ import { checkHealth } from '../../../application/checkHealth';
 import { createEmailLimits } from '../../../domain/emailLimits';
 import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
 import {
+  BookingCancelled,
   BookingNotFound,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
@@ -60,6 +61,7 @@ const DOMAIN_ERRORS = [
   { type: NotEnoughSeats, status: 409, code: 'NOT_ENOUGH_SEATS' },
   { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
   { type: VisitAlreadyStarted, status: 409, code: 'VISIT_ALREADY_STARTED' },
+  { type: BookingCancelled, status: 409, code: 'BOOKING_CANCELLED' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code. */

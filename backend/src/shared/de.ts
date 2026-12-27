@@ -96,6 +96,7 @@ const de: Record<MessageKey, string> = {
   'payment.simulated': 'Simulierte Zahlung: Es wird nichts abgebucht.',
   'payment.sending': 'Buchung wird gesendet…',
   'payment.totalChanged': 'Die Preise haben sich geändert: Der Gesamtbetrag ist jetzt {total}. Bitte prüfen Sie ihn und bestätigen Sie erneut.',
+  'payment.cancelled': 'Diese Buchung wurde vom Museum storniert. Für Auskünfte wenden Sie sich bitte an das Museum.',
   'payment.unknown': 'Wir wissen nicht, ob die Buchung geklappt hat. Bitte versuchen Sie es erneut: Es entsteht keine zweite.',
   'payment.rejected': 'Die Buchung wurde nicht angenommen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.',
   'confirmation.title': 'Buchung bestätigt',

@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import type { MessageKey } from '../../../../backend/src/shared/translate';
 import { type ContactField, invalidContactFields, withoutHidden, type PriceSummary as Amounts } from './booking';
 import styles from './ContactStep.module.scss';
+import { Contacts } from './Contacts';
 import { DetailList } from './DetailList';
 import { PriceSummary } from './PriceSummary';
 import shared from './steps.module.scss';
@@ -13,6 +14,7 @@ import { money } from '../../../../backend/src/shared/visitText';
 
 const PROBLEMS: Record<PaymentProblem, MessageKey> = {
   totalChanged: 'payment.totalChanged',
+  cancelled: 'payment.cancelled',
   unknown: 'payment.unknown',
   rejected: 'payment.rejected',
   unavailable: 'booking.unavailable',
@@ -88,6 +90,7 @@ export function ContactStep(props: ContactStepProps) {
             <p className={shared.alert}>{t(PROBLEMS[problem], { total: money(language, summary.totalCents) })}</p>
           )}
         </div>
+        {problem === 'cancelled' && <Contacts />}
         {/* aria-disabled, not disabled: the focus stays on the button while sending. */}
         <button className={shared.primary} type="submit" aria-disabled={sending}>
           {t('payment.confirm')}

@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
-import { createPostgresBookingChanges } from './postgresBookingChanges';
+import { createPostgresBookingChanges, createPostgresBookingEdits } from './postgresBookingChanges';
 import { createPostgresBookingStore } from './postgresBookingStore';
 import { createPostgresCalendarStore } from './postgresCalendarStore';
 import { createPostgresGuideStore } from './postgresGuideStore';
@@ -26,6 +26,7 @@ export function createPostgresTransaction(pool: Pool): InTransaction<ChangeStore
       const result = await work({
         bookings: createPostgresBookingStore(client),
         changes: createPostgresBookingChanges(client),
+        edits: createPostgresBookingEdits(client),
         calendar: createPostgresCalendarStore(client),
         guides: createPostgresGuideStore(client),
         pricesAndLimits: createPostgresPricesAndLimitsStore(client),

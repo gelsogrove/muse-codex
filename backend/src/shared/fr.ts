@@ -96,6 +96,7 @@ const fr: Record<MessageKey, string> = {
   'payment.simulated': 'Paiement simulé\u202f: aucun montant n’est débité.',
   'payment.sending': 'Envoi de la réservation…',
   'payment.totalChanged': 'Les prix ont changé\u202f: le total est désormais de {total}. Vérifiez-le et confirmez à nouveau.',
+  'payment.cancelled': 'Cette réservation a été annulée par le musée. Pour plus d’informations, veuillez contacter le musée.',
   'payment.unknown': 'Nous ne savons pas si la réservation a abouti. Veuillez réessayer\u202f: elle ne sera pas faite deux fois.',
   'payment.rejected': 'La réservation n’a pas été acceptée. Vérifiez vos données et réessayez.',
   'confirmation.title': 'Réservation confirmée',

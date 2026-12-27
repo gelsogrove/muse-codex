@@ -1,7 +1,7 @@
 # group-size-limits Specification
 
 ## Purpose
-Accettare o rifiutare un gruppo in base al numero di partecipanti. Vale per ogni prenotazione nuova: il massimo per tutti, il minimo configurato solo per chi prende la guida, perché senza guida chi prenota usa 1 come minimo. Con la conferma dell'amministratore si superano tutti e due.
+Accettare o rifiutare un gruppo in base al numero di partecipanti. Vale per ogni prenotazione nuova e per ogni modifica che cambia la visita: il massimo per tutti, il minimo configurato solo per chi prende la guida, perché senza guida chi prenota usa 1 come minimo. Con la conferma dell'amministratore si superano tutti e due.
 ## Requirements
 ### Requirement: Limiti dei partecipanti
 Senza la conferma dell'amministratore, la regola di dominio MUST accettare un gruppo solo se il numero di partecipanti è compreso tra il minimo e il massimo ricevuti, estremi inclusi. Altrimenti MUST restituire il codice `GROUP_SIZE_OUT_OF_LIMITS`. I limiti iniziali MUST essere 1 e 16.

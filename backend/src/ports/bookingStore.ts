@@ -22,6 +22,7 @@ export interface SavedBooking extends Slot {
   /** The first name only. */
   guideName: string | null;
   code: string;
+  cancelled?: boolean;
 }
 
 export interface BookingStore {

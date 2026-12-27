@@ -96,6 +96,7 @@ const es: Record<MessageKey, string> = {
   'payment.simulated': 'Pago simulado: no se cobra nada.',
   'payment.sending': 'Enviando la reserva…',
   'payment.totalChanged': 'Los precios han cambiado: el total ahora es {total}. Compruébelo y confirme de nuevo.',
+  'payment.cancelled': 'El museo ha cancelado esta reserva. Para más información, póngase en contacto con el museo.',
   'payment.unknown': 'No sabemos si la reserva se ha realizado. Vuelva a intentarlo: no se harán dos.',
   'payment.rejected': 'La reserva no se ha aceptado. Compruebe los datos y vuelva a intentarlo.',
   'confirmation.title': 'Reserva confirmada',

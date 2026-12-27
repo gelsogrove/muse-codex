@@ -84,7 +84,7 @@ Il backend MUST rifiutare per intero, con 400 e codice `INVALID_REQUEST`, una ri
 - **THEN** questi campi non cambiano niente: valgono i limiti e i prezzi del server
 
 ### Requirement: Richiesta ripetuta
-Ogni richiesta MUST portare un `requestId`, un UUID v4 scelto dal client. Una richiesta con un `requestId` che ha già prodotto una prenotazione MUST restituire quella, con 200, prima di ogni altro controllo sulla prenotazione, e MUST NOT salvare niente.
+Ogni richiesta MUST portare un `requestId`, un UUID v4 scelto dal client. Una richiesta con un `requestId` che ha già prodotto una prenotazione MUST NOT salvare niente: se la prenotazione non è cancellata MUST restituirla, con 200, prima di ogni altro controllo; se l'amministratore l'ha cancellata MUST rispondere 409 con codice `BOOKING_CANCELLED`.
 
 #### Scenario: stessa richiesta più volte insieme
 - **WHEN** la stessa richiesta arriva cinque volte insieme
@@ -92,11 +92,11 @@ Ogni richiesta MUST portare un `requestId`, un UUID v4 scelto dal client. Una ri
 
 #### Scenario: dati cambiati, stesso `requestId`
 - **WHEN** arriva di nuovo un `requestId` già usato, con altri dati, oppure quando lo slot non è più prenotabile
-- **THEN** la risposta è 200 con la prenotazione già fatta, com'era
+- **THEN** la risposta è 200 con la prenotazione già fatta, com'è adesso: se l'amministratore l'ha modificata, con i dati nuovi
 
 #### Scenario: prenotazione cancellata nel frattempo
 - **WHEN** arriva di nuovo un `requestId` la cui prenotazione è stata poi cancellata dall'amministratore
-- **THEN** la risposta è ancora 200 con quella prenotazione, senza dire che è cancellata
+- **THEN** la risposta è 409 con codice `BOOKING_CANCELLED`, non si salva niente e non parte nessuna email; la pagina dice che la prenotazione è stata cancellata dal museo, mostra i contatti e lascia prenotare di nuovo
 
 ### Requirement: Controlli della prenotazione
 Il backend MUST accettare una prenotazione solo se lo slot è prenotabile, il gruppo è nei limiti e sta nei posti rimasti, la guida chiesta è libera e il totale è giusto. Il massimo di partecipanti MUST valere per tutti, il minimo solo per chi prende la guida (la regola è in `group-size-limits`). Se più controlli falliscono, MUST rispondere con il primo in quest'ordine: giorno fuori dalla finestra, limiti del gruppo, slot, posti, guida, totale.
