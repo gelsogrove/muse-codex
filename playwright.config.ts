@@ -25,7 +25,13 @@ export default defineConfig({
   projects: [
     // Runs first: see e2e/warm-up.setup.ts.
     { name: 'warm-up', testMatch: /warm-up\.setup\.ts$/ },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['warm-up'] },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'] },
+      // It sets the width of a narrow phone: once, on the mobile project, is enough.
+      testIgnore: /narrow-screen\.spec\.ts$/,
+      dependencies: ['warm-up'],
+    },
     // The administration area on a phone is outside the first version.
     {
       name: 'mobile',
