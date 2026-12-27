@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
-import type { InTransaction } from '../../../ports/inTransaction';
+import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
+import { createPostgresBookingChanges } from './postgresBookingChanges';
 import { createPostgresBookingStore } from './postgresBookingStore';
 import { createPostgresCalendarStore } from './postgresCalendarStore';
 import { createPostgresGuideStore } from './postgresGuideStore';
@@ -14,7 +15,7 @@ import { createPostgresPricesAndLimitsStore } from './postgresPricesAndLimitsSto
 const LOCK_TIMEOUT = "SET LOCAL lock_timeout = '1500ms'";
 const LOCK = 'LOCK TABLE bookings IN SHARE ROW EXCLUSIVE MODE';
 
-export function createPostgresTransaction(pool: Pool): InTransaction {
+export function createPostgresTransaction(pool: Pool): InTransaction<ChangeStores> {
   return async (work) => {
     const client = await pool.connect();
     let broken = false;
@@ -24,6 +25,7 @@ export function createPostgresTransaction(pool: Pool): InTransaction {
       await client.query(LOCK);
       const result = await work({
         bookings: createPostgresBookingStore(client),
+        changes: createPostgresBookingChanges(client),
         calendar: createPostgresCalendarStore(client),
         guides: createPostgresGuideStore(client),
         pricesAndLimits: createPostgresPricesAndLimitsStore(client),

@@ -1,5 +1,5 @@
-import { daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum, seatsText } from './bookingsText';
-import { annaRow, paoloRow } from './testData';
+import { canBeCancelled, daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum, seatsText } from './bookingsText';
+import { annaDetail, annaRow, paoloRow } from './testData';
 
 describe('todayAtMuseum', () => {
   it.each([
@@ -81,5 +81,36 @@ describe('seatsText', () => {
     [0, 'completo'],
   ])('writes %i seats left as «%s»', (seatsLeft, text) => {
     expect(seatsText(seatsLeft)).toBe(text);
+  });
+});
+
+describe('cancelled bookings', () => {
+  const cancelled = { ...paoloRow, id: 43, cancelled: true as const };
+
+  it('are not counted in the summary of the day', () => {
+    expect(daySummary('2027-01-12', [annaRow, cancelled])).toBe('Martedì 12 gennaio 2027 · 1 prenotazione, 4 persone');
+    expect(daySummary('2027-01-12', [cancelled])).toBe('Martedì 12 gennaio 2027');
+  });
+
+  it('are not counted in the people of each start', () => {
+    expect(peoplePerStart([annaRow, cancelled])).toEqual([{ start: '10:00', people: 4 }]);
+  });
+});
+
+describe('canBeCancelled', () => {
+  // Past midnight in Rossano, not yet in UTC: today at the museum is the 12th.
+  const now = new Date('2027-01-11T23:30:00Z');
+
+  it.each([
+    ['2027-01-11', false],
+    // For today the server decides: it knows whether the visit has started.
+    ['2027-01-12', true],
+    ['2027-01-13', true],
+  ])('for a visit of %s is %s', (day, expected) => {
+    expect(canBeCancelled({ ...annaDetail, day }, now)).toBe(expected);
+  });
+
+  it('is false for a booking already cancelled', () => {
+    expect(canBeCancelled({ ...annaDetail, cancelled: true }, now)).toBe(false);
   });
 });

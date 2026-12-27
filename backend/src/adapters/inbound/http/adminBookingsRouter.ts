@@ -1,14 +1,15 @@
 import express from 'express';
 import { bookAsAdmin } from '../../../application/bookAsAdmin';
+import { cancelBooking } from '../../../application/cancelBooking';
 import type { Mail } from '../../../application/confirmByEmail';
 import { getBooking } from '../../../application/getBooking';
 import { getBookingOptions } from '../../../application/getBookingOptions';
 import { listBookingsOfDay } from '../../../application/listBookingsOfDay';
 import type { BookingReader } from '../../../ports/bookingReader';
-import type { InTransaction, Stores } from '../../../ports/inTransaction';
+import type { ChangeStores, InTransaction, Stores } from '../../../ports/inTransaction';
 import { adminOf } from './adminOf';
 import { parseAdminBookingRequest } from './bookingInput';
-import { isDay, parseId } from './inputChecks';
+import { fieldsOf, isDay, parseId } from './inputChecks';
 
 const BODY_LIMIT = '4kb';
 
@@ -16,7 +17,7 @@ export interface AdminBookingsDependencies {
   reader: BookingReader;
   /** Reads outside a transaction. */
   stores: Stores;
-  inTransaction: InTransaction;
+  inTransaction: InTransaction<ChangeStores>;
   /** Undefined without a mail service. */
   mail: Mail | undefined;
 }
@@ -68,6 +69,21 @@ export function createAdminBookingsRouter({ reader, stores, inTransaction, mail 
       return;
     }
     response.json(await getBooking(adminOf(response), reader, id));
+  });
+
+  router.put('/bookings/:id/status', express.json({ limit: BODY_LIMIT }), async (request, response) => {
+    const id = parseId(request.params.id);
+    // The only change of status there is: a cancelled booking is not restored.
+    if (id === undefined || fieldsOf(request.body).status !== 'cancelled') {
+      response.status(400).json({ code: 'INVALID_REQUEST' });
+      return;
+    }
+    const admin = adminOf(response);
+    // It cannot be undone: who did it stays in the log, with nothing of the visitor.
+    if (await cancelBooking(admin, inTransaction, id)) {
+      console.log(`Booking cancelled: ${id} by ${admin.username}`);
+    }
+    response.status(204).end();
   });
 
   return router;

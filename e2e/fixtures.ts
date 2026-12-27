@@ -67,7 +67,7 @@ export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: 
 });
 
 /** Logs the administrator in through the API: the headers of their requests. */
-async function adminHeaders(request: APIRequestContext, admin: Admin) {
+export async function adminHeaders(request: APIRequestContext, admin: Admin) {
   const session = await request.post('/api/session', { data: admin });
   // Passed by hand: the cookie is Secure and the test stack is served over http.
   return { Cookie: session.headers()['set-cookie'].split(';')[0] };

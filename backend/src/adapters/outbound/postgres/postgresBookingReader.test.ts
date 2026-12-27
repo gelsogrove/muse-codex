@@ -13,21 +13,23 @@ const GUIDE =
   "CASE WHEN guides.id IS NOT NULL THEN json_build_object('firstName', guides.first_name, 'lastName', " +
   'guides.last_name) END AS guide';
 
+const CANCELLED = "status = 'cancelled' AS cancelled";
+
 describe('PostgreSQL booking reader', () => {
-  it('reads the confirmed bookings of a day, by time and then as they were made, without contacts or code', async () => {
+  it('reads the bookings of a day, the cancelled last, by time and as they were made, without contacts or code', async () => {
     const rows = [{ id: 41 }];
     const { reader, query } = fakePool(rows);
 
     await expect(reader.findByDay('2027-01-12')).resolves.toEqual(rows);
     expect(sqlOf(query)).toBe(
       'SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ' +
-        `${GUIDE} FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ` +
-        "WHERE day = $1 AND status = 'confirmed' ORDER BY start_time, bookings.id",
+        `${CANCELLED}, ${GUIDE} FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ` +
+        'WHERE day = $1 ORDER BY cancelled, start_time, bookings.id',
     );
     expect(query.mock.calls[0][1]).toEqual(['2027-01-12']);
   });
 
-  it('reads one confirmed booking, with the day of the payment in the time of Rossano', async () => {
+  it('reads one booking, cancelled or not, with the day of the payment in the time of Rossano', async () => {
     const saved = { id: 41, day: '2027-01-12' };
     const { reader, query } = fakePool([saved]);
 
@@ -35,9 +37,8 @@ describe('PostgreSQL booking reader', () => {
     expect(sqlOf(query)).toBe(
       "SELECT bookings.id, to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code, " +
         "json_build_object('name', contact_name, 'email', contact_email, 'phone', contact_phone) AS contact, " +
-        `to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${GUIDE} ` +
-        'FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ' +
-        "WHERE bookings.id = $1 AND status = 'confirmed'",
+        `to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${CANCELLED}, ${GUIDE} ` +
+        'FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id WHERE bookings.id = $1',
     );
     expect(query.mock.calls[0][1]).toEqual([41]);
   });

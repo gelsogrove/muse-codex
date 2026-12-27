@@ -5,7 +5,7 @@ import { INITIAL_PRICES_AND_LIMITS } from '../../../domain/pricesAndLimits';
 import type { AccessStore } from '../../../ports/accessStore';
 import type { BookingReader } from '../../../ports/bookingReader';
 import type { BookingStore, SavedBooking } from '../../../ports/bookingStore';
-import type { InTransaction } from '../../../ports/inTransaction';
+import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
 import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
@@ -83,8 +83,9 @@ function setup(role: Role = 'admin', slotCapacity = INITIAL_PRICES_AND_LIMITS.sl
     get: jest.fn().mockResolvedValue({ ...INITIAL_PRICES_AND_LIMITS, slotCapacity }),
     save: jest.fn(),
   };
-  const inTransaction: InTransaction = (work) =>
-    work({ bookings: bookingStore, calendar: calendarStore, guides: guideStore, pricesAndLimits: pricesAndLimitsStore });
+  const changes = { findById: jest.fn(), cancel: jest.fn() };
+  const inTransaction: InTransaction<ChangeStores> = (work) =>
+    work({ bookings: bookingStore, calendar: calendarStore, guides: guideStore, pricesAndLimits: pricesAndLimitsStore, changes });
   const mailer = { send: jest.fn(async () => {}) };
   const app = createApp({
     database: { ping: async () => {} },

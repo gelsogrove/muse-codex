@@ -1,6 +1,6 @@
 import { type BookingRequest, type Contact, readBookingAnswer, type Refusal } from './bookings';
 import type { Language } from './guides';
-import { failureOf, read, send, type Loaded } from './http';
+import { failureOf, read, save, send, type Failure, type Loaded } from './http';
 import type { Tariff } from './tariffs';
 
 /** The administration area knows the tariff of the schools too, which visitors do not see. */
@@ -22,6 +22,7 @@ export interface BookingRow {
   language: Language | null;
   /** Euro cents, like every amount. */
   total: number;
+  cancelled?: true;
 }
 
 export interface Payment {
@@ -44,6 +45,7 @@ export interface BookingDetail {
   language: Language | null;
   code: string;
   payment: Payment;
+  cancelled?: true;
 }
 
 const PATH = '/api/admin/bookings';
@@ -56,6 +58,17 @@ export function fetchBooking(id: number): Promise<Loaded<BookingDetail> | { stat
   return read<BookingDetail, 'not-found'>(`${PATH}/${id}`, (body) => Array.isArray(body?.payment?.tickets), {
     404: 'not-found',
   });
+}
+
+/** 'started': the visit has begun. 'unavailable': the booking may have been cancelled anyway. */
+export type CancelResult = 'ok' | 'not-found' | 'started' | Failure;
+
+export function cancelBooking(id: number): Promise<CancelResult> {
+  return save<'not-found' | 'started'>(
+    `${PATH}/${id}/status`,
+    { status: 'cancelled' },
+    { BOOKING_NOT_FOUND: 'not-found', VISIT_ALREADY_STARTED: 'started' },
+  );
 }
 
 export interface OptionGuide extends GuideName {
