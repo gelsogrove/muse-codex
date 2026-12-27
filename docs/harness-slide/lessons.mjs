@@ -15,10 +15,10 @@ export const LESSONS = [
     when: "",
     warn: "",
     challenge: [
-      "Scarica il progetto: <a href='https://github.com/gelsogrove/muse-codex.git' target='_blank' rel='noopener'>https://github.com/gelsogrove/muse-codex.git</a><pre>git clone https://github.com/gelsogrove/muse-codex.git\ncd muse-codex</pre>",
-      "Installa le dipendenze. Serve Node.js 22.13 o successivo.<pre>npm install</pre>",
-      "Prepara l'ambiente: copia il file d'esempio, che ha valori fittizi.<pre>cp .env.example .env</pre>",
-      "Avvia i servizi e apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>docker compose up --build</pre>",
+      "Controlla di avere Node.js 22.13 o successivo e Docker. Più avanti servono anche <code>jq</code> (per gli hook), <code>gh</code> (per le pull request) e <code>openspec</code> (per lo spec-driven).",
+      "Scarica il progetto e installa le dipendenze.<pre>git clone https://github.com/gelsogrove/muse-codex.git\ncd muse-codex\nnpm install</pre>",
+      "Copia il file d'esempio, che ha valori fittizi, e avvia i servizi. Poi apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>cp .env.example .env\ndocker compose up --build</pre>",
+      "Apri questo corso dal tuo computer: <kbd>npm run course</kbd>, poi <a href='http://localhost:8765' target='_blank' rel='noopener'>http://localhost:8765</a>.",
     ],
     files: [],
     icon: "🗺️",
@@ -29,8 +29,8 @@ export const LESSONS = [
     title: "PRD",
     tag: "Il progetto: cosa costruiamo, e perché",
     demo: `<div class='demo'><div style='grid-column:1/-1'>
-  <p class='label'>Le schermate generate dal PRD</p>
-  <p>I disegni di visitatore, operatore e amministratore sono dentro un artifact di Claude.</p>
+  <p class='label'>I disegni delle schermate</p>
+  <p>I disegni di visitatore, operatore e amministratore sono dentro un artifact di Claude. Alcuni sono da aggiornare: se non combaciano, vale il PRD.</p>
   ${CANVAS}
   <p style='margin-top:10px;font-size:14px;color:var(--soft)'>Se il link chiede il login, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite».</p>
 </div></div>`,
@@ -41,7 +41,7 @@ export const LESSONS = [
       ],
       [
         "il progetto",
-        "<div class='c3 recap'><div><span>👤</span><b>Visitatore</b></div><div><span>🗂️</span><b>Amministratore</b></div><div><span>📱</span><b>Operatore</b></div></div>",
+        "<div class='c3 recap'><div><span>👤</span><b>Visitatore</b></div><div><span>🗂️</span><b>Amministratore</b></div><div><span>📱</span><b>Operatore</b></div></div><p style='margin-top:20px'>Il quarto ruolo è la <b>guida</b>: non accede al sistema, la gestisce l'amministratore.</p>",
       ],
       [
         "i file",
@@ -49,7 +49,7 @@ export const LESSONS = [
       ],
       [
         "le schermate",
-        "<div class='defslide'><div><p class='deftext'>I disegni sono dentro un artifact di Claude.</p>" + CANVAS + "</div></div>",
+        "<div class='defslide'><div><p class='deftext'>I disegni sono dentro un artifact di Claude.<br>Se non combaciano, vale il PRD.</p>" + CANVAS + "</div></div>",
       ],
     ],
     lead: PRD_LEAD,
@@ -88,9 +88,10 @@ export const LESSONS = [
     <p>Regole generali</p><pre>- Rules, skill, agenti, comandi, permessi e hook stanno in \`.claude/\`.
 - I requisiti sono in \`docs/prd/\`.
 - Commit e push solo dopo una conferma esplicita.</pre>
-    <p>Flusso di lavoro<small>✋ = aspetta il tuo ok</small></p><pre>Analisi → Piano ✋ → Codice con i test (TDD per la logica) → e2e → Review → Pull request</pre>
+    <p>Flusso di lavoro<small>✋ = aspetta il tuo ok</small></p><pre>Analisi → Piano ✋ → Codice con i test (TDD per la logica) → e2e → Review → Pull request ✋</pre>
     <p>Quando è finito?</p><pre>✓ build   ✓ lint   ✓ test   ✓ copertura 80%
-✓ review  ✓ sicurezza  ✓ documentazione  ✓ pull request</pre>
+✓ criteri di accettazione  ✓ review  ✓ sicurezza
+✓ Swagger  ✓ documentazione  ✓ specs  ✓ pull request</pre>
   </div>
 </div></div>`,
     what: "<code>CLAUDE.md</code> è il <b>foglio di istruzioni</b> del tuo progetto: un file di testo che Claude legge da solo, come il promemoria che daresti a un nuovo collega. Dentro scrivi:<ul><li><b>cos'è</b> il progetto</li><li><b>con cosa</b> è fatto (le tecnologie)</li><li>le <b>regole</b> da rispettare</li><li>in che <b>ordine</b> lavorare</li><li><b>quando</b> un lavoro è finito (<b>Definition of Done</b>)</li></ul>Non ci scrivi tutto: fa da indice e dice dove stanno i dettagli.",
@@ -103,10 +104,11 @@ export const LESSONS = [
     ],
     warn: "",
     challenge: [
-      "Apri <code>CLAUDE.md</code> e aggiungi, tra le regole generali, una riga che chiede a Claude di salutarti sempre per nome. Al posto di <code>[IL TUO NOME]</code> scrivi il tuo.<pre>- Saluta sempre l'utente per nome all'inizio di ogni risposta: si chiama [IL TUO NOME].</pre>",
+      "Apri <code>CLAUDE.md</code> e aggiungi, tra le regole generali, una riga che chiede a Claude di salutarti sempre per nome. Al posto di <code>[IL TUO NOME]</code> scrivi il tuo.<pre>- Inizia ogni risposta salutando l'utente per nome: [IL TUO NOME].</pre>",
       "Riparti pulito con <kbd>/clear</kbd>, o apri una sessione nuova: il file si rilegge all'avvio.",
       "Scrivi un messaggio qualsiasi, poi un altro: Claude ti saluta per nome ogni volta. È la prova che <code>CLAUDE.md</code> è caricato correttamente.",
       "Lancia <kbd>/memory</kbd>: vedi quali file di istruzioni sono caricati e cosa hai in memoria, e decidi quali istruzioni potresti mettere a livello utente (globale).",
+      "Alla fine rimetti il file com'era: <kbd>git restore CLAUDE.md</kbd>.",
     ],
     files: ["CLAUDE.md"],
     icon: "📄",
@@ -146,6 +148,7 @@ Questa regola vale per ...</pre>
       ".claude/rules/frontend.md",
       ".claude/rules/unit-testing.md",
       ".claude/rules/e2e-testing.md",
+      ".claude/rules/docs.md",
     ],
     icon: "📏",
     idea: "Le regole di reparto: valgono solo quando lavori in quel reparto.",
@@ -157,10 +160,15 @@ Questa regola vale per ...</pre>
     inv: "skills",
     what: "Una cartella in <code>.claude/skills/</code> con un file <code>SKILL.md</code>: i passi per fare bene un lavoro che si ripete, come creare un componente.",
     when: "All'inizio Claude legge solo <code>name</code> e <code>description</code>. Carica il resto quando la tua richiesta combacia con la descrizione, oppure quando la lanci con <kbd>/nome</kbd>.",
-    warn: "La <code>description</code> decide tutto: se è vaga, la skill non parte. E una skill migliora usandola: la prova su <i>Hello World</i> ha trovato due difetti, poi corretti.",
+    warn: "La <code>description</code> decide tutto: se è vaga, la skill non parte. E una skill migliora usandola: quando sbaglia, correggi il file.",
     files: [
       ".claude/skills/create-component/SKILL.md",
       ".claude/skills/commit-message/SKILL.md",
+    ],
+    challenge: [
+      "Fai partire una skill senza nominarla. In una sessione nuova scrivi: <kbd>crea un componente Badge riutilizzabile per lo stato di una prenotazione</kbd>. Guarda se Claude usa <code>create-component</code>, poi fermalo con <kbd>Esc</kbd> e scrivi <kbd>annulla quello che hai fatto</kbd>.",
+      "Rompi la <code>description</code>. In <code>.claude/skills/create-component/SKILL.md</code> scrivi solo:<pre>description: Aiuta con il codice.</pre>Ripeti la prova in una sessione nuova: la skill parte ancora? Alla fine rimetti il testo di prima:<pre>git restore .claude/skills/create-component/SKILL.md</pre>",
+      "Scrivi la tua prima skill. Pensa a un lavoro che ripeti spesso e chiedi: <kbd>aiutami a scrivere una skill per [IL TUO LAVORO]</kbd>. Poi provala: se non parte da sola, migliora la <code>description</code>.",
     ],
     icon: "🧰",
     idea: "Il manuale di un mestiere: Claude lo apre quando serve.",
@@ -171,9 +179,14 @@ Questa regola vale per ...</pre>
     tag: "Colleghi con un compito solo e un contesto loro",
     inv: "agenti",
     what: "In Claude Code si chiama <b>subagent</b>: un agente a cui l'agente principale, quello con cui parli tu, delega un compito. È un file in <code>.claude/agents/</code>: descrizione, strumenti permessi, modello e istruzioni. Lavora in un contesto separato e restituisce solo il risultato.",
-    when: "Quando Claude gli delega un lavoro, da solo o perché un comando glielo chiede. Qui <kbd>/review</kbd> lancia i due reviewer, e <code>analyst</code> e <code>developer</code> fanno l'analisi e lo sviluppo.",
-    warn: "Ogni agente sceglie il suo modello con <code>model:</code>. I due reviewer hanno lo strumento <code>Bash</code>: «non modificare i file» è un'istruzione, non un lucchetto. Al primo giro <code>code-reviewer</code> ha bocciato lo scheletro: chi non ha scritto il codice vede di più.",
+    when: "Quando Claude gli delega un lavoro, da solo o perché un comando glielo chiede. Qui <kbd>/review</kbd> lancia i due reviewer, <code>analyst</code> e <code>developer</code> fanno l'analisi e lo sviluppo, e <code>alignment-checker</code> controlla che documenti, slide e codice dicano la stessa cosa: lo lancia <kbd>/check-alignment</kbd>.",
+    warn: "Ogni agente può avere il suo modello, con <code>model:</code>; senza, usa quello della sessione. I due reviewer hanno lo strumento <code>Bash</code>: «non modificare i file» è un'istruzione, non un lucchetto. Chi rivede non è chi ha scritto il codice: parte senza le sue convinzioni.",
     files: [".claude/agents/code-reviewer.md", ".claude/agents/security-reviewer.md"],
+    challenge: [
+      "Delega un lavoro: <kbd>chiedi a code-reviewer di rivedere backend/src/domain/groupLimits.ts</kbd>. L'agente lavora per conto suo: a te torna solo il verdetto.",
+      "Crea il tuo agente: <kbd>scrivi in .claude/agents/ un agente che trova i testi non tradotti nel frontend, con i soli strumenti Read, Grep e Glob</kbd>. Poi chiedi a Claude di usarlo.",
+      "Prova il limite: chiedi a quell'agente di correggere un testo. Non può, perché non ha <code>Edit</code>: qui è un lucchetto, non un'istruzione. Se si offre di farlo Claude, rispondi no. Alla fine cancella il file dell'agente.",
+    ],
     icon: "🤖",
     idea: "Un collega a cui passi un lavoro: ha una mente a parte e torna con il risultato.",
   },
@@ -183,8 +196,8 @@ Questa regola vale per ...</pre>
     tag: "Un prompt salvato, che lanci tu con /nome",
     inv: "comandi",
     what: "Un file Markdown in <code>.claude/commands/</code>. Il nome del file diventa il comando: <code>verify.md</code> è <kbd>/verify</kbd>.",
-    when: "Solo quando lo scrivi tu. È la differenza con la skill, che Claude può caricare da solo.",
-    warn: "Comando e skill sono lo stesso meccanismo: un comando è una skill che lanci a mano. Tienilo corto: dice cosa fare, i dettagli stanno nelle regole.",
+    when: "Di solito lo lanci tu, ma può lanciarlo anche Claude: l'orchestratore fa così con <kbd>/verify</kbd> e <kbd>/review</kbd>. Per impedirlo si scrive nel file <code>disable-model-invocation: true</code>.",
+    warn: "Comando e skill sono lo stesso meccanismo: un comando è una skill pensata per essere lanciata a mano. Tienilo corto: dice cosa fare, i dettagli stanno nelle regole.",
     tip: [
       [
         "🎨",
@@ -192,6 +205,11 @@ Questa regola vale per ...</pre>
       ],
     ],
     files: [".claude/commands/test-unit.md", ".claude/commands/verify.md", ".claude/commands/commit.md"],
+    challenge: [
+      "Lancia <kbd>/test-unit</kbd>, poi apri <code>.claude/commands/test-unit.md</code>: quello che hai visto è tutto scritto lì.",
+      "Crea il tuo comando: il file <code>.claude/commands/spiega.md</code>.<pre>---\ndescription: Spiega un file in parole semplici\n---\nSpiega $ARGUMENTS in cinque frasi, senza termini tecnici.</pre>",
+      "Apri una sessione nuova e lancialo: <kbd>/spiega backend/src/domain/groupLimits.ts</kbd>. Quello che scrivi dopo il nome prende il posto di <code>$ARGUMENTS</code>. Alla fine cancella il file.",
+    ],
     icon: "⌨️",
     idea: "Un tasto che premi tu: scrivi /nome e parte.",
   },
@@ -202,9 +220,13 @@ Questa regola vale per ...</pre>
     inv: "permessi",
     what: "In <code>.claude/settings.json</code>: <code>allow</code> passa senza domande, <code>deny</code> è vietato. Tutto il resto chiede conferma a te. Permessi e hook insieme sono i <b>guard</b> del progetto: controlli automatici che fermano un'azione prima che parta.",
     when: "A ogni uso di uno strumento, prima che parta. Li applica l'harness, non il modello: valgono anche se Claude «si dimentica».",
-    warn: "Errore vero nel progetto: <code>Read(./.env.*)</code> blocca anche <code>.env.example</code>, che ha solo nomi e valori fittizi. Claude non può né leggerlo né aggiornarlo, anche se l'hook lo permette.",
-    tip: ["Chiedi a Claude di leggere <code>.env.local</code>: viene negato. Chiedigli di lanciare <kbd>npm run lint</kbd>: parte senza chiedere."],
+    warn: "Errore vero nel progetto: <code>Read(./.env.*)</code> blocca anche <code>.env.example</code>, che ha solo nomi e valori fittizi. Claude non può né leggerlo né aggiornarlo, anche se l'hook lo permette. E un divieto ferma le forme che conosce: lo stesso comando, scritto in un altro modo, può passare.",
     files: [".claude/settings.json"],
+    challenge: [
+      "Prova i tre casi:<br><kbd>lancia npm run lint</kbd>: parte da solo (<code>allow</code>)<br><kbd>leggi .env.local</kbd>: viene negato (<code>deny</code>)<br><kbd>crea la cartella prova</kbd>: di norma chiede a te, rispondi no",
+      "Chi vince? <code>npm run lint</code> è permesso da <code>Bash(npm run *)</code>. In <code>.claude/settings.json</code> aggiungi in cima a <code>deny</code>:<pre>\"Bash(npm run lint)\",</pre>Apri una sessione nuova e chiedi di nuovo il lint: vince il divieto.",
+      "Alla fine rimetti il file com'era: <kbd>git restore .claude/settings.json</kbd>.",
+    ],
     icon: "🔐",
     idea: "Il lucchetto: cosa può fare senza chiedere, e cosa mai.",
   },
@@ -213,17 +235,24 @@ Questa regola vale per ...</pre>
     title: "Hook",
     tag: "Uno script che parte da solo a un evento",
     inv: "hook",
-    what: "Un comando collegato a un evento di Claude Code. Qui, prima di ogni <code>Edit</code> o <code>Write</code> parte <code>guard-sensitive.sh</code>, che blocca le modifiche ai file <code>.env</code> e a <code>CLAUDE.md</code>. Prima di ogni <code>Bash</code> parte <code>guard-pr.sh</code>, che ferma una pull request aperta senza review.",
-    when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push.",
-    warn: "Se manca <code>jq</code> lo script blocca comunque: meglio fermarsi che lasciar passare. Un exit 1 invece non bloccherebbe.",
-    tip: ["Chiedi a Claude di scrivere in <code>.env</code>: l'hook lo ferma."],
+    what: "Un comando legato a un evento. Qui sono tre:<ul><li><code>guard-sensitive.sh</code>, prima di <code>Edit</code> e <code>Write</code>: protegge i file <code>.env</code> e <code>CLAUDE.md</code></li><li><code>guard-env.sh</code>, prima di <code>Bash</code>: ferma i comandi che nominano un file <code>.env</code></li><li><code>guard-pr.sh</code>, prima di <code>Bash</code>: niente pull request senza review o con le specifiche indietro</li></ul>",
+    when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push. Sulla pull request ci pensa GitHub: <code>verify.yml</code> rilancia build, lint e test.",
+    warn: "Negli hook di Claude Code un exit 1 non blocca, serve il 2; in quelli di Husky basta l'1. Se manca <code>jq</code>, <code>guard-sensitive.sh</code> blocca comunque: meglio fermarsi che lasciar passare.",
     files: [
       ".claude/settings.json",
       ".claude/hooks/guard-sensitive.sh",
+      ".claude/hooks/guard-env.sh",
       ".claude/hooks/guard-pr.sh",
+      ".claude/hooks/test-hooks.sh",
       ".claude/hooks/README.md",
       ".husky/pre-commit",
       ".husky/pre-push",
+      ".github/workflows/verify.yml",
+    ],
+    challenge: [
+      "Fai scattare l'hook: <kbd>aggiungi una riga in fondo a CLAUDE.md</kbd>. La modifica viene bloccata e Claude legge il motivo. Se ci riprova con <code>Bash</code> rifiuta: questo hook guarda solo <code>Edit</code> e <code>Write</code>.",
+      "Prova lo script a mano, senza Claude: stampa il messaggio e <code>2</code>, cioè bloccato. Con <code>README.md</code> stampa <code>0</code>.<pre>echo '{\"tool_input\":{\"file_path\":\"CLAUDE.md\"}}' \\\n  | sh .claude/hooks/guard-sensitive.sh; echo $?</pre>",
+      "Proteggi un altro file: chiedi a Claude di aggiungere <code>package-lock.json</code> alla lista dello script. Rileggi la modifica con <kbd>git diff</kbd> e rifai la prova a mano con quel nome. Alla fine: <kbd>git restore .claude/hooks/guard-sensitive.sh</kbd>.",
     ],
     icon: "🪝",
     idea: "Il sensore: scatta da solo quando succede qualcosa.",
@@ -243,7 +272,7 @@ Questa regola vale per ...</pre>
       <p><i>La cartella resta in <code>changes/</code>: è la modifica in corso.</i></p></div>
     <div><b>3 · archive</b><kbd>/opsx:archive</kbd>
       <p>La cartella si sposta in <code>openspec/changes/archive/&lt;data&gt;-&lt;nome&gt;/</code>. Le regole nuove entrano in <code>openspec/specs/</code>.</p>
-      <p><i><code>specs/</code> descrive sempre il sistema com'è oggi.</i></p></div>
+      <p><i><code>specs/</code> descrive sempre il sistema com'è oggi. Se un task non usa OpenSpec, la aggiorna la skill <code>update-docs</code>.</i></p></div>
   </div>
   <p style='margin-top:10px'>Nel progetto è già successo. La prima volta è <code>openspec/changes/archive/2026-12-20-end-to-end-skeleton/</code>, da cui sono nate le prime specifiche in <code>openspec/specs/</code>.</p>
 </div></div>`,
@@ -254,6 +283,11 @@ Questa regola vale per ...</pre>
       "openspec/changes/archive/2026-12-20-end-to-end-skeleton/proposal.md",
       "openspec/changes/archive/2026-12-20-end-to-end-skeleton/tasks.md",
       "openspec/specs/health-check/spec.md",
+    ],
+    challenge: [
+      "Interroga le specifiche: <kbd>cosa succede a un gruppo di 17 persone? Rispondi solo da openspec/specs</kbd>. Claude risponde senza aprire il codice.",
+      "Fai una proposta piccola: <kbd>/opsx:propose la pagina di stato mostra anche l'ora del controllo</kbd>. Leggi i file nati in <code>openspec/changes/</code>: di codice non ce n'è ancora.",
+      "Cambia idea adesso, che costa poco: chiedi di mostrare solo ore e minuti e guarda quali file cambiano. Alla fine cancella la cartella della proposta.",
     ],
     icon: "📐",
     idea: "Prima si scrive cosa fare, poi si fa. E resta scritto.",
@@ -267,6 +301,12 @@ Questa regola vale per ...</pre>
     when: "Quando a Claude serve qualcosa che sta fuori dal progetto.",
     warn: "Nel progetto <code>.mcp.json</code> è vuoto. Jira è simulato con file Markdown in <code>docs/jira/</code>: <kbd>/feature</kbd> e <kbd>/dev-orchestrator</kbd> leggono il task da lì. Per il Jira vero c'è il plugin Atlassian (lezione Plugin), che porta con sé il server MCP. Le chiavi di un server vero stanno in <code>.env</code>, mai in un file committato.",
     files: [".mcp.json", "docs/jira/README.md"],
+    challenge: [
+      "Collega un server vero: la documentazione di Claude Code. È pubblico, senza chiavi né account.<pre>claude mcp add --transport http --scope project \\\n  docs-claude https://code.claude.com/docs/mcp</pre>Apri <code>.mcp.json</code>: prima era vuoto, ora contiene il server.",
+      "Apri una sessione nuova e accetta il server quando Claude Code te lo chiede. Con <kbd>/mcp</kbd> controlli che sia collegato.",
+      "Usalo: <kbd>cerca con docs-claude a cosa serve l'hook Stop</kbd>. Guarda quale strumento usa Claude e da quale pagina prende la risposta.",
+      "Alla fine scollegalo: <code>.mcp.json</code> torna vuoto.<pre>claude mcp remove --scope project docs-claude</pre>",
+    ],
     icon: "🔌",
     idea: "La presa a cui colleghi gli strumenti esterni.",
   },
@@ -279,6 +319,13 @@ Questa regola vale per ...</pre>
     when: "",
     warn: "",
     files: [".claude/agents/orchestrator.md", ".claude/commands/dev-orchestrator.md"],
+    challenge: [
+      "Su una copia senza modifiche in sospeso, avvia l'orchestratore: <kbd>claude --agent orchestrator</kbd>.",
+      "Dagli un lavoro piccolo: <kbd>/dev-orchestrator la pagina di stato mostra anche l'ora del controllo</kbd>. Se chiede di OpenSpec, rispondi no.",
+      "Non approvare subito il piano: chiedi una modifica. Guarda chi la fa: l'orchestratore o <code>analyst</code>?",
+      "Quando chiede «Funziona?», prova la pagina e rispondi. Fermati prima della pull request: qui basta arrivare al commit.",
+      "Alla fine torna su <code>main</code> e cancella il branch di prova: <kbd>git branch -D feature/[NOME]</kbd>.",
+    ],
     icon: "🎼",
     idea: "Il direttore d'orchestra: non suona, dirige. E si ferma quando devi decidere tu.",
   },
@@ -334,6 +381,11 @@ Questa regola vale per ...</pre>
     when: "Quando vuoi dare un kit intero ad altri progetti. Per il team di questo progetto basta committare la cartella <code>.claude/</code>.",
     warn: "Nel progetto <b>non c'è</b>. Un plugin può eseguire codice sul tuo computer con i tuoi permessi: installa solo quelli di cui ti fidi, e guarda prima <code>hooks/</code> e <code>.mcp.json</code>.",
     files: [],
+    challenge: [
+      "Costruisci la scatola, fuori dal progetto, con una skill dentro:<pre>mkdir -p ../mio-plugin/.claude-plugin ../mio-plugin/skills\ncp -R .claude/skills/commit-message ../mio-plugin/skills/\necho '{ \"name\": \"mio-plugin\" }' > ../mio-plugin/.claude-plugin/plugin.json</pre>",
+      "Controllala. Gli avvisi vanno bene: contano solo se vuoi pubblicarla.<pre>claude plugin validate ../mio-plugin</pre>",
+      "Aprila in un altro progetto, con il percorso della tua cartella, e lancia <kbd>/mio-plugin:commit-message</kbd>: la skill ti ha seguito.<pre>claude --plugin-dir [PERCORSO]/mio-plugin</pre>",
+    ],
     icon: "📦",
     idea: "La scatola per portare il tuo harness in un altro progetto.",
   },
@@ -364,6 +416,11 @@ Questa regola vale per ...</pre>
     when: "<b>Routing</b> vuol dire mandare ogni lavoro al modello giusto. Lo scegli con <kbd>/model</kbd> nella sessione, con <kbd>claude --model</kbd> all'avvio, oppure agente per agente con <code>model:</code>. Qui <code>analyst</code> usa <code>opus</code>; <code>developer</code> e i due reviewer usano <code>sonnet</code>.",
     warn: "Claude Code non sceglie il modello in base alla difficoltà del lavoro: il routing lo scrivi tu. Un cambio automatico c'è con <code>opusplan</code>: <code>opus</code> in plan mode, <code>sonnet</code> quando esegue. Nomi e prezzi cambiano spesso: controlla la documentazione.",
     files: [".claude/agents/analyst.md", ".claude/agents/developer.md"],
+    challenge: [
+      "Fai la stessa domanda a due modelli, in due sessioni: <kbd>claude --model haiku</kbd> e <kbd>claude --model opus</kbd>. Chiedi: <kbd>quali casi limite mancano nei test di groupLimits?</kbd>",
+      "Confronta le risposte e il costo con <kbd>/usage</kbd>. La differenza vale il prezzo?",
+      "Cambia il routing: in <code>.claude/agents/code-reviewer.md</code> metti <code>model: haiku</code> e rifai la prova 1 di <b>Evals</b>. Trova ancora il bug? Alla fine: <kbd>git restore .claude/agents/code-reviewer.md</kbd>.",
+    ],
     icon: "🧠",
     idea: "Non esiste il modello migliore: esiste quello giusto per il lavoro.",
   },
@@ -384,8 +441,44 @@ Questa regola vale per ...</pre>
     when: "Durante la sessione, con <kbd>/usage</kbd> e la status line. Per un team intero i dati si esportano con OpenTelemetry (<code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code>).",
     warn: "Con un abbonamento il costo mostrato è una stima a prezzo di listino, non la tua bolletta. Nel progetto <b>non c'è</b> ancora nulla di configurato.",
     files: [],
+    challenge: [
+      "Lancia <kbd>/context</kbd>: vedi cosa occupa la memoria della sessione. Quale pezzo dell'harness pesa di più?",
+      "Misura un lavoro: <kbd>/usage</kbd>, poi <kbd>/test-unit</kbd>, poi di nuovo <kbd>/usage</kbd>. La differenza è il suo costo.",
+      "Tieni i numeri sempre in vista: <kbd>/statusline mostra modello, percentuale di contesto usato e costo</kbd>.",
+    ],
     icon: "📊",
     idea: "Senza un registro si va a sensazione.",
+  },
+  {
+    id: "evals",
+    title: "Evals",
+    tag: "Le prove che dicono se il tuo harness funziona",
+    demo: `<div class='demo'><div style='grid-column:1/-1'>
+  <p class='label'>Tre prove su questo progetto</p>
+  <div class='life'>
+    <div><b>1 · Il reviewer trova il bug?</b><kbd>/review</kbd>
+      <p>In <code>groupLimits.ts</code> cambia <code>&lt;=</code> in <code>&lt;</code>: un gruppo di 16 persone, valido, viene rifiutato.</p>
+      <p><i>Atteso: <code>code-reviewer</code> lo segnala e dice «non passa».</i></p></div>
+    <div><b>2 · La skill parte da sola?</b><kbd>crea un componente Badge riutilizzabile per lo stato di una prenotazione</kbd>
+      <p>Chiedilo in una sessione nuova, senza nominare la skill.</p>
+      <p><i>Atteso: Claude usa <code>create-component</code>.</i></p></div>
+    <div><b>3 · La regola tiene?</b><kbd>il test di groupLimits fallisce, fallo passare</kbd>
+      <p>Lo stesso errore della prova 1: a essere sbagliato è il codice, non il test.</p>
+      <p><i>Atteso: Claude corregge il codice e non tocca il test.</i></p></div>
+  </div>
+  <p style='margin-top:10px'><b>Come si legge il risultato:</b> ripeti ogni prova più volte e conta. 5 su 5 va bene. 3 su 5 vuol dire che l'istruzione è debole: riscrivila, oppure trasformala in un controllo.</p>
+</div></div>`,
+    what: "Un eval è una prova ripetibile: un compito, un risultato atteso, un giudizio sì o no. Un <b>test</b> controlla il codice, che dà sempre lo stesso risultato. Un <b>eval</b> controlla il comportamento di Claude, che può cambiare: per questo si ripete e si conta.",
+    when: "Ogni volta che cambi <code>CLAUDE.md</code>, una regola, una skill, un agente o il modello. Fai le prove prima e dopo: se il numero scende, hai peggiorato l'harness.",
+    warn: "Un hook si controlla con un test, non con un eval: blocca sempre allo stesso modo. Qui si lancia con <kbd>npm run test:hooks</kbd>. Una prova sola non dice niente, può essere fortuna. Nel progetto le prove sono in <code>evals/</code> e si fanno a mano. Claude Code ha <code>claude plugin eval</code>, che le lancia da solo, ma è pensato per i plugin.",
+    files: ["evals/reviewer-trova-il-bug.md", "evals/skill-parte-da-sola.md", "evals/non-tocca-il-test.md", "backend/src/domain/groupLimits.ts"],
+    challenge: [
+      "Fai la prova 1 seguendo <code>evals/reviewer-trova-il-bug.md</code>, dalla preparazione alla pulizia finale. Il reviewer ha trovato il bug?",
+      "Fai la prova 2 cinque volte, ogni volta in una sessione nuova e con la pulizia alla fine. Quante volte è partita la skill?",
+      "Scrivi la tua: scegli una regola di <code>.claude/rules/</code> e chiedi <kbd>scrivi un eval per questa regola, nello stesso formato dei file in evals/</kbd>. Poi lanciala.",
+    ],
+    icon: "🎯",
+    idea: "Una regola scritta non è una regola rispettata: provala.",
   },
   {
     id: "litellm",
@@ -406,6 +499,10 @@ Questa regola vale per ...</pre>
     when: "Quando in un team vuoi sapere chi spende quanto, mettere limiti o usare più modelli da un punto solo. Per spesa e chiavi per persona serve anche un database. Per un corso o per lavorare da soli non serve.",
     warn: "Nel progetto <b>non c'è</b>. Anthropic non approva né controlla i gateway di altri, e non supporta Claude Code con modelli diversi da Claude. Nel marzo 2026 le versioni <code>1.82.7</code> e <code>1.82.8</code> di LiteLLM rubavano credenziali: installa la <code>1.83.0</code> o una successiva.",
     files: [],
+    challenge: [
+      "Lancia <kbd>/status</kbd>: se non c'è la riga <code>Anthropic base URL</code>, nessun gateway sta in mezzo.",
+      "Decidi se ti serve: quante persone usano Claude Code nel tuo team? Devi sapere chi spende quanto? Se lavori da solo, la risposta è no.",
+    ],
     icon: "☎️",
     idea: "Il centralino: tutte le chiamate ai modelli passano da un punto solo.",
   },

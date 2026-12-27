@@ -345,6 +345,7 @@ const GROUPS = [
   { t: "Controlli", g: "ctl", ids: ["permessi", "hook"] },
   { t: "Tutto insieme", ids: ["deliver"] },
   { t: "Monitoraggio", g: "ext", ids: ["monitoraggio"] },
+  { t: "Evals", g: "ext", ids: ["evals"] },
   { t: "Per andare oltre", ids: ["plugin", "modelli", "litellm"] },
 ];
 const L = GROUPS.flatMap((g) => g.ids).map((id) => D.lessons.find((l) => l.id === id));
@@ -434,7 +435,7 @@ const CARDS = {
   proposta: (os) => ({ title: os ? "\u270B Approvi la proposta?" : "\u270B Approvi il piano?", text: "Senza il tuo sì non si scrive codice.",
     yes: "sì \u2192 si passa allo sviluppo", no: "no \u2192 si torna ad analyst",
     back: { phase: 1, part: "a-go" }, said: "si torna all'agente <code>analyst</code>, che rifà l'analisi." }),
-  verify: () => ({ title: "/verify: passa tutto?", text: "build, lint, test:unit, test:e2e e test:coverage",
+  verify: () => ({ title: "/verify: passa tutto?", text: "build, lint, test:hooks, test:unit, test:e2e e test:coverage",
     yes: "sì \u2192 si va avanti", no: "no \u2192 si torna a developer",
     back: { phase: 2, part: "d-go" }, said: "si torna all'agente <code>developer</code>, che corregge." }),
   review: () => ({ title: "I due verdetti sono positivi?", text: "Basta un problema per non passare.",
@@ -454,38 +455,38 @@ const CARDS = {
 const flow = (os) => [
   { name: "Prepara", who: "da solo",
     parts: [
-      { k: "pull", action: "git checkout main \u00B7 git pull", note: "parte dal codice aggiornato" },
+      { k: "pull", action: "main \u00B7 git pull --ff-only", note: "parte dal codice aggiornato" },
       { k: "task", action: "docs/jira/", note: "legge il task" },
-      { k: "branch", action: "git checkout -b [NOMEBRANCH]", note: "crea il branch" },
+      { k: "branch", action: "feature/&lt;TASK-ID&gt;-&lt;nome&gt;", note: "crea il branch" },
     ],
     steps: [
-      { on: [], solo: true, text: "Parte <kbd>/dev-orchestrator</kbd> con il task: l'orchestratore dirige il lavoro." },
-      { on: ["pull"], solo: true, text: "Da solo: torna su <code>main</code> e aggiorna il codice con <kbd>git pull</kbd>." },
+      { on: [], solo: true, text: "Avvii l'orchestratore con <kbd>claude --agent orchestrator</kbd>, poi lanci <kbd>/dev-orchestrator</kbd> con il task." },
+      { on: ["pull"], solo: true, text: "Da solo: torna su <code>main</code> e aggiorna il codice con <kbd>git pull --ff-only</kbd>. Se ci sono modifiche in sospeso, si ferma." },
       { on: ["task"], solo: true, text: "Da solo: legge il task in <code>docs/jira/</code>, che qui simula Jira." },
-      { on: ["branch"], solo: true, text: "Da solo: crea il branch con <kbd>git checkout -b [NOMEBRANCH]</kbd> e segna il task «In corso»." },
+      { on: ["branch"], solo: true, text: "Da solo: crea il branch <kbd>feature/&lt;TASK-ID&gt;-&lt;nome&gt;</kbd> e segna il task «In corso»." },
     ] },
   { name: "Analizza", who: "con analyst",
     parts: [
-      { k: "si", choice: true, label: "sì", note: '<tspan class="mono">/opsx:propose</tspan> scrive 4 file in openspec/', y: 60 },
+      { k: "si", choice: true, label: "sì", note: '<tspan class="mono">openspec-propose</tspan> scrive 4 file in openspec/', y: 60 },
       { k: "no", choice: false, label: "no", note: "nessun comando: un piano in chat", y: 122 },
-      { k: "a", agent: "analyst", uses: os ? "/opsx:propose" : "", gets: "il task", gives: os ? "la proposta" : "un piano", y: 240 },
+      { k: "a", agent: "analyst", uses: os ? "openspec-propose" : "", gets: "il task", gives: os ? "la proposta" : "un piano", y: 240 },
     ],
     steps: [
       { on: ["si", "no"], ask: true, text: "\u270B Chiede a te: vuoi usare OpenSpec per questo task? Rispondi con un clic su sì o no." },
       { on: ["a-go", "a"], text: "Passa il task all'agente <code>analyst</code>, che usa un modello più alto rispetto agli altri agenti." },
-      { on: ["a", "a-ret"], text: os ? "L'agente <code>analyst</code> usa <kbd>/opsx:propose</kbd> e restituisce la proposta: 4 file in <code>openspec/</code>." : "L'agente <code>analyst</code> restituisce un piano in chat, senza scrivere file." },
+      { on: ["a", "a-ret"], text: os ? "L'agente <code>analyst</code> usa la skill <code>openspec-propose</code> e restituisce la proposta: 4 file in <code>openspec/</code>." : "L'agente <code>analyst</code> restituisce un piano in chat, senza scrivere file." },
       { on: ["card-proposta"], card: "proposta", text: "\u270B Ti mostra " + (os ? "la proposta" : "il piano") + " e aspetta la tua approvazione." },
     ] },
   { name: "Sviluppa", who: "con developer",
     parts: [
-      { k: "d", agent: "developer", uses: os ? "/opsx:apply" : "", gets: os ? "la proposta approvata" : "il piano approvato", gives: "codice e test" },
-      { k: "verify", action: "/verify", lines: ["build \u00B7 lint \u00B7 test:unit", "test:e2e \u00B7 test:coverage"] },
+      { k: "d", agent: "developer", uses: os ? "openspec-apply-change" : "", gets: os ? "la proposta approvata" : "il piano approvato", gives: "codice e test" },
+      { k: "verify", action: "/verify", lines: ["build \u00B7 lint \u00B7 test:hooks", "test:unit \u00B7 test:e2e \u00B7 test:coverage"] },
     ],
     steps: [
-      { on: ["d-go", "d"], text: "Passa " + (os ? "la proposta approvata" : "il piano approvato") + " all'agente <code>developer</code>" + (os ? ", che la sviluppa con <kbd>/opsx:apply</kbd>." : ".") },
-      { on: ["d"], text: "L'agente <code>developer</code> lavora da solo: conosce le regole del progetto e ha le skill per i lavori che si ripetono." },
+      { on: ["d-go", "d"], text: "Passa " + (os ? "la proposta approvata" : "il piano approvato") + " all'agente <code>developer</code>" + (os ? ", che la sviluppa con la skill <code>openspec-apply-change</code>." : ".") },
+      { on: ["d"], text: "L'agente <code>developer</code> lavora da solo: per la logica scrive prima il test (TDD), e se cambia l'interfaccia o un flusso utente aggiunge un test e2e." },
       { on: ["d", "d-ret"], text: "L'agente <code>developer</code> restituisce il codice e i test." },
-      { on: ["verify"], solo: true, text: "Da solo: lancia il comando <kbd>/verify</kbd>, che esegue build, lint, test:unit, test:e2e e test:coverage." },
+      { on: ["verify"], solo: true, text: "Da solo: lancia il comando <kbd>/verify</kbd>, che esegue build, lint, test:hooks, test:unit, test:e2e e test:coverage." },
       { on: ["card-verify"], card: "verify", solo: true, text: "Guarda il risultato di <kbd>/verify</kbd>: se qualcosa fallisce, si torna indietro." },
     ] },
   { name: "Review", who: "con i reviewer",
@@ -495,7 +496,7 @@ const flow = (os) => [
       { k: "fix", agent: "developer", bad: true, gets: "se non passa: i problemi", gives: "le correzioni" },
     ],
     steps: [
-      { on: ["c-go", "c"], text: "I due reviewer partono insieme; qui li vediamo uno alla volta. Passa all'agente <code>code-reviewer</code> le modifiche, il task e " + (os ? "la proposta" : "il piano") + ". L'agente controlla tre cose: i bug, i criteri di accettazione del task uno per uno e le regole del progetto." },
+      { on: ["c-go", "c"], text: "I due reviewer partono insieme; qui li vediamo uno alla volta. Passa all'agente <code>code-reviewer</code> le modifiche, il task e " + (os ? "la proposta" : "il piano") + ". L'agente controlla quattro cose: i bug, i criteri di accettazione uno per uno, le regole del progetto e i test modificati, cancellati, saltati o indeboliti." },
       { on: ["c", "c-ret"], text: "L'agente <code>code-reviewer</code> restituisce il verdetto: passa o non passa, con i problemi e i criteri non rispettati, con file e riga." },
       { on: ["s-go", "s"], text: "Passa le stesse informazioni all'agente <code>security-reviewer</code>, che controlla la sicurezza con la lista OWASP Top 10 e le librerie con <kbd>npm audit</kbd>." },
       { on: ["s", "s-ret"], text: "L'agente <code>security-reviewer</code> restituisce il verdetto: passa o non passa, con i problemi per gravità." },
@@ -505,18 +506,18 @@ const flow = (os) => [
     ] },
   { name: "Consegna", who: "da solo",
     parts: [
-      { k: "docs", action: os ? "update-docs \u00B7 /opsx:archive" : "update-docs", note: os ? "aggiorna la documentazione, archivia la proposta" : "aggiorna la documentazione" },
+      { k: "docs", action: os ? "update-docs \u00B7 /opsx:archive" : "update-docs", note: os ? "aggiorna la documentazione, archivia la proposta" : "aggiorna documentazione e specifiche" },
       { k: "commit", action: "/commit", note: "crea il commit" },
       { k: "pr", action: "/create-pr", note: "push e pull request" },
     ],
     steps: [
       { on: [], solo: true, text: "Da solo: controlla i criteri di accettazione e la definition of done uno per uno, con una prova per ognuno. Se manca qualcosa, chiede a te." },
-      { on: ["docs"], solo: true, text: "Da solo: segna il task «Fatto»; se è cambiato un comportamento o l'installazione, usa la skill <code>update-docs</code>" + (os ? " e archivia la proposta con <kbd>/opsx:archive</kbd>." : ".") },
+      { on: ["docs"], solo: true, text: "Da solo: segna il task «Fatto»; se è cambiato un comportamento o l'installazione, usa la skill <code>update-docs</code>" + (os ? " e archivia la proposta con <kbd>/opsx:archive</kbd>, che aggiorna le specifiche." : ", che aggiorna anche le specifiche in <code>openspec/specs/</code>.") },
       { on: ["commit"], solo: true, text: "Lancia il comando <kbd>/commit</kbd>: prepara il messaggio." },
       { on: ["commit", "card-commit"], card: "commit", text: "\u270B Ti propone il messaggio e aspetta la tua conferma." },
-      { on: ["pr"], solo: true, text: "Lancia il comando <kbd>/create-pr</kbd>: prepara titolo e testo." },
+      { on: ["pr"], solo: true, text: "Lancia il comando <kbd>/create-pr</kbd>: prepara titolo e testo, con il template del progetto." },
       { on: ["pr", "card-pr"], card: "pr", text: "\u270B Ti mostra la bozza e aspetta la tua conferma." },
-      { on: [], text: "\u2713 Pull request aperta. Chi è l'orchestratore e quali passi fa sono scritti in due file: eccoli qui sotto." },
+      { on: [], text: "\u2713 Pull request aperta. L'orchestratore si ferma qui: il merge lo fai sempre tu. Chi è l'orchestratore e quali passi fa sono scritti in due file: eccoli qui sotto." },
     ] },
 ];
 let openspec, PHASES, STEPS;
@@ -788,7 +789,7 @@ function deck() {
 
   add(-1, '<p class="kick">Da ricordare</p><h3>Tre domande che tornano sempre</h3><div class="c3 recap">' +
     "<div><span>🔐</span><b>Istruzione o lucchetto?</b><code>CLAUDE.md</code>, rules e skill sono istruzioni: Claude le segue. Permessi e hook sono lucchetti: valgono anche se se ne dimentica.</div>" +
-    "<div><span>🤖</span><b>Agente, skill o comando?</b>Serve una mente a parte? Agente. Parte solo quando lo dici tu? Comando. Può partire anche da solo? Skill.</div>" +
+    "<div><span>🤖</span><b>Agente, skill o comando?</b>Serve una mente a parte? Agente. Di solito la lanci tu? Comando. Deve partire da sola quando serve? Skill.</div>" +
     "<div><span>\u270B</span><b>Chi decide?</b>L'orchestratore lavora da solo, ma si ferma e aspetta il tuo sì: proposta, prova, commit, pull request.</div></div>");
   add(-1, '<div class="ico">🚀</div><div><p class="kick">E adesso</p><h2>Tocca a te</h2><p class="tag">Il progetto finale</p><p class="idea">Scegli un problema vero e costruisci il tuo harness, un pezzo alla volta.</p></div>', "dark open");
   return out;
