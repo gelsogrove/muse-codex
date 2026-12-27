@@ -24,7 +24,7 @@ Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione
 - Rifiutare le modifiche al calendario (TASK-EPIC03-TASK02) che lascerebbero fuori una prenotazione, con la nota del disegno «Un giorno che ha prenotazioni non si può chiudere.».
 
 **Criteri di accettazione**
-- In uno slot senza guide libere, o con il limite di visite contemporanee raggiunto, non si può prenotare una guida: resta prenotabile senza guida.
+- In uno slot senza guide libere, o con il limite di visite contemporanee raggiunto, non si può prenotare una guida: resta prenotabile senza guida, finché ci sono posti (TASK-EPIC02-TASK08).
 - Senza un limite di visite contemporanee impostato contano solo le guide libere.
 - Una prenotazione nuova usa i prezzi e i limiti salvati in quel momento dall'amministratore. Se il totale è cambiato rispetto a quello mostrato, il visitatore vede quello nuovo e deve confermare di nuovo.
 - Se l'amministratore abbassa il limite di visite contemporanee, le prenotazioni già fatte restano.

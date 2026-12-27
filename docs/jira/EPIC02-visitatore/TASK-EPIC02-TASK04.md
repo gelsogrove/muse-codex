@@ -21,4 +21,4 @@ Il server dà a ogni prenotazione un codice casuale, che si può anche scrivere 
 - La stessa richiesta inviata due volte restituisce lo stesso codice.
 - Il riepilogo mostra codice, data, orario, totale e, se c'è, il nome della guida.
 - Dal riepilogo il visitatore può scaricare il QR code in PDF.
-- Il riepilogo ricorda di scaricare il QR code. I telefoni e l'email del museo sono nel PDF, non nella pagina.
+- Il riepilogo ricorda di scaricare il QR code. I telefoni e l'email del museo sono nel PDF, non nella pagina. Unica eccezione: se la prenotazione risultava già fatta e le modifiche successive non sono comprese, la pagina li mostra.

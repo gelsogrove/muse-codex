@@ -10,7 +10,7 @@ L'amministratore gestisce dal computer calendario, prenotazioni, guide, prezzi e
 
 L'operatore all'ingresso scansiona il QR code con il telefono e registra l'ingresso.
 
-La guida è facoltativa. Nessuna prenotazione con la guida supera la disponibilità delle guide: una guida conduce un solo gruppo per slot.
+La guida è facoltativa. Nessuna prenotazione con la guida supera la disponibilità delle guide: una guida conduce un solo gruppo per slot. Nessuno slot supera la capienza, cioè il numero massimo di persone che possono entrare alla stessa ora.
 
 ## Cosa resta fuori
 

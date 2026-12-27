@@ -19,7 +19,7 @@ Questa regola si applica ai file dentro `docs/`. La documentazione deve essere s
 
 ## 2. PRD
 
-- Il PRD è un indice: `prd/prd.md` contiene solo la sintesi e i link alle sezioni.
+- Il PRD è un indice: `prd/prd.md` contiene solo la sintesi, i link alle sezioni e le cose ancora da analizzare.
 - Il PRD descrive in prosa ciò che l'utente ha richiesto e deciso.
 - Non aggiungere requisiti, criteri o dettagli tecnici che l'utente non ha richiesto.
 - Se manca un'informazione, non inventarla: chiedere chiarimenti all'utente in chat.

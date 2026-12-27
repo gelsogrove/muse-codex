@@ -7,7 +7,7 @@ Prima di scrivere codice per: $ARGUMENTS
 
 1. Se l'argomento è l'ID di un task, cercalo in `docs/jira/` e leggi descrizione, sotto-task e criteri di accettazione. Se non c'è, leggilo con lo strumento Atlassian se è collegato; altrimenti dillo e chiedi all'utente di incollarlo.
 2. Se l'argomento è un testo libero, usalo così com'è.
-3. Leggi `docs/prd/ruoli.md`, `docs/prd/flussi.md`, `docs/prd/glossario.md` e `docs/prd/requisiti.md`.
+3. Leggi `docs/prd/ruoli.md`, `docs/prd/flussi.md`, `docs/prd/glossario.md`, `docs/prd/requisiti.md`, `docs/prd/obiettivi.md` (cosa resta fuori) e le «Cose ancora da analizzare» in `docs/prd/prd.md`.
 4. Individua le regole, i termini e i flussi che la funzionalità tocca.
 5. Segnala ciò che non è chiaro, nel task o nel PRD, senza inventarlo: chiedi all'utente.
 6. Proponi un piano: file da creare o modificare, test da scrivere, agenti da avviare alla fine.

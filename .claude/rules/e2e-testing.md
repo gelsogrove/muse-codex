@@ -43,7 +43,7 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 ## 5. Dati di test
 
 - `npm run test:e2e` avvia un ambiente separato (`e2e/environment.ts`), con un database vuoto ricreato a ogni lancio: i dati di sviluppo non si toccano. Ogni test crea i dati che gli servono con le fixture di `e2e/fixtures.ts`.
-- Il database di test deve essere riportato a uno stato noto prima della suite, utilizzando dati seed fittizi.
+- Lo stato noto da cui parte la suite è il database vuoto: niente dati seed.
 - Nessun dato reale di visitatori, nemmeno durante le prove.
 - Le credenziali devono arrivare da variabili d'ambiente o da un sistema sicuro di gestione dei segreti.
 - Non inserire password, token o dati sensibili direttamente negli spec.
@@ -59,7 +59,7 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 
 ## 7. Esecuzione e diagnosi
 
-- In caso di fallimento, conservare trace, screenshot e video secondo la configurazione Playwright.
+- In caso di fallimento restano trace e screenshot, come da `playwright.config.ts`. Ogni spec che usa l'accesso dell'amministratore, dal modulo o dall'API, deve spegnere la trace: conterrebbe la password e il cookie di sessione.
 - Utilizzare la trace per identificare la causa del problema.
 - Un test intermittente (flaky) deve essere analizzato e corretto, non semplicemente rilanciato fino a quando passa.
 - Non utilizzare retry per nascondere problemi di affidabilità.

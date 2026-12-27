@@ -30,4 +30,4 @@
 - Chi gestisce il dominio imposta SPF, DKIM e DMARC, altrimenti le email finiscono nella posta indesiderata.
 
 **Fuori da questo task**
-- L'email quando l'amministratore modifica o cancella una prenotazione: si decide in TASK-EPIC03-TASK04.
+- L'email quando l'amministratore modifica o cancella una prenotazione: gli avvisi automatici sono fuori ambito ([EPIC03](../EPIC03-amministratore/EPIC.md)). È il museo a contattare il visitatore.

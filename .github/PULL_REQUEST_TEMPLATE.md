@@ -29,7 +29,8 @@
 - [ ] `npm run test:unit` passa
 - [ ] `npm run test:coverage` passa: almeno 80% su `frontend/` e `backend/`
 - [ ] `npm run test:e2e` passa
-- [ ] Documentazione in `docs/` aggiornata (endpoint nuovi o modificati, scelte non ovvie)
+- [ ] `docs/`, `README.md` e `openspec/specs/` aggiornati, se cambia un comportamento
+- [ ] Swagger aggiornato, se cambiano le API
 - [ ] Verdetto di `code-reviewer`: «passa»
 - [ ] Verdetto di `security-reviewer`: «passa»
 - [ ] Nessun dato reale di visitatori nei test e nei seed
