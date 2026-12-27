@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run lint
+      # The hooks of Claude Code still block what they must.
+      - run: npm run test:hooks
       # Runs every unit test too.
       - run: npm run test:coverage
       - run: npx playwright install --with-deps chromium

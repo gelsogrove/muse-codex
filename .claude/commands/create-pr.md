@@ -12,3 +12,5 @@ Prepara una pull request con le modifiche del branch corrente.
 5. Solo dopo la conferma: `git push -u origin <branch>`, poi `gh pr create --base main --head <branch>` con il testo approvato: senza `--head` l'hook la blocca. Se l'hook pre-push blocca il push, segnalalo. Non usare mai `--no-verify`.
 
 Termina il testo della PR con la riga di attribuzione di Claude.
+
+Fermati alla pull request aperta: il merge lo fa sempre l'utente. Non unirla e non attivare l'auto-merge, nemmeno se i controlli sono verdi.

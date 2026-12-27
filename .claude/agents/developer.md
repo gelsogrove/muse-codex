@@ -17,4 +17,6 @@ Per un endpoint nuovo usa la skill `create-endpoint`, per un componente nuovo la
 
 Se il prompt contiene problemi trovati dai reviewer, da `/verify` o dalla prova manuale, correggi solo quelli, con gli stessi criteri, e rilancia test e lint.
 
+I file temporanei stanno nella cartella temporanea della sessione, come dice `CLAUDE.md`. Alla fine cancella quelli che hai creato tu, uno per uno: mai tutto il contenuto di una cartella.
+
 Chiudi con un riepilogo: task completati, file toccati, risultato vero di test e lint, e ciò che è rimasto aperto.

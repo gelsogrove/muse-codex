@@ -31,6 +31,6 @@ Segui questi passi in ordine. Le regole complete sono in `.claude/rules/e2e-test
 
 ## 5. Esegui
 
-- Lancia `npm run test:e2e`: il test gira su desktop e su mobile, tranne gli spec `admin-*`.
+- Lancia `npm run test:e2e`: il test gira su desktop e su mobile. Fanno eccezione gli spec `admin-*`, solo su desktop, e `narrow-screen.spec.ts`, solo su mobile: le eccezioni sono in `playwright.config.ts`.
 - Se fallisce, cerca la causa nella trace. Non rilanciarlo finché passa e non indebolirlo per farlo passare.
 - Riporta il risultato vero. Se l'ambiente non parte, è un problema da segnalare, mai un successo.

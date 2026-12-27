@@ -26,6 +26,7 @@
 
 - [ ] `npm run build` passa
 - [ ] `npm run lint` passa
+- [ ] `npm run test:hooks` passa
 - [ ] `npm run test:unit` passa
 - [ ] `npm run test:coverage` passa: almeno 80% su `frontend/` e `backend/`
 - [ ] `npm run test:e2e` passa

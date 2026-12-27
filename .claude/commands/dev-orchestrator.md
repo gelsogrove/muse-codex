@@ -34,4 +34,4 @@ Esegui i passi in ordine. Dopo ognuno dichiara lo stato: `FATTO`, `BLOCCATO` (co
 
 9. **Commit.** Lancia `/commit`.
 
-10. **Pull request.** Lancia `/create-pr`. **Non fare mai push senza la mia conferma.**
+10. **Pull request.** Lancia `/create-pr`. **Non fare mai push senza la mia conferma.** Il merge lo faccio sempre io: non unire la pull request e non attivare l'auto-merge.
