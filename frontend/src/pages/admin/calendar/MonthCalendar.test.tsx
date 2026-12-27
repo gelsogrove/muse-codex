@@ -50,6 +50,12 @@ describe('MonthCalendar', () => {
     expect(onStep.mock.calls).toEqual([[-1], [1]]);
   });
 
+  it('says that a booked day cannot be closed', () => {
+    open();
+
+    expect(screen.getByText(/Un giorno che ha prenotazioni non si può chiudere\./)).toBeInTheDocument();
+  });
+
   it('says that the month is loading', () => {
     open({ days: null });
 

@@ -31,7 +31,9 @@ export function MonthCalendar({ month, days, error, onStep, onToggle }: MonthCal
           ›
         </button>
       </div>
-      <p className={styles.hint}>Tocca un giorno per aprirlo o chiuderlo. Barrato: chiuso.</p>
+      <p className={styles.hint}>
+        Tocca un giorno per aprirlo o chiuderlo. Barrato: chiuso. Un giorno che ha prenotazioni non si può chiudere.
+      </p>
       {error && (
         <p className={shared.alert} role="alert">
           {error}

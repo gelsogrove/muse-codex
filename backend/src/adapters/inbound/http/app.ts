@@ -6,6 +6,7 @@ import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from 
 import {
   BookingCancelled,
   BookingNotFound,
+  DaysWithBookings,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
   NotEnoughSeats,
@@ -62,9 +63,10 @@ const DOMAIN_ERRORS = [
   { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
   { type: VisitAlreadyStarted, status: 409, code: 'VISIT_ALREADY_STARTED' },
   { type: BookingCancelled, status: 409, code: 'BOOKING_CANCELLED' },
+  { type: DaysWithBookings, status: 409, code: 'DAYS_WITH_BOOKINGS' },
 ];
 
-/** Logs the reason on the server; the client only gets a stable code. */
+/** Logs the reason on the server; the client only gets a stable code, with the details of the errors that have them. */
 const handleError: ErrorRequestHandler = (error, _request, response, next) => {
   if (response.headersSent) {
     next(error);
@@ -81,7 +83,8 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
     console.error('Request failed:', error.message || error.code);
   }
   // The type may already be set by the static file that failed.
-  response.status(status).type('json').json({ code });
+  // Only the errors of the domain can add details.
+  response.status(status).type('json').json({ code, ...(known && error.details) });
 };
 
 export function createApp(dependencies: AppDependencies) {

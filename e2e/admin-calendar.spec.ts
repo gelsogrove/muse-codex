@@ -1,7 +1,7 @@
 import { mkdirSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, signIn, test as base } from './fixtures';
+import { adminHeaders, expect, signIn, test as base } from './fixtures';
 
 /** The screen appears once the configuration has been read. */
 async function waitForScreen(page: Page) {
@@ -143,4 +143,38 @@ test('a refused configuration shows why and leaves the previous one', async ({ p
   await page.reload();
   await editSummer();
   await expect(morningEnd).toHaveValue(previous);
+});
+
+test('the opening hours and one day saved together are both kept', async ({ exclusivePage: page, request, admin }, testInfo) => {
+  const headers = await adminHeaders(request, admin);
+  // Four months ahead: nobody books that Wednesday.
+  const target = wednesday(4, testInfo.repeatEachIndex);
+  const today = new Date();
+  const year = new Date(today.getFullYear(), today.getMonth() + target.monthsAhead, 1).getFullYear();
+  const month = `${year}-${target.month}`;
+  const day = `${month}-${target.day}`;
+  const previous = await (await request.get('/api/admin/calendar', { headers })).json();
+  // The summer closes half an hour earlier: every visit still fits in it.
+  const changed = {
+    ...previous,
+    periods: previous.periods.map((period: { name: string; afternoon: { from: string } }) =>
+      period.name === 'Estate' ? { ...period, afternoon: { from: period.afternoon.from, to: '19:30' } } : period,
+    ),
+  };
+
+  const answers = await Promise.all([
+    request.put('/api/admin/calendar', { headers, data: changed }),
+    request.put(`/api/admin/calendar/days/${day}`, { headers, data: { open: false } }),
+  ]);
+
+  expect(answers.map((answer) => answer.status())).toEqual([204, 204]);
+  expect(await (await request.get('/api/admin/calendar', { headers })).json()).toEqual(changed);
+  const days = await (await request.get(`/api/admin/calendar/days?month=${month}`, { headers })).json();
+  expect(days).toContainEqual({ day, slots: [] });
+  await page.reload();
+  await expect(await showDay(page, target)).toHaveAccessibleName(`${target.name}, chiuso`);
+
+  // Put back as they were.
+  await request.put('/api/admin/calendar', { headers, data: previous });
+  await request.put(`/api/admin/calendar/days/${day}`, { headers, data: { open: true } });
 });

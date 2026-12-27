@@ -55,6 +55,11 @@ export function longDay(day: string): string {
   return fullDay.format(new Date(day));
 }
 
+/** Days in full, one after the other. */
+export function listedDays(days: string[]): string {
+  return days.map(longDay).join(', ');
+}
+
 function isYearlyDate(date: string): boolean {
   return /^\d{2}-\d{2}$/.test(date);
 }

@@ -8,7 +8,7 @@ import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
 // Never used by these tests.
-const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn(), findIdByRequestId: jest.fn() }, inTransaction: jest.fn() };
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn().mockResolvedValue([]), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn(), findIdByRequestId: jest.fn() } };
 
 let log: jest.SpyInstance;
 
@@ -48,7 +48,7 @@ function setup(role: Role = 'admin') {
   };
   const guideStore: GuideStore = { findAll: jest.fn(), create: jest.fn(), update: jest.fn(), setActive: jest.fn() };
   const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore: store, guideStore, pricesAndLimitsStore, ...bookingDependencies });
+  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore: store, guideStore, pricesAndLimitsStore, ...bookingDependencies, inTransaction: <T>(work: (stores: never) => Promise<T>) => work({ bookings: bookingDependencies.bookingStore, calendar: store } as never) });
   return { app, store };
 }
 
@@ -290,9 +290,9 @@ describe('the calendar is reserved to the administrator', () => {
 describe('calendar documentation', () => {
   it.each([
     ['/admin/calendar', 'get', ['200', '401', '403', '500']],
-    ['/admin/calendar', 'put', ['204', '400', '401', '403', '413', '415', '500']],
+    ['/admin/calendar', 'put', ['204', '400', '401', '403', '409', '413', '415', '500']],
     ['/admin/calendar/days', 'get', ['200', '400', '401', '403', '500']],
-    ['/admin/calendar/days/{day}', 'put', ['204', '400', '401', '403', '413', '415', '500']],
+    ['/admin/calendar/days/{day}', 'put', ['204', '400', '401', '403', '409', '413', '415', '500']],
   ] as const)('describes %s %s with all its answers', (path, method, codes) => {
     const operations: Record<string, { responses: object }> = openApiDocument.paths[path];
 

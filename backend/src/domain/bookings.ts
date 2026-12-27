@@ -39,6 +39,16 @@ export class GroupSizeOutOfLimits extends Error {}
 export class NotEnoughSeats extends Error {}
 export class VisitAlreadyStarted extends Error {}
 export class BookingCancelled extends Error {}
+/** A change of the calendar would leave booked visits out: the days of those visits. */
+export class DaysWithBookings extends Error {
+  /** Told to the client with the code of the error. */
+  readonly details: { days: string[] };
+
+  constructor(days: string[]) {
+    super();
+    this.details = { days };
+  }
+}
 
 /** The starts of the visits of a day that have not begun; none if the museum is closed. */
 export function startsStillToCome(
@@ -48,6 +58,23 @@ export function startsStillToCome(
   open?: boolean,
 ): string[] {
   return slotsOn(day, settings, open).filter((start) => day !== now.day || !hasStarted({ day, start }, now));
+}
+
+/** What tells the visits of the days: the settings and the days opened or closed by hand. */
+export interface OfferedCalendar {
+  settings: CalendarSettings;
+  chosen: ReadonlyMap<string, boolean>;
+}
+
+/**
+ * The days, in order, of the visits offered before a change of the calendar and not after it: a visit that was
+ * not offered before either does not count.
+ */
+export function daysLeftOut(visits: Slot[], before: OfferedCalendar, after: OfferedCalendar): string[] {
+  const offers = ({ settings, chosen }: OfferedCalendar, { day, start }: Slot) =>
+    slotsOn(day, settings, chosen.get(day)).includes(start);
+  const left = visits.filter((visit) => offers(before, visit) && !offers(after, visit));
+  return [...new Set(left.map(({ day }) => day))].sort();
 }
 
 /** A visit that starts in this very minute has begun. */

@@ -109,6 +109,26 @@ describe('setCalendarDayOpen', () => {
   });
 });
 
+describe('refusals because of the bookings', () => {
+  const days = ['2027-01-12', '2027-01-14'];
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['saveCalendarSettings', () => saveCalendarSettings(settings)],
+    ['setCalendarDayOpen', () => setCalendarDayOpen('2027-01-12', false)],
+  ])('tells %s which days are booked', async (_name, call) => {
+    respondWith(409, { code: 'DAYS_WITH_BOOKINGS', days });
+
+    await expect(call()).resolves.toEqual({ status: 'booked', days });
+  });
+
+  it('is unavailable when the days are missing', async () => {
+    respondWith(409, { code: 'DAYS_WITH_BOOKINGS' });
+
+    await expect(saveCalendarSettings(settings)).resolves.toBe('unavailable');
+    await expect(setCalendarDayOpen('2027-01-12', false)).resolves.toBe('unavailable');
+  });
+});
+
 describe('common outcomes', () => {
   it.each([401, 403])('tells that the session is over on status %i', async (status) => {
     respondWith(status);

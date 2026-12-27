@@ -494,6 +494,55 @@ describe('CalendarPage closures', () => {
   });
 });
 
+describe('CalendarPage bookings', () => {
+  const booked = { status: 'booked' as const, days: ['2027-01-12', '2027-01-14'] };
+  const REFUSED =
+    'Non è stato salvato niente. Resterebbero fuori le prenotazioni di questi giorni: ' +
+    'martedì 12 gennaio 2027, giovedì 14 gennaio 2027. Prima spostale o cancellale in «Prenotazioni».';
+
+  it('says that a booked day was not closed, keeping it open with the focus', async () => {
+    dayMock.mockResolvedValue({ status: 'booked', days: ['2027-01-15'] });
+    await openScreen();
+
+    await userEvent.click(await day());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Venerdì 15 gennaio 2027 non è stato chiuso: ha prenotazioni. Prima spostale o cancellale in «Prenotazioni».',
+    );
+    expect(button('venerdì 15 gennaio 2027, aperto')).toHaveFocus();
+    expect(daysMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('lists the booked days of a refused «Salva» and keeps the values', async () => {
+    saveMock.mockResolvedValue(booked);
+    await openScreen();
+    await renameThePeriod();
+
+    await press('Salva');
+
+    expect((await screen.findByRole('alert')).textContent).toBe(REFUSED);
+    expect(screen.getByLabelText('Nome')).toHaveValue('Inverno!');
+    expect(button('Salva')).toHaveFocus();
+    expect(screen.queryByText('Modifiche salvate.')).not.toBeInTheDocument();
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it('lists the booked days of a refused special closure, without reading the closures again', async () => {
+    saveMock.mockResolvedValue(booked);
+    await openScreen();
+
+    await press('+ Aggiungi data');
+    await press('Aggiungi Pasqua');
+
+    expect((await screen.findByRole('alert')).textContent).toBe(REFUSED);
+    expect(screen.getByRole('listitem')).toHaveTextContent('1 gennaio');
+    expect(button('+ Aggiungi data')).toHaveFocus();
+    // Once to open the page, once before saving.
+    expect(settingsMock).toHaveBeenCalledTimes(2);
+    expect(leavingIsStopped()).toBe(false);
+  });
+});
+
 describe('CalendarPage warning on leaving', () => {
   async function changeAPeriod() {
     await openScreen();
