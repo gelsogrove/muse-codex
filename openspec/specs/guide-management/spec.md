@@ -1,7 +1,7 @@
 # guide-management Specification
 
 ## Purpose
-Tenere le guide del museo, le lingue che parlano e quando sono disponibili. Chi prenota può scegliere una guida libera; le visite non si riassegnano ancora quando una guida si ferma.
+Tenere le guide del museo, le lingue che parlano e quando sono disponibili. Chi prenota può scegliere una guida libera. Quando una guida non può più condurre una visita prenotata, la visita passa a un'altra guida dopo la conferma dell'amministratore, oppure la modifica è rifiutata.
 ## Requirements
 ### Requirement: Elenco delle guide
 Il backend MUST restituire con `GET /admin/guides` tutte le guide, comprese quelle disattivate, ognuna con nome, cognome, telefono, email, lingue, stato, disponibilità e assenze. Le guide attive MUST venire prima, e a parità di stato MUST essere in ordine di cognome e nome.
@@ -90,7 +90,7 @@ Una guida MUST poter avere delle assenze, ognuna con il primo e l'ultimo giorno 
 L'amministratore MUST poter disattivare e riattivare una guida con `PUT /admin/guides/{id}/active`. Gli altri dati MUST restare come sono. Una guida MUST NOT essere eliminata.
 
 #### Scenario: guida disattivata
-- **WHEN** l'amministratore disattiva una guida attiva
+- **WHEN** l'amministratore disattiva una guida attiva, senza prenotazioni future
 - **THEN** la risposta è 204 e la guida resta nell'elenco come disattivata, con gli stessi dati
 
 #### Scenario: guida riattivata
@@ -104,6 +104,49 @@ L'amministratore MUST poter disattivare e riattivare una guida con `PUT /admin/g
 #### Scenario: guida che non esiste
 - **WHEN** arriva la disattivazione di una guida che non esiste
 - **THEN** la risposta è 404 con codice `GUIDE_NOT_FOUND`
+
+### Requirement: Visite di una guida che non può più condurle
+`PUT /admin/guides/{id}` e `PUT /admin/guides/{id}/active` MUST trovare le visite prenotate, non cancellate e non ancora cominciate che la guida poteva condurre prima della modifica e non può più condurre dopo: perché è disattivata, non parla più la lingua della visita, non è più disponibile in quel giorno e a quell'ora, o è assente. Per ognuna il backend MUST scegliere un'altra guida attiva, che parla la lingua della visita, disponibile, non assente e senza un altro gruppo in quello slot. Tra più guide libere MUST scegliere quella con il numero più basso, e MUST NOT considerare il limite di visite contemporanee.
+
+Se per uno slot non c'è un'altra guida, la risposta MUST essere 409 con codice `NO_OTHER_GUIDE` e gli slot in `slots`, in ordine di giorno e ora. Altrimenti, se la richiesta non porta in `reassignments` ogni spostamento da fare, con prenotazione, giorno, ora e guida nuova, la risposta MUST essere 409 con codice `REASSIGNMENTS_NOT_CONFIRMED` e, in `reassignments`, tutti gli spostamenti: numero della prenotazione, giorno, ora, nome del referente, e numero, nome e cognome della guida nuova. In entrambi i casi MUST NOT cambiare niente. La risposta MUST NOT contenere telefono, email, tariffe o codice della prenotazione.
+
+Con tutti gli spostamenti confermati il backend MUST salvare la modifica e cambiare solo la guida di quelle prenotazioni, e MUST scrivere nel log, per ognuna, il numero della prenotazione, i numeri delle due guide e il nome utente dell'amministratore. Le modifiche alle guide e le prenotazioni MUST aspettarsi a vicenda.
+
+#### Scenario: disattivazione da confermare
+- **WHEN** l'amministratore disattiva una guida che ha una visita prenotata, e un'altra guida può condurla
+- **THEN** la risposta è 409 con codice `REASSIGNMENTS_NOT_CONFIRMED` e quella visita in `reassignments`, con la guida proposta; la guida resta attiva e la prenotazione resta sua
+
+#### Scenario: disattivazione confermata
+- **WHEN** l'amministratore ripete la richiesta con quello spostamento in `reassignments`
+- **THEN** la risposta è 204, la guida è disattivata e la prenotazione ha la guida nuova, con lo stesso codice, la stessa lingua, lo stesso totale e lo stesso pagamento
+
+#### Scenario: lingua, orario o assenza
+- **WHEN** l'amministratore toglie a una guida la lingua di una visita prenotata, o l'orario di quella visita, o aggiunge un'assenza in quel giorno
+- **THEN** vale lo stesso: 409 con gli spostamenti da confermare, e 204 dopo la conferma
+
+#### Scenario: nessuna alternativa
+- **WHEN** per uno degli slot delle visite non c'è un'altra guida libera che parla la lingua della visita
+- **THEN** la risposta è 409 con codice `NO_OTHER_GUIDE` e quello slot in `slots`, e non si sposta nessuna visita, nemmeno quelle che un'alternativa l'avrebbero
+
+#### Scenario: elenco cambiato nel frattempo
+- **WHEN** arriva una conferma che non contiene uno spostamento da fare, o lo contiene verso un'altra guida
+- **THEN** la risposta è 409 con codice `REASSIGNMENTS_NOT_CONFIRMED` e l'elenco di adesso, e non cambia niente
+
+#### Scenario: spostamento non più necessario
+- **WHEN** la conferma contiene uno spostamento che non serve più, per esempio di una prenotazione cancellata nel frattempo
+- **THEN** quello spostamento è ignorato e la modifica si salva
+
+#### Scenario: modifica che non riguarda le visite
+- **WHEN** l'amministratore cambia solo il telefono di una guida con visite prenotate, oppure la guida ha solo visite cancellate o già cominciate
+- **THEN** la risposta è 204 senza chiedere conferma, e nessuna prenotazione cambia
+
+#### Scenario: conferma non valida
+- **WHEN** `reassignments` non è un elenco, o un suo elemento non ha numeri, giorno e ora validi
+- **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
+
+#### Scenario: prenotazione e disattivazione insieme
+- **WHEN** una prenotazione con una guida e la disattivazione di quella guida arrivano insieme
+- **THEN** non passano entrambe come se l'altra non ci fosse: o la prenotazione è rifiutata con `GUIDE_NOT_AVAILABLE`, o la disattivazione riceve 409
 
 ### Requirement: Guide riservate all'amministratore
 Ogni endpoint delle guide MUST rispondere solo a un amministratore, e MUST essere descritto nella documentazione Swagger. Telefono ed email delle guide MUST NOT comparire nei log né negli indirizzi.
@@ -143,7 +186,7 @@ Il frontend MUST mostrare la scheda di una guida con i suoi dati, le lingue, lo 
 - **THEN** la tabella ha le righe 10:00, 11:30, 15:00, 16:00 e 17:30 e le colonne da lunedì a domenica, con le caselle spuntate dove la guida è disponibile
 
 #### Scenario: guida salvata
-- **WHEN** l'amministratore cambia una lingua, una casella e un'assenza e preme «Salva modifiche»
+- **WHEN** l'amministratore cambia una lingua, una casella e un'assenza e preme «Salva modifiche», senza visite da spostare
 - **THEN** torna all'elenco e vede la conferma, e riaprendo la guida trova i valori nuovi
 
 #### Scenario: dati non validi
@@ -151,8 +194,32 @@ Il frontend MUST mostrare la scheda di una guida con i suoi dati, le lingue, lo 
 - **THEN** un messaggio vicino al campo dice cosa manca, e i valori inseriti restano nella pagina
 
 #### Scenario: guida disattivata e riattivata
-- **WHEN** l'amministratore preme «Disattiva guida»
+- **WHEN** l'amministratore preme «Disattiva guida» per una guida senza prenotazioni future
 - **THEN** la guida è subito disattivata e al posto del pulsante c'è «Riattiva guida»
+
+#### Scenario: nota sulla disattivazione
+- **WHEN** l'amministratore apre la scheda di una guida attiva
+- **THEN** legge che, disattivandola, le sue prenotazioni future vengono riassegnate, e che la disattivazione è rifiutata se per un orario non c'è un'altra guida
+
+#### Scenario: visite da spostare
+- **WHEN** l'amministratore preme «Disattiva guida» o «Salva modifiche», e delle visite prenotate devono passare a un'altra guida
+- **THEN** una finestra chiede conferma ed elenca ogni visita con giorno, ora, nome del referente e guida nuova; dice che il QR code resta valido e che non parte nessuna email; ha i pulsanti «No» e «Sì»
+
+#### Scenario: risposta «No»
+- **WHEN** l'amministratore risponde «No»
+- **THEN** la finestra si chiude, non cambia niente, e i valori inseriti restano nella scheda
+
+#### Scenario: risposta «Sì»
+- **WHEN** l'amministratore risponde «Sì»
+- **THEN** la modifica si salva e le visite passano alle guide dell'elenco; la scheda resta aperta, dice di avvisare i gruppi e mostra l'elenco confermato finché non la si lascia
+
+#### Scenario: elenco cambiato dopo il «Sì»
+- **WHEN** nel frattempo le prenotazioni sono cambiate e il server risponde con un elenco diverso
+- **THEN** la finestra torna con l'elenco nuovo, e dice di controllarlo di nuovo
+
+#### Scenario: nessuna alternativa
+- **WHEN** per un orario non c'è un'altra guida libera che parla la lingua della visita
+- **THEN** la scheda dice che la guida non è stata disattivata, o che non è stato salvato niente, ed elenca giorno e ora di quelle visite; i valori inseriti restano
 
 #### Scenario: salvataggio non confermato
 - **WHEN** l'API non risponde mentre si salva

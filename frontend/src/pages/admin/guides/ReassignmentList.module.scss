@@ -1,0 +1,9 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-label;
+  margin: 0;
+  padding-left: $space-element;
+}

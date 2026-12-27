@@ -1,3 +1,4 @@
+import type { SeenReassignment } from '../../../domain/bookings';
 import type { Absence, AvailableStart, GuideDetails } from '../../../domain/guides';
 import {
   fieldsOf,
@@ -8,6 +9,7 @@ import {
   isName,
   isPhone,
   isTime,
+  MAX_ID,
 } from './inputChecks';
 
 /** A contact of a guide can be left empty. */
@@ -60,6 +62,19 @@ export function parseGuideDetails(body: unknown): GuideDetails | undefined {
     return undefined;
   }
   return { firstName, lastName, phone, email, languages, availability, absences };
+}
+
+function parseSeenReassignment(value: unknown): SeenReassignment | undefined {
+  const { bookingId, day, start, guideId } = fieldsOf(value);
+  return isIntegerBetween(bookingId, 1, MAX_ID) && isDay(day) && isTime(start) && isIntegerBetween(guideId, 1, MAX_ID)
+    ? { bookingId, day, start, guideId }
+    : undefined;
+}
+
+/** The moves of visits the administrator has seen and confirms: none when the field is absent. */
+export function parseSeenReassignments(body: unknown): SeenReassignment[] | undefined {
+  const { reassignments } = fieldsOf(body);
+  return reassignments === undefined ? [] : parseList(reassignments, parseSeenReassignment);
 }
 
 export function parseActive(body: unknown): boolean | undefined {

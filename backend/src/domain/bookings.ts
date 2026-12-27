@@ -50,6 +50,91 @@ export class DaysWithBookings extends Error {
   }
 }
 
+/** A visit with a guide that may have to move: of who booked, only the name of the contact. */
+export interface GuidedVisit extends Slot {
+  bookingId: number;
+  language: Language;
+  contactName: string;
+}
+
+/** A visit that passes to another guide, as the administrator confirms it. */
+export interface Reassignment extends Slot {
+  bookingId: number;
+  contactName: string;
+  guide: Pick<Guide, 'id' | 'firstName' | 'lastName'>;
+}
+
+/** A reassignment the administrator has seen, as sent back to confirm it. */
+export interface SeenReassignment extends Slot {
+  bookingId: number;
+  guideId: number;
+}
+
+/** A change of a guide would leave visits that nobody else can lead: their slots. */
+export class NoOtherGuide extends Error {
+  readonly details: { slots: Slot[] };
+
+  constructor(slots: Slot[]) {
+    super();
+    this.details = { slots };
+  }
+}
+
+/** Visits would move to guides that the administrator has not seen: all the moves to make. */
+export class ReassignmentsNotConfirmed extends Error {
+  readonly details: { reassignments: Reassignment[] };
+
+  constructor(reassignments: Reassignment[]) {
+    super();
+    this.details = { reassignments };
+  }
+}
+
+const inOrder = (a: Slot, b: Slot) => `${a.day} ${a.start}`.localeCompare(`${b.day} ${b.start}`);
+
+/**
+ * The moves, in order of day and time, of the visits that the guide could lead before a change and cannot any
+ * more; each to the free guide with the lowest number. One slot without a free guide refuses them all.
+ * `visits` are those of the guide, `guides` all of them after the change, `booked` what is taken in the slots.
+ */
+export function reassignmentsFor(
+  visits: GuidedVisit[],
+  before: Guide,
+  guides: Guide[],
+  booked: Omit<BookedVisit, 'people'>[],
+): Reassignment[] {
+  const after = guides.find(({ id }) => id === before.id);
+  const lost = visits
+    .filter((visit) => canLead(before, visit, visit.language) && !(after && canLead(after, visit, visit.language)))
+    .sort(inOrder);
+  const uncovered: Slot[] = [];
+  const moves = lost.flatMap(({ bookingId, day, start, language, contactName }) => {
+    // Without the limit of simultaneous visits: a move does not change their number.
+    const [free] = freeGuides({ day, start }, language, guides, booked, null).sort((a, b) => a.id - b.id);
+    if (!free) {
+      uncovered.push({ day, start });
+      return [];
+    }
+    const { id, firstName, lastName } = free;
+    return [{ bookingId, day, start, contactName, guide: { id, firstName, lastName } }];
+  });
+  if (uncovered.length > 0) {
+    throw new NoOtherGuide(uncovered);
+  }
+  return moves;
+}
+
+/** Refuses when a move to make is not among those seen; one seen and not needed any more does not matter. */
+export function checkConfirmed(moves: Reassignment[], seen: SeenReassignment[]): void {
+  const confirmed = ({ bookingId, day, start, guide }: Reassignment) =>
+    seen.some(
+      (one) => one.bookingId === bookingId && one.day === day && one.start === start && one.guideId === guide.id,
+    );
+  if (!moves.every(confirmed)) {
+    throw new ReassignmentsNotConfirmed(moves);
+  }
+}
+
 /** The starts of the visits of a day that have not begun; none if the museum is closed. */
 export function startsStillToCome(
   day: string,

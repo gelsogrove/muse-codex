@@ -9,7 +9,9 @@ import {
   DaysWithBookings,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
+  NoOtherGuide,
   NotEnoughSeats,
+  ReassignmentsNotConfirmed,
   SlotNotAvailable,
   TotalChanged,
   VisitAlreadyStarted,
@@ -64,6 +66,8 @@ const DOMAIN_ERRORS = [
   { type: VisitAlreadyStarted, status: 409, code: 'VISIT_ALREADY_STARTED' },
   { type: BookingCancelled, status: 409, code: 'BOOKING_CANCELLED' },
   { type: DaysWithBookings, status: 409, code: 'DAYS_WITH_BOOKINGS' },
+  { type: NoOtherGuide, status: 409, code: 'NO_OTHER_GUIDE' },
+  { type: ReassignmentsNotConfirmed, status: 409, code: 'REASSIGNMENTS_NOT_CONFIRMED' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code, with the details of the errors that have them. */
