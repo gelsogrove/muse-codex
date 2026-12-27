@@ -12,7 +12,7 @@ Note di lavoro sul livello agentico. Quello che è ancora da fare, e quando.
 - Da decidere, ora che il codice c'è: un hook che lancia il lint dopo ogni modifica in `frontend/`.
 - `guard-env.sh` ferma i comandi Bash che nominano un file `.env` e la forma più comune del `grep -r` dalla radice del progetto, che li legge senza nominarli: a un sub-agente è già successo. Gli altri modi di leggerli sono nei limiti scritti in `.claude/hooks/README.md`.
 - Da decidere con l'utente: vietare `gh pr merge` nei permessi, così «il merge lo fa l'utente» non resta solo una frase.
-- `/opsx:apply` e la skill `openspec-apply-change` suggeriscono `/opsx:continue`, che qui non è installato. Sono file generati da OpenSpec: non si correggono a mano, si aggiornano con lo strumento.
+- `/opsx:apply` suggerisce `/opsx:continue` e la skill `openspec-apply-change` suggerisce `openspec-continue-change`: qui non sono installati. Sono file generati da OpenSpec: non si correggono a mano, si aggiornano con lo strumento.
 - Il permesso `Read(./.env.*)` blocca anche `.env.example`, che ha solo valori fittizi e che `.claude/hooks/README.md` dichiara modificabile: Claude non può leggerlo né tenerlo aggiornato. Lo decide l'utente.
 
 ## Prima della produzione
