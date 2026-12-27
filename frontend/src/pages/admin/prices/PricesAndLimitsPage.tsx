@@ -15,7 +15,7 @@ import { TARIFF_NAMES } from '../tariffNames';
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import { FieldRow } from './FieldRow';
 import { toConfiguration, toForm, type PriceForm } from './priceForm';
-import { COUNT_PATTERN, PRICE_PATTERN } from './priceText';
+import { CAPACITY_PATTERN, COUNT_PATTERN, PRICE_PATTERN } from './priceText';
 import styles from './PricesAndLimitsPage.module.scss';
 
 type SaveError = Exclude<SaveResult, 'ok' | 'expired'>;
@@ -189,6 +189,13 @@ export function PricesAndLimitsPage() {
                       placeholder="nessuno"
                       {...count('visits')}
                       title={`${COUNT_TITLE}, oppure vuoto per nessun limite`}
+                    />
+                    <FieldRow
+                      label="Capienza di uno slot (persone)"
+                      required
+                      {...count('capacity')}
+                      pattern={CAPACITY_PATTERN}
+                      title="Un numero intero da 1 a 999"
                     />
                     <tr>
                       <th scope="row">Durata di uno slot</th>

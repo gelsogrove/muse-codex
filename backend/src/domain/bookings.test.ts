@@ -1,4 +1,4 @@
-import { countParticipants, freeGuides, startsStillToCome } from './bookings';
+import { countParticipants, freeGuides, seatsLeft, startsStillToCome } from './bookings';
 import { INITIAL_CALENDAR } from './calendar';
 import type { Guide } from './guides';
 
@@ -87,5 +87,46 @@ describe('startsStillToCome', () => {
 describe('countParticipants', () => {
   it('adds the people of every tariff', () => {
     expect(countParticipants([{ participants: 3 }, { participants: 0 }, { participants: 1 }])).toBe(4);
+  });
+});
+
+describe('seatsLeft', () => {
+  const at = { day: '2027-01-13', start: '10:00' };
+
+  it('counts the people of the slot, with and without a guide, and of no other', () => {
+    const booked = [
+      { ...at, guideId: 1, people: 16 },
+      { ...at, guideId: null, people: 4 },
+      { ...at, start: '11:30', guideId: null, people: 7 },
+      { ...at, day: '2027-01-14', guideId: null, people: 9 },
+    ];
+
+    expect(seatsLeft(at, booked, 50)).toBe(30);
+  });
+
+  it.each([
+    [50, 0],
+    [40, 0],
+  ])('is never negative: with a capacity of %i and 50 people booked it is %i', (capacity, expected) => {
+    expect(seatsLeft(at, [{ ...at, guideId: null, people: 50 }], capacity)).toBe(expected);
+  });
+});
+
+describe('freeGuides with visits without a guide', () => {
+  it('does not count them among the simultaneous visits', () => {
+    const at = { day: '2027-01-13', start: '10:00' };
+    const guide = {
+      id: 1,
+      active: true,
+      firstName: 'Maria',
+      lastName: 'Rossi',
+      phone: '',
+      email: '',
+      languages: ['it' as const],
+      availability: [{ weekday: 3, start: '10:00' }],
+      absences: [],
+    };
+
+    expect(freeGuides(at, 'it', [guide], [{ ...at, guideId: null }], 1)).toEqual([guide]);
   });
 });

@@ -9,9 +9,14 @@ const FIND_BY_REQUEST_ID = `
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE request_id = $1`;
 
+// Summed here, so that the rows do not grow with the bookings: per slot, one per guide and one without.
+// `bookings.day`, since `day` is also the name of the text in the result.
 const FIND_CONFIRMED = `
-  SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, guide_id AS "guideId" FROM bookings
-  WHERE status = 'confirmed' AND guide_id IS NOT NULL AND day BETWEEN $1 AND $2`;
+  SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, guide_id AS "guideId",
+    sum((line->>'participants')::int)::int AS people
+  FROM bookings CROSS JOIN LATERAL jsonb_array_elements(lines) AS line
+  WHERE status = 'confirmed' AND day BETWEEN $1 AND $2
+  GROUP BY bookings.day, start_time, guide_id`;
 
 const CREATE = `
   INSERT INTO bookings (request_id, day, start_time, language, guide_id, contact_name, contact_email,

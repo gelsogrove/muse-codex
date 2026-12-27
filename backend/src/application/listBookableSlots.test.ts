@@ -159,7 +159,7 @@ describe('listBookableSlots', () => {
 
   it('drops in every language the guide who has a group, and keeps the others', async () => {
     const data = stores([luisa, paola]);
-    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '10:00', guideId: 7 }]);
+    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '10:00', guideId: 7, people: 4 }]);
 
     await expect(freeOn('2027-01-13', data)).resolves.toEqual({ ...NOBODY, '10:00': [9] });
   });
@@ -167,8 +167,8 @@ describe('listBookableSlots', () => {
   it('keeps the start without guides once every one has a group', async () => {
     const data = stores([luisa, paola]);
     data.bookings.findConfirmed.mockResolvedValue([
-      { day: '2027-01-13', start: '10:00', guideId: 7 },
-      { day: '2027-01-13', start: '10:00', guideId: 9 },
+      { day: '2027-01-13', start: '10:00', guideId: 7, people: 4 },
+      { day: '2027-01-13', start: '10:00', guideId: 9, people: 4 },
     ]);
 
     await expect(freeOn('2027-01-13', data)).resolves.toEqual(NOBODY);
@@ -196,16 +196,46 @@ describe('listBookableSlots', () => {
 
   it('has no free guide in the start in which the only one has already a group', async () => {
     const data = stores();
-    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1 }]);
+    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1, people: 4 }]);
 
     await expect(freeOn('2027-01-13', data)).resolves.toEqual({ '10:00': [1], '11:30': [], '15:00': [1] });
   });
 
   it('has no free guide in a start that has used up the simultaneous visits, although one is free', async () => {
     const data = stores([guide, { ...guide, id: 2 }]);
-    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1 }]);
+    data.bookings.findConfirmed.mockResolvedValue([{ day: '2027-01-13', start: '11:30', guideId: 1, people: 4 }]);
     data.pricesAndLimits.get.mockResolvedValue({ ...INITIAL_PRICES_AND_LIMITS, maxSimultaneousVisits: 1 });
 
     await expect(freeOn('2027-01-13', data)).resolves.toEqual({ '10:00': [1, 2], '11:30': [], '15:00': [1, 2] });
+  });
+});
+
+describe('the seats of the bookable slots', () => {
+  const at = { day: '2027-01-13', start: '10:00' };
+
+  /** The slot of 10:00 with so many people booked, half with a guide. */
+  const booked = (people: number) => {
+    const data = stores();
+    data.bookings.findConfirmed.mockResolvedValue([
+      { ...at, guideId: 1, people: Math.ceil(people / 2) },
+      { ...at, guideId: null, people: Math.floor(people / 2) },
+    ]);
+    return data;
+  };
+
+  it('leaves out a full slot, counting the visits with and without a guide', async () => {
+    await expect(startsOf(at.day, booked(50))).resolves.toEqual(['11:30', '15:00']);
+  });
+
+  it('does not say the seats left while a group of the largest size fits', async () => {
+    const [first] = (await slotsOf(at.day, booked(34)))!;
+
+    expect(first).not.toHaveProperty('seatsLeft');
+  });
+
+  it('says the seats left once they are fewer than the largest group', async () => {
+    const [first] = (await slotsOf(at.day, booked(35)))!;
+
+    expect(first).toHaveProperty('seatsLeft', 15);
   });
 });

@@ -26,7 +26,10 @@ export interface SavedBooking extends Slot {
 
 export interface BookingStore {
   findByRequestId(requestId: string): Promise<SavedBooking | undefined>;
-  /** The confirmed bookings with a guide between the two days, both included. */
+  /**
+   * What the confirmed bookings between the two days, both included, take: per slot, one item per guide and
+   * one for all the visits without a guide.
+   */
   findConfirmed(from: string, to: string): Promise<BookedVisit[]>;
   create(booking: NewBooking): Promise<void>;
 }

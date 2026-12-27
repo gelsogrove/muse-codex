@@ -10,12 +10,12 @@ Oggi la visita guidata si prenota per telefono o per email.
 - [Glossario](glossario.md): slot, guida, prenotazione, tariffe, pagamento e QR code.
 - [Flussi](flussi.md): come si prenota, come si entra e come l'amministratore gestisce il sistema.
 - [Requisiti](requisiti.md): le regole che il sistema deve rispettare.
-- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite». I disegni del visitatore sono da aggiornare: mancano la domanda «Chi siete?», la guida facoltativa, «Altre tariffe» e le sigle della lingua in alto. In quelli dell'amministratore manca il dettaglio del pagamento. Fino ad allora valgono i [flussi](flussi.md) e i [requisiti](requisiti.md).
+- [Schermate](https://claude.ai/artifact/FZh8HXGCjv8wPwhbnhokJB): i disegni di visitatore, operatore e amministratore. Sono dentro un artifact di Claude, un canvas privato: non ci sono immagini nel repository. Se il link non si apre, chiedi a Claude: «Apri l'artifact Museo del Codex - prenotazione visite». I disegni del visitatore sono da aggiornare: mancano la domanda «Chi siete?», la guida facoltativa, «Altre tariffe» e le sigle della lingua in alto; gli slot pieni, che nei disegni sono in grigio, ora non compaiono. In quelli dell'amministratore mancano il dettaglio del pagamento e la capienza. Fino ad allora valgono i [flussi](flussi.md) e i [requisiti](requisiti.md).
 
 ## Cose ancora da analizzare
 
 - Guida facoltativa: due regole sono ipotesi, accettate per partire e da verificare con il museo. Senza guida si sceglie comunque uno slot. La quota guida resta di 5 euro a persona, mentre sul sito del museo la visita guidata costa 30 euro a gruppo in italiano e 40 nelle altre lingue.
-- Capienza: il museo deve dire quante persone possono entrare nello stesso slot.
+- Capienza: si parte da 50 persone per slot, un numero provvisorio. Il museo deve dire quante possono entrare davvero.
 - Guide: nome, lingue e orari liberi di ogni guida sono visibili a tutti nella pagina dei visitatori. Prima dell'uso vero il museo deve avvisarle.
 - IVA: la pagina scrive «IVA inclusa»; come si applica a biglietti e quota guida lo deve confermare il commercialista del museo.
 - Email: il museo deve dare l'indirizzo da cui spedire e il suo servizio di posta. Fino ad allora le email arrivano solo in una casella di prova.

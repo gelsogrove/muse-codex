@@ -3,7 +3,7 @@ import { LANGUAGES } from '../../../domain/guides';
 import { bookableDays, museumTime } from '../../../domain/museumTime';
 import { TARIFFS, VISITOR_TARIFFS } from '../../../domain/pricing';
 import { MAX_ID } from './inputChecks';
-import { MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
+import { MAX_CAPACITY, MAX_COUNT, MAX_PRICE } from './pricesAndLimitsInput';
 
 const healthResponse = (status: 'ok' | 'unavailable') => ({
   content: {
@@ -116,6 +116,13 @@ const bookableDay = {
               'The free guides, one item per guide and language, by language and then number. Empty: the visit ' +
               'can still be booked without a guide',
           },
+          seatsLeft: {
+            type: 'integer',
+            minimum: 1,
+            description:
+              'People who still fit, only when fewer than the largest group; absent otherwise. A full slot is not listed',
+            example: 3,
+          },
         },
       },
     },
@@ -212,7 +219,7 @@ const count = { type: 'integer', minimum: 1, maximum: MAX_COUNT };
 
 const pricesAndLimits = {
   type: 'object',
-  required: ['prices', 'groupLimits', 'maxSimultaneousVisits'],
+  required: ['prices', 'groupLimits', 'maxSimultaneousVisits', 'slotCapacity'],
   properties: {
     prices: {
       type: 'object',
@@ -226,6 +233,13 @@ const pricesAndLimits = {
       properties: { min: count, max: count },
     },
     maxSimultaneousVisits: { ...count, nullable: true, description: 'Visits with a guide at once; null: only the free guides count' },
+    slotCapacity: {
+      type: 'integer',
+      minimum: 1,
+      maximum: MAX_CAPACITY,
+      description: 'People in the same slot, with and without a guide; the bookings already made stay when it is lowered',
+      example: 50,
+    },
   },
 };
 
@@ -457,9 +471,10 @@ const bookingOptions = {
       description: 'The starts not yet begun; empty for a closed day or a day gone by',
       items: {
         type: 'object',
-        required: ['start', 'guides'],
+        required: ['start', 'guides', 'seatsLeft'],
         properties: {
           start: time,
+          seatsLeft: { type: 'integer', minimum: 0, description: 'People who still fit; 0 when full', example: 40 },
           guides: {
             type: 'array',
             description: 'The free guides, one item per guide and language, by language and then number',
@@ -548,9 +563,10 @@ export const openApiDocument = {
             'GROUP_SIZE_OUT_OF_LIMITS',
           ),
           '409': errorResponse(
-            'The visit cannot be booked any more, the guide cannot lead it, or the total is not the one of the ' +
-              'current prices',
+            'The visit cannot be booked any more, the slot has not enough seats left, the guide cannot lead it, or ' +
+              'the total is not the one of the current prices',
             'SLOT_NOT_AVAILABLE',
+            'NOT_ENOUGH_SEATS',
             'GUIDE_NOT_AVAILABLE',
             'TOTAL_CHANGED',
           ),
@@ -657,8 +673,10 @@ export const openApiDocument = {
             'GROUP_SIZE_OUT_OF_LIMITS',
           ),
           '409': errorResponse(
-            'The visit cannot be booked, the guide cannot lead it, or the total is not the one of the current prices',
+            'The visit cannot be booked, the slot has not enough seats left (no confirmation goes beyond them), the ' +
+              'guide cannot lead it, or the total is not the one of the current prices',
             'SLOT_NOT_AVAILABLE',
+            'NOT_ENOUGH_SEATS',
             'GUIDE_NOT_AVAILABLE',
             'TOTAL_CHANGED',
           ),

@@ -55,3 +55,18 @@ describe('fetchSlots', () => {
     await expect(fetchSlots()).resolves.toEqual({ status: 'unavailable' });
   });
 });
+
+describe('the seats left of a time', () => {
+  it('are read when the server sends them', async () => {
+    const body = withSlot({ start: '10:00', guides: [], seatsLeft: 3 });
+    respondWith(200, body);
+
+    await expect(fetchSlots()).resolves.toEqual({ status: 'ok', data: body });
+  });
+
+  it('make the answer unavailable when they are not a whole number', async () => {
+    respondWith(200, withSlot({ start: '10:00', guides: [], seatsLeft: '3' }));
+
+    await expect(fetchSlots()).resolves.toEqual({ status: 'unavailable' });
+  });
+});

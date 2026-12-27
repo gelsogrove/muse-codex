@@ -50,6 +50,13 @@ export function peopleText(people: number): string {
   return people === 1 ? '1 persona' : `${people} persone`;
 }
 
+export function seatsText(seatsLeft: number): string {
+  if (seatsLeft === 0) {
+    return 'completo';
+  }
+  return seatsLeft === 1 ? '1 posto' : `${seatsLeft} posti`;
+}
+
 export function daySummary(day: string, rows: BookingRow[]): string {
   if (rows.length === 0) {
     return longDay(day);

@@ -1,5 +1,11 @@
 import { Admin } from '../domain/access';
-import { GroupSizeOutOfLimits, GuideNotAvailable, SlotNotAvailable, TotalChanged } from '../domain/bookings';
+import {
+  GroupSizeOutOfLimits,
+  GuideNotAvailable,
+  NotEnoughSeats,
+  SlotNotAvailable,
+  TotalChanged,
+} from '../domain/bookings';
 import { INITIAL_CALENDAR } from '../domain/calendar';
 import type { Guide } from '../domain/guides';
 import { INITIAL_PRICES_AND_LIMITS, type PricesAndLimits } from '../domain/pricesAndLimits';
@@ -42,7 +48,7 @@ interface Data {
 function setup({ booked = [], configuration = INITIAL_PRICES_AND_LIMITS, closed }: Data = {}) {
   const bookings: jest.Mocked<BookingStore> = {
     findByRequestId: jest.fn().mockResolvedValue(undefined),
-    findConfirmed: jest.fn().mockImplementation(async (day: string) => booked.map((guideId) => ({ day, start: '10:00', guideId }))),
+    findConfirmed: jest.fn().mockImplementation(async (day: string) => booked.map((guideId) => ({ day, start: '10:00', guideId, people: 4 }))),
     create: jest.fn(),
   };
   const repositories = {
@@ -124,5 +130,20 @@ describe('createBooking by the administrator', () => {
 
     await expect(asVisitor({})).rejects.toThrow(GroupSizeOutOfLimits);
     await expect(asVisitor({ day: '2027-09-01' })).rejects.toThrow(SlotNotAvailable);
+  });
+});
+
+describe('the seats of a slot, for the administrator', () => {
+  const configuration = { ...INITIAL_PRICES_AND_LIMITS, slotCapacity: 16 };
+
+  // 17 pupils: above the maximum of a group and above the capacity.
+  it.each([
+    ['confirmed', true],
+    ['not confirmed: no confirmation is asked in vain', false],
+  ])('are not exceeded, with the group %s', async (_case, sizeConfirmed) => {
+    const { book, bookings } = setup({ configuration });
+
+    await expect(book({}, sizeConfirmed)).rejects.toThrow(NotEnoughSeats);
+    expect(bookings.create).not.toHaveBeenCalled();
   });
 });

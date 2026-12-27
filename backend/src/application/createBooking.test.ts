@@ -1,5 +1,11 @@
 import { BOOKING_CODE_PATTERN } from '../domain/bookingCode';
-import { GroupSizeOutOfLimits, GuideNotAvailable, SlotNotAvailable, TotalChanged } from '../domain/bookings';
+import {
+  GroupSizeOutOfLimits,
+  GuideNotAvailable,
+  NotEnoughSeats,
+  SlotNotAvailable,
+  TotalChanged,
+} from '../domain/bookings';
 import { INITIAL_CALENDAR } from '../domain/calendar';
 import type { Guide } from '../domain/guides';
 import { INITIAL_PRICES_AND_LIMITS, type PricesAndLimits } from '../domain/pricesAndLimits';
@@ -52,7 +58,7 @@ function setup({ guides = [guide], booked = [], configuration = INITIAL_PRICES_A
     findByRequestId: jest.fn().mockResolvedValue(undefined),
     findConfirmed: jest
       .fn()
-      .mockResolvedValue(booked.map((guideId) => ({ day: request.day, start: request.start, guideId }))),
+      .mockResolvedValue(booked.map((guideId) => ({ day: request.day, start: request.start, guideId, people: 4 }))),
     create: jest.fn(),
   };
   const calendar: jest.Mocked<CalendarStore> = {
@@ -334,6 +340,49 @@ describe('createBooking', () => {
       },
     });
     expect(bookings.findByRequestId).toHaveBeenCalledWith(request.requestId);
+    expect(bookings.create).not.toHaveBeenCalled();
+  });
+
+  /** People already booked in the slot, without a guide: the initial capacity is 50. */
+  const taken = (people: number, data: Data = {}) => {
+    const context = setup(data);
+    context.bookings.findConfirmed.mockResolvedValue([
+      { day: request.day, start: request.start, guideId: null, people },
+    ]);
+    return context;
+  };
+
+  it('books the last seats of the slot', async () => {
+    await expect(taken(46).book()).resolves.toHaveProperty('created', true);
+  });
+
+  it.each<[string, Partial<BookingRequest>]>([
+    ['with a guide', {}],
+    ['without a guide', unguided],
+    // 2 full and 1 child: who pays nothing takes a seat too.
+    ['with someone free', { ...unguided, participants: { full: 2, childUnder7: 1 }, total: 1400 }],
+  ])('refuses more people than the seats left, %s, and saves nothing', async (_case, change) => {
+    const { book, bookings } = taken(48);
+
+    await expect(book(change)).rejects.toThrow(NotEnoughSeats);
+    expect(bookings.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses a slot already over a capacity lowered afterwards', async () => {
+    const configuration = { ...INITIAL_PRICES_AND_LIMITS, slotCapacity: 10 };
+
+    await expect(taken(20, { configuration }).book(unguided)).rejects.toThrow(NotEnoughSeats);
+  });
+
+  it('says the group is too large before looking at the seats', async () => {
+    await expect(taken(48).book({ ...unguided, participants: { full: 17 } })).rejects.toThrow(GroupSizeOutOfLimits);
+  });
+
+  it('returns the booking already made by the same request, although the slot is full', async () => {
+    const { book, bookings } = taken(50);
+    bookings.findByRequestId.mockResolvedValue(saved);
+
+    await expect(book()).resolves.toHaveProperty('created', false);
     expect(bookings.create).not.toHaveBeenCalled();
   });
 });

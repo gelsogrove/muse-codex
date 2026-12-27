@@ -14,6 +14,8 @@ export interface PricesAndLimits {
   groupLimits: { min: number; max: number };
   /** Null: no limit. */
   maxSimultaneousVisits: number | null;
+  /** The people a slot can take, with or without a guide. */
+  slotCapacity: number;
 }
 
 const SAVE_ERRORS = {
@@ -31,7 +33,8 @@ export function fetchPricesAndLimits(): Promise<Loaded<PricesAndLimits>> {
     (body) =>
       typeof body.prices?.full === 'number' &&
       typeof body.groupLimits?.min === 'number' &&
-      body.maxSimultaneousVisits !== undefined,
+      body.maxSimultaneousVisits !== undefined &&
+      typeof body.slotCapacity === 'number',
   );
 }
 

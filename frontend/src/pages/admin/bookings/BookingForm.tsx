@@ -21,7 +21,7 @@ import {
   type FormField,
   type FormValues,
 } from './formValues';
-import { isWholeDay, peopleText, todayAtMuseum } from './bookingsText';
+import { isWholeDay, peopleText, seatsText, todayAtMuseum } from './bookingsText';
 import { ConfirmDialog } from './ConfirmDialog';
 import { LabelledSelect } from './LabelledSelect';
 import { PeopleCard } from './PeopleCard';
@@ -36,6 +36,8 @@ const FIELD_ERRORS: Record<FormField, string> = {
 };
 
 const SLOT_LOST = 'L’orario scelto non è più disponibile. Scegline un altro.';
+const NO_SEATS =
+  'In questo orario non c’è posto per tutto il gruppo. Scegline un altro, o alza prima la capienza in «Prezzi e limiti».';
 const GUIDE_LOST = 'La guida scelta non è più libera. Scegline un’altra o lascia «Senza guida».';
 
 type Lost = ReturnType<typeof lostChoice>;
@@ -45,8 +47,8 @@ interface Form {
   lost: Lost;
 }
 
-/** 'slot' and 'guide' take the focus to their field, after a refusal of the server. */
-type Problem = 'slot' | 'guide' | 'total' | 'rejected' | 'unknown';
+/** 'slot', 'seats' and 'guide' take the focus to their field, after a refusal of the server. */
+type Problem = 'slot' | 'seats' | 'guide' | 'total' | 'rejected' | 'unknown';
 
 const PROBLEMS: Record<'rejected' | 'unknown', string> = {
   rejected: 'Non è stato salvato niente: il server ha rifiutato i dati. Controlla i campi.',
@@ -110,7 +112,7 @@ export function BookingForm({ listDay, onSaved, onBack, onExpired }: BookingForm
   }, []);
 
   useEffect(() => {
-    if (problem === 'slot') {
+    if (problem === 'slot' || problem === 'seats') {
       startField.current?.focus();
     } else if (problem === 'guide') {
       guideField.current?.focus();
@@ -184,6 +186,10 @@ export function BookingForm({ listDay, onSaved, onBack, onExpired }: BookingForm
       onExpired();
     } else if (result.status === 'SLOT_NOT_AVAILABLE') {
       refuse('start');
+      await read(content.day);
+    } else if (result.status === 'NOT_ENOUGH_SEATS') {
+      // The time stays, unless it is read again as full: a smaller group may still fit.
+      setProblem('seats');
       await read(content.day);
     } else if (result.status === 'GUIDE_NOT_AVAILABLE') {
       // Day and time stay: the visit can be booked with another guide, or with none.
@@ -278,15 +284,15 @@ export function BookingForm({ listDay, onSaved, onBack, onExpired }: BookingForm
               label="Orario"
               name="start"
               ref={startField}
-              error={lost === 'start' ? SLOT_LOST : errorOf('start')}
+              error={problem === 'seats' ? NO_SEATS : lost === 'start' ? SLOT_LOST : errorOf('start')}
               value={values.start}
               // The guide goes with its time.
               onChange={(event) => change({ start: event.target.value, guide: '' })}
             >
               <option value="">Scegli un orario</option>
-              {slots?.map(({ start }) => (
-                <option key={start} value={start}>
-                  {start}
+              {slots?.map(({ start, seatsLeft }) => (
+                <option key={start} value={start} disabled={seatsLeft === 0}>
+                  {start} · {seatsText(seatsLeft)}
                 </option>
               ))}
             </LabelledSelect>

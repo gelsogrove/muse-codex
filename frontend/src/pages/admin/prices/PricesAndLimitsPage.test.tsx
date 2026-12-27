@@ -17,6 +17,7 @@ const initial: PricesAndLimits = {
   prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
   groupLimits: { min: 4, max: 16 },
   maxSimultaneousVisits: null,
+  slotCapacity: 50,
 };
 
 const field = (name: string) => screen.getByRole('textbox', { name });
@@ -216,6 +217,7 @@ describe('PricesAndLimitsPage', () => {
   it('compares the values, not the order in which the database gives back the keys', async () => {
     // jsonb returns the shortest keys first.
     await openScreen({
+      slotCapacity: 50,
       maxSimultaneousVisits: null,
       groupLimits: { max: 16, min: 4 },
       prices: { full: 700, youth: 400, school: 300, reduced: 500, guideFee: 500 },
@@ -244,5 +246,30 @@ describe('PricesAndLimitsPage', () => {
 
     await write(full(), 'x');
     expect(hasUnsavedChanges()).toBe(true);
+  });
+});
+
+describe('the capacity of a slot', () => {
+  const capacity = () => field('Capienza di uno slot (persone)');
+
+  it('is a required whole number from 1 to 999, saved with the rest', async () => {
+    await openScreen();
+    expect(capacity()).toHaveValue('50');
+    expect(capacity()).toBeRequired();
+    expect(capacity()).toHaveAttribute('title', 'Un numero intero da 1 a 999');
+
+    await write(capacity(), '120');
+    await save();
+
+    expect(saveMock).toHaveBeenCalledWith({ ...initial, slotCapacity: 120 });
+  });
+
+  it('is not saved when it is not allowed', async () => {
+    await openScreen();
+
+    await write(capacity(), '1000');
+    await save();
+
+    expect(saveMock).not.toHaveBeenCalled();
   });
 });

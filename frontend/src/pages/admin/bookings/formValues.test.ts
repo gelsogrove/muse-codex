@@ -103,3 +103,13 @@ describe('toRequest', () => {
     expect(request.total).toBe(25 * 300 + 2 * 700);
   });
 });
+
+describe('keepOffered with a full time', () => {
+  it('clears it, with its guide, and keeps the rest', () => {
+    const written = { ...emptyForm('2027-01-12'), start: '10:00', guide: '7:it', participants: { school: 25 } };
+
+    const kept = keepOffered(written, [{ ...options.slots[0], seatsLeft: 0 }]);
+
+    expect(kept).toEqual({ ...written, start: '', guide: '' });
+  });
+});

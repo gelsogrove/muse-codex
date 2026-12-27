@@ -36,7 +36,13 @@ export interface Booking {
   code: string;
 }
 
-const REFUSALS = ['SLOT_NOT_AVAILABLE', 'GUIDE_NOT_AVAILABLE', 'TOTAL_CHANGED', 'GROUP_SIZE_OUT_OF_LIMITS'] as const;
+const REFUSALS = [
+  'SLOT_NOT_AVAILABLE',
+  'NOT_ENOUGH_SEATS',
+  'GUIDE_NOT_AVAILABLE',
+  'TOTAL_CHANGED',
+  'GROUP_SIZE_OUT_OF_LIMITS',
+] as const;
 
 // The format of the server: without I, L, O and U, easy to mistake or to make rude words with.
 const CODE = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/;

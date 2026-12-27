@@ -42,6 +42,7 @@ describe('what the administrator can book in a day', () => {
 
     expect(slots[0]).toStrictEqual({
       start: '11:30',
+      seatsLeft: 50,
       guides: [
         { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'it' },
         { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'en' },
@@ -74,5 +75,22 @@ describe('what the administrator can book in a day', () => {
       { tariff: 'disability', ticketPrice: 0, guideFee: 500 },
     ]);
     expect(groupLimits).toStrictEqual({ min: 1, max: 16 });
+  });
+});
+
+describe('the seats the administrator sees', () => {
+  it.each([
+    [46, 4],
+    [50, 0],
+    [60, 0],
+  ])('keeps the slot and says, with %i people booked, %i seats left', async (people, expected) => {
+    const stores = setup();
+    jest
+      .mocked(stores.bookings.findConfirmed)
+      .mockResolvedValue([{ day: '2027-01-12', start: '11:30', guideId: null, people }]);
+
+    const { slots } = await getBookingOptions(admin, stores, '2027-01-12', NOW);
+
+    expect(slots[0]).toMatchObject({ start: '11:30', seatsLeft: expected });
   });
 });

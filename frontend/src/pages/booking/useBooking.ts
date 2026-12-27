@@ -10,7 +10,7 @@ import type { Who } from './WhoStep';
 export type Step = 'who' | 'groups' | 'when' | 'participants' | 'contact' | 'done';
 
 /** Said on the step just reached. */
-export type Notice = 'slotTaken' | 'guideTaken' | 'limitsChanged' | 'changesNotIncluded';
+export type Notice = 'slotTaken' | 'notEnoughSeats' | 'guideTaken' | 'limitsChanged' | 'changesNotIncluded';
 
 export type PaymentProblem = 'totalChanged' | 'unknown' | 'rejected' | 'unavailable';
 
@@ -125,10 +125,10 @@ export function useBooking(pageLanguage: Language) {
     if (result.status === 'ok') {
       setBooking(result.booking);
       goTo('done', result.alreadyMade && request.changed ? 'changesNotIncluded' : null);
-    } else if (result.status === 'SLOT_NOT_AVAILABLE') {
+    } else if (result.status === 'SLOT_NOT_AVAILABLE' || result.status === 'NOT_ENOUGH_SEATS') {
       setChosenVisit(null);
       readSlots();
-      goTo('when', 'slotTaken');
+      goTo('when', result.status === 'NOT_ENOUGH_SEATS' ? 'notEnoughSeats' : 'slotTaken');
     } else if (result.status === 'GUIDE_NOT_AVAILABLE') {
       // Day and time stay: the visit can be booked with another guide, or with none.
       setChosenVisit((visit) => visit && { ...visit, guide: null });
@@ -183,6 +183,8 @@ export function useBooking(pageLanguage: Language) {
       day,
       times,
       slot,
+      /** Of the chosen time, when the server says it. */
+      seatsLeft: time?.seatsLeft,
       setMonth,
       chooseDay(chosen: string) {
         setMonth(shownMonth ?? null);

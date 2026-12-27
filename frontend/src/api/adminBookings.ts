@@ -65,8 +65,11 @@ export interface OptionGuide extends GuideName {
 
 /** What can be booked on one day. */
 export interface BookingOptions {
-  /** A guide free at a time, once for each language spoken. No time for a day closed or past. */
-  slots: { start: string; guides: OptionGuide[] }[];
+  /**
+   * A guide free at a time, once for each language spoken. No time for a day closed or past.
+   * A full time stays in the list, with no seats left.
+   */
+  slots: { start: string; guides: OptionGuide[]; seatsLeft: number }[];
   tariffs: { tariff: AnyTariff; ticketPrice: number; guideFee: number }[];
   groupLimits: { min: number; max: number };
 }
@@ -84,7 +87,11 @@ export type AdminBookingResult =
 export function fetchBookingOptions(day: string): Promise<Loaded<BookingOptions>> {
   return read<BookingOptions>(
     `/api/admin/booking-options?day=${day}`,
-    (body) => Array.isArray(body?.slots) && Array.isArray(body.tariffs) && typeof body.groupLimits?.max === 'number',
+    (body) =>
+      Array.isArray(body?.slots) &&
+      body.slots.every((slot) => Number.isInteger(slot?.seatsLeft)) &&
+      Array.isArray(body.tariffs) &&
+      typeof body.groupLimits?.max === 'number',
   );
 }
 

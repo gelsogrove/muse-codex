@@ -7,6 +7,7 @@ import type { BookingReader } from '../../../ports/bookingReader';
 import type { BookingStore, SavedBooking } from '../../../ports/bookingStore';
 import type { InTransaction } from '../../../ports/inTransaction';
 import { createApp } from './app';
+import { openApiDocument } from './openapi';
 
 let logs: jest.SpyInstance[];
 
@@ -41,7 +42,7 @@ const school = {
 };
 
 /** A logged in user, fake stores that keep what is saved, and a fake mail service. */
-function setup(role: Role = 'admin') {
+function setup(role: Role = 'admin', slotCapacity = INITIAL_PRICES_AND_LIMITS.slotCapacity) {
   const saved = new Map<string, SavedBooking>();
   const bookingStore: jest.Mocked<BookingStore> = {
     findByRequestId: jest.fn(async (requestId) => saved.get(requestId)),
@@ -78,7 +79,10 @@ function setup(role: Role = 'admin') {
     update: jest.fn(),
     setActive: jest.fn(),
   };
-  const pricesAndLimitsStore = { get: jest.fn().mockResolvedValue(INITIAL_PRICES_AND_LIMITS), save: jest.fn() };
+  const pricesAndLimitsStore = {
+    get: jest.fn().mockResolvedValue({ ...INITIAL_PRICES_AND_LIMITS, slotCapacity }),
+    save: jest.fn(),
+  };
   const inTransaction: InTransaction = (work) =>
     work({ bookings: bookingStore, calendar: calendarStore, guides: guideStore, pricesAndLimits: pricesAndLimitsStore });
   const mailer = { send: jest.fn(async () => {}) };
@@ -140,7 +144,7 @@ describe('POST /admin/bookings', () => {
   });
 
   it('accepts 999 people of a tariff once confirmed', async () => {
-    const response = await setup().post({ ...school, participants: { school: 999 }, total: 299_700 });
+    const response = await setup('admin', 999).post({ ...school, participants: { school: 999 }, total: 299_700 });
 
     expect(response.status).toBe(201);
   });
@@ -251,7 +255,7 @@ describe('GET /admin/booking-options', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
-    expect(response.body.slots[0]).toStrictEqual({ start: '10:00', guides: [] });
+    expect(response.body.slots[0]).toStrictEqual({ start: '10:00', guides: [], seatsLeft: 50 });
     expect(response.body.tariffs).toHaveLength(6);
     expect(response.body.groupLimits).toStrictEqual({ min: 1, max: 16 });
   });
@@ -270,5 +274,24 @@ describe('GET /admin/booking-options', () => {
     const response = await request(setup(role).app).get('/admin/booking-options?day=2027-01-12').set('Cookie', cookie);
 
     expect(response.status).toBe(status);
+  });
+});
+
+describe('a booking beyond the seats of the slot', () => {
+  it.each([
+    ['of the administrator, although confirmed', '/admin/bookings', school],
+    ['of a visitor', '/bookings', { ...school, participants: { full: 11 }, total: 7700 }],
+  ])('answers 409 NOT_ENOUGH_SEATS to one %s, and saves nothing', async (_case, path, body) => {
+    const { app, bookingStore } = setup('admin', 10);
+
+    const response = await request(app).post(path).set('Cookie', 'session=token').send(body);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ code: 'NOT_ENOUGH_SEATS' });
+    expect(bookingStore.create).not.toHaveBeenCalled();
+  });
+
+  it.each(['/bookings', '/admin/bookings'] as const)('is documented among the answers of POST %s', (path) => {
+    expect(JSON.stringify(openApiDocument.paths[path].post.responses['409'])).toContain('NOT_ENOUGH_SEATS');
   });
 });

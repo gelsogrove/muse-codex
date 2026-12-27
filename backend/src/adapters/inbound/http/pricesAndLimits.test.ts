@@ -81,6 +81,7 @@ describe('GET /admin/prices-and-limits', () => {
       prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
       groupLimits: { min: 1, max: 16 },
       maxSimultaneousVisits: null,
+      slotCapacity: 50,
     });
   });
 });
@@ -172,7 +173,7 @@ describe('PUT /admin/prices-and-limits', () => {
     ['a missing price', withPrices({ school: undefined })],
     ['no group limits', { ...INITIAL_PRICES_AND_LIMITS, groupLimits: undefined }],
     ['a missing minimum', withLimits({ min: undefined })],
-    ['no limit of simultaneous visits, not even null', { prices, groupLimits }],
+    ['no limit of simultaneous visits, not even null', { prices, groupLimits, slotCapacity: 50 }],
     ['a list', []],
   ])('refuses a body with %s', async (_case, body) => {
     const { app, store } = setup();
@@ -206,6 +207,26 @@ describe('PUT /admin/prices-and-limits', () => {
     await put(app)
       .send(withLimits({ min: 10, max: 8 }))
       .expect(400, { code: 'INVALID_GROUP_LIMITS' });
+
+    expect(store.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('PUT /admin/prices-and-limits, capacity of a slot', () => {
+  const withCapacity = (slotCapacity: unknown) => ({ ...INITIAL_PRICES_AND_LIMITS, slotCapacity });
+
+  it.each([1, 999])('saves %i, also below the maximum of a group', async (slotCapacity) => {
+    const { app } = setup();
+
+    await put(app).send(withCapacity(slotCapacity)).expect(204);
+
+    expect((await read(app)).body.slotCapacity).toBe(slotCapacity);
+  });
+
+  it.each([0, -1, 2.5, 1000, '50', true, null, undefined])('refuses %j', async (value) => {
+    const { app, store } = setup();
+
+    await put(app).send(withCapacity(value)).expect(400, { code: 'INVALID_REQUEST' });
 
     expect(store.save).not.toHaveBeenCalled();
   });

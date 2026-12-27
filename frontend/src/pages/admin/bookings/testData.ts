@@ -45,12 +45,13 @@ export const options: BookingOptions = {
   slots: [
     {
       start: '10:00',
+      seatsLeft: 46,
       guides: [
         { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'it' },
         { id: 7, firstName: 'Maria', lastName: 'Rossi', language: 'de' },
       ],
     },
-    { start: '11:30', guides: [] },
+    { start: '11:30', guides: [], seatsLeft: 50 },
   ],
   tariffs: [
     { tariff: 'full', ticketPrice: 700, guideFee: 500 },

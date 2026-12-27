@@ -2,7 +2,7 @@
 
 **Stato**: Fatto
 
-**Descrizione**: l'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. Da TASK-EPIC02-TASK07 il minimo e il limite di visite contemporanee valgono solo per chi prende la guida.
+**Descrizione**: l'amministratore modifica i prezzi dei biglietti e la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee. Da TASK-EPIC02-TASK07 il minimo e il limite di visite contemporanee valgono solo per chi prende la guida. La capienza degli slot, nella stessa schermata, è arrivata con TASK-EPIC02-TASK08.
 
 **Sotto-task**
 - Salvare nel database prezzi e limiti, con i valori iniziali del glossario.

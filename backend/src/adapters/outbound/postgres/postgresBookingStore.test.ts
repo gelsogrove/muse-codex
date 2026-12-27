@@ -42,14 +42,16 @@ describe('PostgreSQL booking store', () => {
     await expect(fakePool().store.findByRequestId(booking.requestId)).resolves.toBeUndefined();
   });
 
-  it('reads only the confirmed bookings with a guide between two days', async () => {
-    const booked = [{ day: '2027-01-13', start: '10:00', guideId: 7 }];
+  it('reads the confirmed bookings between two days, with or without a guide, and their people', async () => {
+    const booked = [{ day: '2027-01-13', start: '10:00', guideId: null, people: 4 }];
     const { store, query } = fakePool(booked);
 
     await expect(store.findConfirmed('2027-01-12', '2027-04-12')).resolves.toEqual(booked);
     expect(sqlOf(query)).toBe(
-      `SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, guide_id AS "guideId" FROM bookings ` +
-        `WHERE status = 'confirmed' AND guide_id IS NOT NULL AND day BETWEEN $1 AND $2`,
+      `SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, guide_id AS "guideId", ` +
+        `sum((line->>'participants')::int)::int AS people ` +
+        `FROM bookings CROSS JOIN LATERAL jsonb_array_elements(lines) AS line ` +
+        `WHERE status = 'confirmed' AND day BETWEEN $1 AND $2 GROUP BY bookings.day, start_time, guide_id`,
     );
     expect(query.mock.calls[0][1]).toEqual(['2027-01-12', '2027-04-12']);
   });
