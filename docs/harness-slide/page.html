@@ -438,7 +438,7 @@ const CARDS = {
   verify: () => ({ title: "/verify: passa tutto?", text: "build, lint, test:hooks, test:unit, test:e2e e test:coverage",
     yes: "sì \u2192 si va avanti", no: "no \u2192 si torna a developer",
     back: { phase: 2, part: "d-go" }, said: "si torna all'agente <code>developer</code>, che corregge." }),
-  review: () => ({ title: "I due verdetti sono positivi?", text: "Basta un problema per non passare.",
+  review: () => ({ title: "I due verdetti sono positivi?", text: "Basta un verdetto negativo per tornare indietro.",
     yes: "sì \u2192 tocca a te provare", no: "no \u2192 i problemi vanno a developer", skip: true, next: true }),
   funziona: () => ({ title: "\u270B Funziona?", text: "Prova il lavoro: l'orchestratore aspetta la tua risposta.",
     yes: "sì \u2192 documentazione, commit e pull request", no: "no \u2192 si torna a developer",
@@ -462,8 +462,8 @@ const flow = (os) => [
     steps: [
       { on: [], solo: true, text: "Avvii l'orchestratore con <kbd>claude --agent orchestrator</kbd>, poi lanci <kbd>/dev-orchestrator</kbd> con il task." },
       { on: ["pull"], solo: true, text: "Da solo: torna su <code>main</code> e aggiorna il codice con <kbd>git pull --ff-only</kbd>. Se ci sono modifiche in sospeso, si ferma." },
-      { on: ["task"], solo: true, text: "Da solo: legge il task in <code>docs/jira/</code>, che qui simula Jira." },
-      { on: ["branch"], solo: true, text: "Da solo: crea il branch <kbd>feature/&lt;TASK-ID&gt;-&lt;nome&gt;</kbd> e segna il task «In corso»." },
+      { on: ["task"], solo: true, text: "Da solo: legge il task in <code>docs/jira/</code>, che qui simula Jira. Se invece hai scritto una frase, il task è quella." },
+      { on: ["branch"], solo: true, text: "Da solo: crea il branch <kbd>feature/&lt;TASK-ID&gt;-&lt;nome&gt;</kbd> e segna il task «In corso». Con una frase il branch è <kbd>feature/&lt;nome&gt;</kbd> e non c'è nulla da segnare." },
     ] },
   { name: "Analizza", who: "con analyst",
     parts: [

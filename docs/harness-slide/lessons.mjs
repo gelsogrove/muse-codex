@@ -17,7 +17,7 @@ export const LESSONS = [
     challenge: [
       "Controlla di avere Node.js 22.13 o successivo e Docker. Più avanti servono anche <code>jq</code> (per gli hook), <code>gh</code> (per le pull request) e <code>openspec</code> (per lo spec-driven).",
       "Scarica il progetto e installa le dipendenze.<pre>git clone https://github.com/gelsogrove/muse-codex.git\ncd muse-codex\nnpm install</pre>",
-      "Copia il file d'esempio, che ha valori fittizi, e avvia i servizi. Poi apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>cp .env.example .env\ndocker compose up --build</pre>",
+      "Copia il file d'esempio (<code>-n</code> non tocca quello che hai già) e avvia i servizi. Poi apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>cp -n .env.example .env\ndocker compose up --build</pre>",
       "Apri questo corso dal tuo computer: <kbd>npm run course</kbd>, poi <a href='http://localhost:8765' target='_blank' rel='noopener'>http://localhost:8765</a>.",
     ],
     files: [],
@@ -236,7 +236,7 @@ Questa regola vale per ...</pre>
     tag: "Uno script che parte da solo a un evento",
     inv: "hook",
     what: "Un comando legato a un evento. Qui sono tre:<ul><li><code>guard-sensitive.sh</code>, prima di <code>Edit</code> e <code>Write</code>: protegge i file <code>.env</code> e <code>CLAUDE.md</code></li><li><code>guard-env.sh</code>, prima di <code>Bash</code>: ferma i comandi che nominano un file <code>.env</code></li><li><code>guard-pr.sh</code>, prima di <code>Bash</code>: niente pull request senza review o con le specifiche indietro</li></ul>",
-    when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push. Sulla pull request ci pensa GitHub: <code>verify.yml</code> rilancia build, lint e test.",
+    when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push. Sulla pull request ci pensa GitHub: <code>verify.yml</code> rilancia build, lint e test. Dependabot, ogni settimana, propone gli aggiornamenti delle librerie.",
     warn: "Negli hook di Claude Code un exit 1 non blocca, serve il 2; in quelli di Husky basta l'1. Se manca <code>jq</code>, <code>guard-sensitive.sh</code> blocca comunque: meglio fermarsi che lasciar passare.",
     files: [
       ".claude/settings.json",
@@ -320,7 +320,7 @@ Questa regola vale per ...</pre>
     warn: "",
     files: [".claude/agents/orchestrator.md", ".claude/commands/dev-orchestrator.md"],
     challenge: [
-      "Su una copia senza modifiche in sospeso, avvia l'orchestratore: <kbd>claude --agent orchestrator</kbd>.",
+      "Su una copia senza modifiche in sospeso, installa il browser dei test, <kbd>npx playwright install chromium</kbd>, e avvia l'orchestratore: <kbd>claude --agent orchestrator</kbd>.",
       "Dagli un lavoro piccolo: <kbd>/dev-orchestrator la pagina di stato mostra anche l'ora del controllo</kbd>. Se chiede di OpenSpec, rispondi no.",
       "Non approvare subito il piano: chiedi una modifica. Guarda chi la fa: l'orchestratore o <code>analyst</code>?",
       "Quando chiede «Funziona?», prova la pagina e rispondi. Fermati prima della pull request: qui basta arrivare al commit.",
