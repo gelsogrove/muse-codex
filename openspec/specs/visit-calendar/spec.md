@@ -4,7 +4,7 @@
 Dire quali visite si possono fare in un giorno, e permettere all'amministratore di cambiare periodi, orari, chiusure e singoli giorni. Le prenotazioni si fanno solo in questi orari; il calendario non controlla ancora quelle già fatte.
 ## Requirements
 ### Requirement: Slot di un giorno di apertura
-Il dominio MUST restituire, per un giorno di apertura, gli inizi delle visite di 60 minuti del periodo che contiene quel giorno. In un giorno festivo MUST usare il periodo riservato ai festivi che lo contiene, se c'è, altrimenti quello normale.
+Il dominio MUST restituire, per un giorno di apertura, gli inizi degli slot di 60 minuti del periodo che contiene quel giorno. In un giorno festivo MUST usare il periodo riservato ai festivi che lo contiene, se c'è, altrimenti quello normale.
 
 #### Scenario: inverno
 - **WHEN** si chiedono con i valori iniziali gli slot di martedì 12 gennaio 2027
@@ -42,7 +42,7 @@ Il dominio MUST NOT restituire slot in un giorno di chiusura settimanale del suo
 - **THEN** l'elenco è sempre vuoto
 
 ### Requirement: Giorni festivi
-Il dominio MUST considerare festivi il 1° e il 6 gennaio, Pasqua, il Lunedì dell'Angelo, il 25 aprile, il 1° maggio, il 2 giugno, il 15 agosto, il 4 ottobre, il 1° novembre, l'8, il 25 e il 26 dicembre. Se un festivo cade di lunedì, MUST valere il giorno di chiusura del periodo riservato ai festivi.
+Il dominio MUST considerare festivi il 1° e il 6 gennaio, Pasqua, il Lunedì dell'Angelo, il 25 aprile, il 1° maggio, il 2 giugno, il 15 agosto, il 4 ottobre dal 2026, il 1° novembre, l'8, il 25 e il 26 dicembre. Se un festivo cade di lunedì, MUST valere il giorno di chiusura del periodo riservato ai festivi.
 
 #### Scenario: domenica
 - **WHEN** si chiedono con i valori iniziali gli slot di domenica 10 gennaio 2027
@@ -95,7 +95,7 @@ L'amministratore MUST poter leggere con `GET /admin/calendar` i periodi e le chi
 - **THEN** quel giorno resta chiuso
 
 ### Requirement: Configurazione coerente
-Il backend MUST rifiutare per intero una configurazione in cui un giorno dell'anno non ha esattamente un periodo normale, in cui due periodi riservati ai festivi si sovrappongono, oppure in cui gli orari o gli inizi delle visite non sono coerenti.
+Il backend MUST rifiutare per intero una configurazione in cui un giorno dell'anno non ha esattamente un periodo normale, in cui due periodi riservati ai festivi si sovrappongono, oppure in cui gli orari o gli inizi degli slot non sono coerenti.
 
 #### Scenario: giorni scoperti o doppi
 - **WHEN** arriva una configurazione in cui un giorno, 29 febbraio compreso, non ha nessun periodo normale o ne ha due
@@ -144,7 +144,7 @@ Il frontend MUST mostrare all'amministratore, in italiano, periodi, calendario d
 
 #### Scenario: apertura della schermata
 - **WHEN** l'amministratore apre la schermata
-- **THEN** vede per ogni periodo date, mattina, pomeriggio, inizi delle visite e giorno di chiusura, il calendario del mese con i giorni chiusi sbarrati, e le chiusure speciali
+- **THEN** vede per ogni periodo date, mattina, pomeriggio, inizi degli slot e giorno di chiusura, il calendario del mese con i giorni chiusi sbarrati, e le chiusure speciali
 
 #### Scenario: giorno toccato
 - **WHEN** l'amministratore tocca un giorno aperto del calendario
