@@ -4,6 +4,7 @@ import {
   currentMonth,
   daysInMonth,
   leadingBlanks,
+  listedDays,
   longDay,
   monthName,
   monthTitle,
@@ -64,6 +65,22 @@ describe('days', () => {
 
   it.each(['', '09-', '-08'])('writes a dash for the incomplete date "%s"', (date) => {
     expect(periodDates(date, '06-30')).toBe('- - 30 giu');
+  });
+});
+
+describe('lists of days', () => {
+  const days = (count: number) =>
+    Array.from({ length: count }, (_, index) => `2027-01-${String(index + 1).padStart(2, '0')}`);
+
+  it('writes each day in full', () => {
+    expect(listedDays(['2027-01-12', '2027-01-14'])).toBe('martedì 12 gennaio 2027, giovedì 14 gennaio 2027');
+  });
+
+  it('writes every day, however many they are', () => {
+    const listed = listedDays(days(12));
+
+    expect(listed.split(', ')).toHaveLength(12);
+    expect(listed).toMatch(/, martedì 12 gennaio 2027$/);
   });
 });
 

@@ -4,6 +4,7 @@ import {
   fetchCalendarSettings,
   saveCalendarSettings,
   setCalendarDayOpen,
+  type Booked,
   type CalendarDay,
   type CalendarSettings,
   type Failure,
@@ -13,10 +14,11 @@ import {
 import shared from '../AdminPage.module.scss';
 import { EXPIRED_MESSAGE, UNAVAILABLE_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
+import { capitalize } from '../../../../../backend/src/shared/capitalize';
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import controls from '../controls.module.scss';
 import styles from './CalendarPage.module.scss';
-import { currentMonth, longDay, shiftMonth } from './calendarText';
+import { currentMonth, listedDays, longDay, shiftMonth } from './calendarText';
 import { MonthCalendar } from './MonthCalendar';
 import { PeriodForm } from './PeriodForm';
 import { PeriodTable } from './PeriodTable';
@@ -26,9 +28,16 @@ import { SpecialClosures } from './SpecialClosures';
 const notConfirmedMessage = (day: string) =>
   `La modifica di ${longDay(day)} non è confermata: controlla nel calendario se il giorno è aperto o chiuso.`;
 
+const MOVE_FIRST = 'Prima spostale o cancellale in «Prenotazioni».';
+
+const notClosedMessage = (day: string) => `${capitalize(longDay(day))} non è stato chiuso: ha prenotazioni. ${MOVE_FIRST}`;
+
+const leftOutMessage = (days: string[]) =>
+  `Non è stato salvato niente. Resterebbero fuori le prenotazioni di questi giorni: ${listedDays(days)}. ${MOVE_FIRST}`;
+
 const CLOSURES_NOT_CONFIRMED = 'La modifica alle chiusure speciali non è confermata';
 
-type SaveError = Exclude<SaveResult, 'ok' | 'expired'>;
+type SaveError = Exclude<SaveResult, 'ok' | 'expired' | Booked>;
 
 const SAVE_MESSAGES: Record<SaveError, string> = {
   'invalid-periods':
@@ -62,7 +71,7 @@ export function CalendarPage() {
   const [editing, setEditing] = useState<{ index: number; isNew: boolean } | null>(null);
   const [saving, setSaving] = useState<'periods' | 'closures' | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<SaveError | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [closuresError, setClosuresError] = useState<string | null>(null);
 
   const shownMonth = useRef(month);
@@ -164,6 +173,10 @@ export function CalendarPage() {
       setSaved('Chiusure speciali salvate.');
       return;
     }
+    if (typeof result === 'object') {
+      setClosuresError(leftOutMessage(result.days));
+      return;
+    }
     // Without an answer the server may have saved the change anyway: read the closures again.
     const after = result === 'expired' ? { status: result } : await fetchCalendarSettings();
     if (after.status === 'ok') {
@@ -217,7 +230,7 @@ export function CalendarPage() {
     } else if (result === 'expired') {
       setFailure('expired');
     } else if (await loadMonth(shownMonth.current)) {
-      setCalendarError(notConfirmedMessage(day));
+      setCalendarError(typeof result === 'object' ? notClosedMessage(day) : notConfirmedMessage(day));
     }
     pendingDays.current.delete(day);
   }
@@ -240,7 +253,7 @@ export function CalendarPage() {
     } else if (result === 'expired') {
       setFailure('expired');
     } else {
-      setSaveError(result);
+      setSaveError(typeof result === 'object' ? leftOutMessage(result.days) : SAVE_MESSAGES[result]);
     }
   }
 
@@ -296,7 +309,7 @@ export function CalendarPage() {
       </fieldset>
       {saveError && (
         <p className={shared.alert} role="alert">
-          {SAVE_MESSAGES[saveError]}
+          {saveError}
         </p>
       )}
       {/* Always there: some screen readers do not announce a region that appears already filled. */}

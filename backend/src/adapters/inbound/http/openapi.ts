@@ -45,6 +45,23 @@ const bodyErrors = {
 
 const jsonContent = (schema: object) => ({ content: { 'application/json': { schema } } });
 
+const daysWithBookings = {
+  description: 'Booked visits to come would be left out; nothing changes',
+  ...jsonContent({
+    type: 'object',
+    required: ['code', 'days'],
+    properties: {
+      code: { type: 'string', enum: ['DAYS_WITH_BOOKINGS'] },
+      days: {
+        type: 'array',
+        items: { type: 'string', format: 'date' },
+        description: 'The days of those visits, in order',
+        example: ['2027-01-12', '2027-01-14'],
+      },
+    },
+  }),
+};
+
 const time = { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '09:30' };
 const yearlyDate = { type: 'string', pattern: '^\\d{2}-\\d{2}$', description: 'MM-DD', example: '07-01' };
 const timeRange = { type: 'object', required: ['from', 'to'], properties: { from: time, to: time } };
@@ -832,6 +849,7 @@ export const openApiDocument = {
             'INVALID_PERIODS',
             'INVALID_OPENING_HOURS',
           ),
+          '409': daysWithBookings,
           ...adminErrors,
           ...bodyErrors,
         },
@@ -866,6 +884,7 @@ export const openApiDocument = {
         responses: {
           '204': { description: 'Saved' },
           '400': errorResponse('The day does not exist, or open is not a boolean', 'INVALID_REQUEST'),
+          '409': daysWithBookings,
           ...adminErrors,
           ...bodyErrors,
         },

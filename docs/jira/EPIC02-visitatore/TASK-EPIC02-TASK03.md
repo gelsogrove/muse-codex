@@ -6,7 +6,7 @@
 
 Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione, ma prima che il museo usi il sistema.
 1. Fatta: il visitatore prenota dal browser, con giorno e orario, guida facoltativa, partecipanti, dati, pagamento simulato e conferma.
-2. Da fare: il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
+2. Fatta: il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
 3. Da fare: le guide, con la riassegnazione delle visite, o il rifiuto se non c'è alternativa.
 
 **Sotto-task**

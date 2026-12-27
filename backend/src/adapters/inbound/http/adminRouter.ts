@@ -39,7 +39,7 @@ export function createAdminRouter(
   });
 
   router.use(createAdminBookingsRouter(bookings));
-  router.use('/calendar', createCalendarRouter(calendarStore));
+  router.use('/calendar', createCalendarRouter(calendarStore, bookings.inTransaction));
   router.use('/guides', createGuidesRouter(guideStore));
   router.use('/prices-and-limits', createPricesAndLimitsRouter(pricesAndLimitsStore));
 

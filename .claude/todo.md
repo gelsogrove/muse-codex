@@ -37,6 +37,7 @@ Segnalati da `security-reviewer`, task dopo task, non bloccanti in locale:
 - quando nasceranno le esportazioni: neutralizzare le formule nei nomi (`=…`);
 - email vere: servizio di posta e mittente del museo in `.env`, SPF, DKIM e DMARC sul dominio. Usare un servizio con utente e password: senza utente la cifratura non è obbligatoria, e indirizzo e PDF viaggerebbero in chiaro. I limiti di invio stanno in memoria: valgono per un solo processo e si azzerano al riavvio;
 - `nodemailer` riceve correzioni di sicurezza solo nell'ultima versione maggiore, che Dependabot qui non propone: controllarla a mano;
+- calendario: chi salva i periodi con «Salva» da una pagina «Aperture e orari» aperta da tempo toglie una chiusura speciale aggiunta nel frattempo da un altro amministratore. Le prenotazioni restano protette, perché il server rifiuta ciò che le lascerebbe fuori: è un lavoro a parte;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 
 ## Infrastruttura

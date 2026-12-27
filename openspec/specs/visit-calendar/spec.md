@@ -1,7 +1,7 @@
 # visit-calendar Specification
 
 ## Purpose
-Dire quali visite si possono fare in un giorno, e permettere all'amministratore di cambiare periodi, orari, chiusure e singoli giorni. Le prenotazioni si fanno solo in questi orari; il calendario non controlla ancora quelle già fatte.
+Dire quali visite si possono fare in un giorno, e permettere all'amministratore di cambiare periodi, orari, chiusure e singoli giorni. Le prenotazioni si fanno solo in questi orari, e una modifica al calendario che ne lascerebbe fuori una già fatta è rifiutata.
 ## Requirements
 ### Requirement: Slot di un giorno di apertura
 Il dominio MUST restituire, per un giorno di apertura, gli inizi degli slot di 60 minuti del periodo che contiene quel giorno. In un giorno festivo MUST usare il periodo riservato ai festivi che lo contiene, se c'è, altrimenti quello normale.
@@ -128,6 +128,29 @@ Il backend MUST restituire con `GET /admin/calendar/days` tutti i giorni del mes
 - **WHEN** il mese manca o non esiste, come `2027-13`
 - **THEN** la risposta è 400 con codice `INVALID_REQUEST`
 
+### Requirement: Prenotazioni protette dalle modifiche
+`PUT /admin/calendar/days/{day}` e `PUT /admin/calendar` MUST rifiutare con 409 e codice `DAYS_WITH_BOOKINGS` una modifica dopo la quale una visita prenotata, non cancellata e non ancora cominciata non è più tra gli slot del suo giorno. MUST valere con e senza guida, e senza limite di mesi. La risposta MUST elencare in `days` i giorni interessati, in ordine e senza doppioni, e niente della modifica MUST restare salvato. Una prenotazione che era già fuori dagli slot prima della modifica MUST NOT bloccarla. Le modifiche al calendario e le prenotazioni MUST aspettarsi a vicenda.
+
+#### Scenario: giorno con una prenotazione
+- **WHEN** l'amministratore chiude un giorno futuro che ha una prenotazione confermata, anche senza guida
+- **THEN** la risposta è 409 con codice `DAYS_WITH_BOOKINGS` e quel giorno in `days`, e il giorno resta aperto
+
+#### Scenario: ora di inizio tolta
+- **WHEN** l'amministratore salva un periodo senza le 11:30, e due giorni di quel periodo hanno prenotazioni alle 11:30
+- **THEN** la risposta è 409 con i due giorni in `days`, e periodi e orari restano quelli di prima
+
+#### Scenario: chiusura speciale
+- **WHEN** l'amministratore aggiunge una chiusura speciale in un giorno che ha prenotazioni
+- **THEN** la risposta è 409 e la chiusura non è salvata
+
+#### Scenario: prenotazione cancellata o passata
+- **WHEN** nel giorno ci sono solo prenotazioni cancellate, oppure visite già cominciate
+- **THEN** il giorno si chiude
+
+#### Scenario: prenotazione e chiusura insieme
+- **WHEN** una prenotazione e la chiusura dello stesso giorno arrivano insieme
+- **THEN** ne passa una sola: o la prenotazione è rifiutata perché il giorno è chiuso, o la chiusura è rifiutata perché il giorno ha una prenotazione
+
 ### Requirement: Calendario riservato all'amministratore
 Ogni endpoint del calendario MUST rispondere solo a un amministratore, e MUST essere descritto nella documentazione Swagger.
 
@@ -147,7 +170,7 @@ Il frontend MUST mostrare all'amministratore, in italiano, periodi, calendario d
 - **THEN** vede per ogni periodo date, mattina, pomeriggio, inizi degli slot e giorno di chiusura, il calendario del mese con i giorni chiusi sbarrati, e le chiusure speciali
 
 #### Scenario: giorno toccato
-- **WHEN** l'amministratore tocca un giorno aperto del calendario
+- **WHEN** l'amministratore tocca un giorno aperto del calendario, senza prenotazioni
 - **THEN** il giorno diventa chiuso, e lo è ancora dopo aver ricaricato la pagina
 
 #### Scenario: configurazione salvata
@@ -163,11 +186,11 @@ Il frontend MUST mostrare all'amministratore, in italiano, periodi, calendario d
 - **THEN** cambia solo quella chiusura, e ciò che ha salvato l'altro resta
 
 #### Scenario: chiusura speciale non confermata
-- **WHEN** l'API non risponde o risponde con un errore mentre si salva una chiusura speciale
+- **WHEN** l'API non risponde, o risponde con un errore diverso dal rifiuto per prenotazioni, mentre si salva una chiusura speciale
 - **THEN** la pagina rilegge le chiusure dal server, mostra quelle, e dice che la modifica non è confermata
 
 #### Scenario: configurazione rifiutata
-- **WHEN** il server rifiuta la configurazione
+- **WHEN** il server rifiuta la configurazione perché non è valida
 - **THEN** un messaggio annunciato dagli screen reader dice se il problema è nei periodi o negli orari, e i valori inseriti restano nella pagina
 
 #### Scenario: servizio non disponibile
@@ -178,3 +201,10 @@ Il frontend MUST mostrare all'amministratore, in italiano, periodi, calendario d
 - **WHEN** si arriva a un giorno del calendario con la tastiera
 - **THEN** il pulsante dice la data per esteso e se il giorno è aperto o chiuso
 
+#### Scenario: giorno con prenotazioni
+- **WHEN** l'amministratore tocca un giorno aperto che ha prenotazioni
+- **THEN** il giorno resta aperto, e la schermata dice che non è stato chiuso perché ha prenotazioni, da spostare o cancellare prima in «Prenotazioni»
+
+#### Scenario: salvataggio che lascia fuori prenotazioni
+- **WHEN** l'amministratore salva periodi, orari o chiusure speciali che lascerebbero fuori delle prenotazioni
+- **THEN** la schermata dice che non è stato salvato niente ed elenca tutti i giorni interessati. I periodi e gli orari scritti restano nella pagina; una chiusura speciale rifiutata va scelta di nuovo
