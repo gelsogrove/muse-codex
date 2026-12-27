@@ -45,8 +45,8 @@ Per la gravità usa: critica (accesso o dati personali esposti), alta (vulnerabi
 
 **A06 Progettazione non sicura**
 - Il QR code non può essere riusato per entrare due volte.
-- I limiti di partecipanti, disponibilità e visite contemporanee sono verificati nel backend, non solo nell'interfaccia.
-- Il flag `PAYMENT_MODE` non si può cambiare da richieste del client.
+- I limiti di partecipanti, disponibilità, capienza e visite contemporanee sono verificati nel backend, non solo nell'interfaccia.
+- Lo stato del pagamento lo decide il server: una richiesta del client non può impostarlo né cambiarlo.
 
 **A07 Errori di autenticazione**
 - Il login ha un limite ai tentativi falliti.
@@ -54,7 +54,7 @@ Per la gravità usa: critica (accesso o dati personali esposti), alta (vulnerabi
 - Nessuna credenziale predefinita nel codice.
 
 **A08 Fallimenti di integrità del software e dei dati**
-- I dati che arrivano dal client non sono considerati attendibili: prezzo, stato o identificativi della guida non si accettano dal frontend.
+- I dati che arrivano dal client non sono considerati attendibili: prezzo e stato non si accettano dal frontend. Il totale e la guida che il client manda si confrontano con quelli che calcola il server.
 - Il codice e le dipendenze vengono da fonti attese.
 
 **A09 Fallimenti nel logging e nell'alerting**

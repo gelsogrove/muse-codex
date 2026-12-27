@@ -1,7 +1,7 @@
 {
   "name": "museo-codex",
   "private": true,
-  "description": "Prenotazione delle visite guidate del Museo del Codex di Rossano, usata per imparare l'harness di Claude Code.",
+  "description": "Prenotazione dell'ingresso al Museo del Codex di Corigliano-Rossano, con o senza visita guidata, usata per imparare l'harness di Claude Code.",
   "scripts": {
     "test": "npm run test:unit",
     "prepare": "husky",

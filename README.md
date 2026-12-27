@@ -1,6 +1,6 @@
 # Prenotazione visite del Museo del Codex
 
-Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
+Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
 
 1. Crea il file `.env`:
 
@@ -39,6 +39,16 @@ Serve solo Docker. Configurazione per lo sviluppo, non per la produzione.
 - `SMTP_HOST` e `SMTP_PORT`: il servizio di posta. Senza `SMTP_HOST` l'API parte e non manda email;
 - `SMTP_USER` e `SMTP_PASSWORD`, sempre insieme: l'accesso al servizio, su una connessione cifrata;
 - `MAIL_FROM`: l'indirizzo da cui partono le email.
+
+## Lavorare con l'harness
+
+Per far lavorare Claude Code sul progetto, con i suoi comandi e i suoi controlli, servono anche:
+
+- Node.js 22.13 o successivo e `npm install`: build, lint e test girano fuori da Docker;
+- `jq`: senza, l'hook che protegge i file sensibili blocca ogni modifica di Claude;
+- `gh`, la CLI di GitHub, per aprire le pull request;
+- il browser dei test end-to-end: `npx playwright install chromium`;
+- `openspec`, per lavorare in modo spec-driven e per controllare le specifiche quando si aggiorna la documentazione: `npm install -g @fission-ai/openspec@1.4.1`.
 
 ## Corso sull'harness
 

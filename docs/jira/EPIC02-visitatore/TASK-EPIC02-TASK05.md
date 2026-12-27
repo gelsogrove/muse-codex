@@ -4,7 +4,7 @@
 
 **Descrizione**: l'interfaccia per i visitatori funziona su smartphone, tablet e desktop, in cinque lingue. L'area amministrativa è solo in italiano e si usa da computer.
 
-Le schermate di oggi rispettano già i criteri. Si chiude dopo TASK-EPIC02-TASK04, che aggiunge il QR code alla conferma.
+TASK-EPIC02-TASK04, che ha aggiunto il QR code alla conferma, è fatto. Per chiudere questo task manca una prova: nessun test controlla lo schermo di 375 px, perché i test end-to-end usano un telefono largo 412 px.
 
 **Sotto-task**
 - Realizzare il flusso di prenotazione responsive, mobile first.

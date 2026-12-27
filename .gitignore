@@ -49,3 +49,5 @@ Thumbs.db
 # Personal settings only. The rest of .claude/ (rules, skills,
 # commands, agents, hooks) is shared through the repository.
 .claude/settings.local.json
+# The copies of the project where other Claude Code sessions work.
+.claude/worktrees/

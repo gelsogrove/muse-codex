@@ -10,7 +10,7 @@ Non può modificare né annullare da solo una prenotazione: contatta il museo. D
 
 ## L'amministratore
 
-L'amministratore entra con le proprie credenziali e usa dal computer un'area solo in italiano. Gestisce il calendario di aperture, chiusure e orari. Si sposta tra i giorni delle prenotazioni, vede quanto è stato pagato per ognuna, le crea, le modifica e le cancella. Aggiunge, modifica, disattiva e riattiva le guide e ne imposta le lingue, le disponibilità e le assenze. Modifica i prezzi, configura i limiti dei gruppi e consulta le statistiche.
+L'amministratore entra con le proprie credenziali e usa dal computer un'area solo in italiano. Gestisce il calendario di aperture, chiusure e orari. Si sposta tra i giorni delle prenotazioni, vede quanto è stato pagato per ognuna, le crea, le modifica e le cancella. Aggiunge, modifica, disattiva e riattiva le guide e ne imposta le lingue, le disponibilità e le assenze. Modifica i prezzi, configura i limiti dei gruppi e la capienza degli slot, e consulta le statistiche.
 
 ## L'operatore all'ingresso
 

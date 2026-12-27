@@ -4,18 +4,18 @@ Note di lavoro sul livello agentico. Quello che è ancora da fare, e quando.
 
 ## Skill
 
-- **`create-endpoint`**: già scritta, da provare sul primo endpoint vero.
-- **`create-migration`**, **`create-page`**, **`create-form`**, **`create-data-view`**: da scrivere dopo il primo lavoro su quella parte.
-- **`create-component`**: già scritta, da provare sul primo componente vero.
+- **`create-endpoint`** e **`create-component`**: scritte. Endpoint e componenti ora ci sono, ma non è verificato che gli agenti le usino: va provato, come le prove della lezione Evals.
+- **`create-migration`**, **`create-page`**, **`create-form`**, **`create-data-view`**: da scrivere. Il primo lavoro su quelle parti è fatto: ci sono migrazioni, pagine e moduli da cui ricavarle.
 
 ## Hook
 
-- Da decidere quando ci sarà codice: un hook che lancia il lint dopo ogni modifica in `frontend/`.
-- I permessi vietano a Claude di leggere `.env`, ma non a uno script lanciato con Bash: valutare un hook.
+- Da decidere, ora che il codice c'è: un hook che lancia il lint dopo ogni modifica in `frontend/`.
+- I permessi vietano a Claude di leggere `.env`, ma non a uno script lanciato con Bash: valutare un hook. È già successo: un `grep` lanciato da un sub-agente sulla radice del progetto ha attraversato i file `.env*`.
+- Il permesso `Read(./.env.*)` blocca anche `.env.example`, che ha solo valori fittizi e che `.claude/hooks/README.md` dichiara modificabile: Claude non può leggerlo né tenerlo aggiornato. Lo decide l'utente.
 
 ## Prima della produzione
 
-Segnalati da `security-reviewer` sullo scheletro, non bloccanti in locale:
+Segnalati da `security-reviewer`, task dopo task, non bloccanti in locale:
 
 - l'API si collega al database come superutente: creare un ruolo con privilegi minimi, separato da quello che applica le migrazioni;
 - l'accesso è limitato per nome utente, non per indirizzo: aggiungere un limite nel proxy, e un tetto alle verifiche di password contemporanee, perché molte insieme rallentano anche il resto dell'API;

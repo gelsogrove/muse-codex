@@ -9,7 +9,7 @@ Questa regola vale per tutti i file dentro `frontend/`.
 
 ## Disegni
 
-- L'interfaccia segue i disegni del canvas indicato in `docs/prd/prd.md`: prima di costruire o cambiare una schermata, guarda il suo disegno. Se il codice deve discostarsi, dillo e chiedi.
+- L'interfaccia segue i disegni del canvas indicato in `docs/prd/prd.md`: prima di costruire o cambiare una schermata, guarda il suo disegno. Se il codice deve discostarsi, dillo e chiedi. Dove `docs/prd/prd.md` dice che un disegno è da aggiornare, valgono i flussi e i requisiti.
 
 ## Componenti
 
