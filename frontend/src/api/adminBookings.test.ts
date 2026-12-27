@@ -1,4 +1,4 @@
-import { createAdminBooking, fetchBooking, fetchBookingOptions, fetchBookings, type AdminBookingRequest } from './adminBookings';
+import { cancelBooking, createAdminBooking, fetchBooking, fetchBookingOptions, fetchBookings, type AdminBookingRequest } from './adminBookings';
 
 function respondWith(status: number, body: unknown = {}) {
   global.fetch = jest.fn().mockResolvedValue({ ok: status < 300, status, json: async () => body });
@@ -135,5 +135,35 @@ describe('the seats of a time', () => {
     respondWith(409, { code: 'NOT_ENOUGH_SEATS' });
 
     await expect(createAdminBooking(request)).resolves.toEqual({ status: 'NOT_ENOUGH_SEATS' });
+  });
+});
+
+describe('cancelBooking', () => {
+  it('asks for the booking to be cancelled', async () => {
+    respondWith(204);
+
+    await expect(cancelBooking(41)).resolves.toBe('ok');
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/admin/bookings/41/status',
+      expect.objectContaining({ method: 'PUT', body: JSON.stringify({ status: 'cancelled' }) }),
+    );
+  });
+
+  it.each([
+    [404, { code: 'BOOKING_NOT_FOUND' }, 'not-found'],
+    [409, { code: 'VISIT_ALREADY_STARTED' }, 'started'],
+    [401, {}, 'expired'],
+    [403, {}, 'expired'],
+    [500, {}, 'unavailable'],
+  ])('reads status %i as %s', async (status, body, expected) => {
+    respondWith(status, body);
+
+    await expect(cancelBooking(41)).resolves.toBe(expected);
+  });
+
+  it('does not know the outcome without an answer', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
+
+    await expect(cancelBooking(41)).resolves.toBe('unavailable');
   });
 });

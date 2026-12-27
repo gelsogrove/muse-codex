@@ -28,6 +28,7 @@ export function BookingList(props: BookingListProps) {
   const { day, typed, rows, unavailable, titleRef, onShow, onType, onTypingEnd, onOpen, onNew } = props;
   const dayId = useId();
   const loading = !rows && !unavailable;
+  const starts = rows ? peoplePerStart(rows) : [];
 
   return (
     <>
@@ -86,14 +87,17 @@ export function BookingList(props: BookingListProps) {
       )}
       {rows && rows.length > 0 && (
         <>
-          <ul className={styles.starts} aria-label="Persone per orario">
-            {peoplePerStart(rows).map(({ start, people }) => (
-              <li className={`${controls.card} ${styles.start}`} key={start}>
-                <span className={styles.time}>Ore {start}</span>
-                <span className={styles.people}>{peopleText(people)}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Empty when every booking of the day is cancelled. */}
+          {starts.length > 0 && (
+            <ul className={styles.starts} aria-label="Persone per orario">
+              {starts.map(({ start, people }) => (
+                <li className={`${controls.card} ${styles.start}`} key={start}>
+                  <span className={styles.time}>Ore {start}</span>
+                  <span className={styles.people}>{peopleText(people)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className={`${controls.card} ${table.scroll}`}>
             <table className={table.table} aria-label="Prenotazioni">
               <thead>
@@ -108,9 +112,12 @@ export function BookingList(props: BookingListProps) {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id}>
+                  <tr className={row.cancelled && styles.cancelled} key={row.id}>
                     <td>{row.start}</td>
-                    <th scope="row">{row.contactName}</th>
+                    <th scope="row">
+                      {row.contactName}
+                      {row.cancelled && <span className={styles.state}> Cancellata</span>}
+                    </th>
                     <td>{row.participants}</td>
                     <td>{guideText(row)}</td>
                     <td>{money('it', row.total)}</td>
@@ -118,7 +125,7 @@ export function BookingList(props: BookingListProps) {
                       <button
                         className={table.edit}
                         type="button"
-                        aria-label={`Apri la prenotazione di ${row.contactName} delle ${row.start}`}
+                        aria-label={`Apri la prenotazione ${row.cancelled ? 'cancellata ' : ''}di ${row.contactName} delle ${row.start}`}
                         onClick={() => onOpen(row.id)}
                       >
                         Apri

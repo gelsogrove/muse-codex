@@ -36,6 +36,6 @@ Fatto in due pull request:
 **Deciso**
 - L'elenco si apre su oggi e ci si sposta con le frecce o scegliendo la data.
 - Il PDF scaricato dall'amministratore è sempre in italiano, perché la lingua della pagina del visitatore non si salva.
-- La colonna «Ingresso», che è nei disegni, arriva con TASK-EPIC04-TASK02; come mostrare le prenotazioni cancellate si decide in TASK-EPIC03-TASK04.
+- La colonna «Ingresso», che è nei disegni, arriva con TASK-EPIC04-TASK02; le prenotazioni cancellate restano nell'elenco, in fondo e in grigio (TASK-EPIC03-TASK04).
 - L'email del referente è facoltativa solo quando prenota l'amministratore. Se c'è, il QR code parte per email, in italiano; se manca, l'amministratore scarica il PDF.
 - Il giorno proposto è quello dell'elenco, o oggi se è già passato. «Senza guida» è già selezionato.

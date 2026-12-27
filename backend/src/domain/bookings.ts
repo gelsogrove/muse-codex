@@ -37,6 +37,7 @@ export class GuideNotAvailable extends Error {}
 export class TotalChanged extends Error {}
 export class GroupSizeOutOfLimits extends Error {}
 export class NotEnoughSeats extends Error {}
+export class VisitAlreadyStarted extends Error {}
 
 /** The starts of the visits of a day that have not begun; none if the museum is closed. */
 export function startsStillToCome(
@@ -45,8 +46,12 @@ export function startsStillToCome(
   settings: CalendarSettings,
   open?: boolean,
 ): string[] {
-  // A visit that starts in this very minute has begun.
-  return slotsOn(day, settings, open).filter((start) => day !== now.day || start > now.time);
+  return slotsOn(day, settings, open).filter((start) => day !== now.day || !hasStarted({ day, start }, now));
+}
+
+/** A visit that starts in this very minute has begun. */
+export function hasStarted({ day, start }: Slot, now: { day: string; time: string }): boolean {
+  return day < now.day || (day === now.day && start <= now.time);
 }
 
 function visitsOf<Visit extends Slot>({ day, start }: Slot, booked: Visit[]): Visit[] {

@@ -27,3 +27,12 @@
   font-size: $font-size-heading;
   font-weight: $font-weight-strong;
 }
+
+.cancelled {
+  color: $color-muted;
+}
+
+.state {
+  font-size: $font-size-label;
+  font-weight: $font-weight-label;
+}

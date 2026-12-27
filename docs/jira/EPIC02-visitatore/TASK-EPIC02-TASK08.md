@@ -15,7 +15,7 @@ Prima di questo task spariva solo la guida già presa: lo slot restava sempre pr
 **Criteri di accettazione**
 - Uno slot che ha raggiunto la capienza non compare nella pagina dei visitatori.
 - Nel conto entrano tutte le persone, anche quelle con una tariffa gratuita.
-- Contano solo le prenotazioni confermate: cancellandone una, i suoi posti tornano liberi. La cancellazione arriva con TASK-EPIC03-TASK04.
+- Contano solo le prenotazioni confermate: cancellandone una, i suoi posti tornano liberi. La cancellazione è arrivata con TASK-EPIC03-TASK04, che lo prova con un test end-to-end.
 - Due prenotazioni che arrivano insieme non superano la capienza.
 - Se i posti finiscono tra la scelta e la conferma, la prenotazione non viene accettata e il visitatore sceglie un altro slot senza perdere partecipanti e dati.
 - Se l'amministratore abbassa la capienza, le prenotazioni già fatte restano.

@@ -15,6 +15,7 @@ interface ReadVisit {
   guide: GuideName | null;
   lines: BookingLine[];
   total: number;
+  cancelled?: boolean;
 }
 
 /** A row of the list of a day: of the contact, the name only. */
@@ -31,10 +32,10 @@ export interface BookingDetail extends ReadVisit, Slot {
 
 /**
  * What only the administrator reads. Apart from BookingStore, so that the public use cases cannot reach
- * the contacts. It reads confirmed bookings only.
+ * the contacts. It reads cancelled bookings too, marked as such.
  */
 export interface BookingReader {
-  /** By time, then by the order they were made in. */
+  /** The cancelled ones last; then by time, then by the order they were made in. */
   findByDay(day: string): Promise<BookingRow[]>;
   findById(id: number): Promise<BookingDetail | undefined>;
   /** The number of the booking a request has made, whatever its status. */

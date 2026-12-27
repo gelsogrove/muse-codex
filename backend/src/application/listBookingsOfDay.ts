@@ -2,15 +2,15 @@ import type { Admin } from '../domain/access';
 import { countParticipants } from '../domain/bookings';
 import type { BookingReader, BookingRow } from '../ports/bookingReader';
 
-export type ListedBooking = Omit<BookingRow, 'lines'> & { participants: number };
+export type ListedBooking = Omit<BookingRow, 'lines' | 'cancelled'> & { participants: number; cancelled?: true };
 
 /**
- * The confirmed bookings of a day, open or closed as the calendar is now. Field by field: browsing the
+ * The bookings of a day, the cancelled ones marked, whether the day is now open or closed. Field by field: browsing the
  * days must not carry contacts, tariffs or codes.
  */
 export async function listBookingsOfDay(admin: Admin, bookings: BookingReader, day: string): Promise<ListedBooking[]> {
   const rows = await bookings.findByDay(day);
-  return rows.map(({ id, start, contactName, lines, guide, language, total }) => ({
+  return rows.map(({ id, start, contactName, lines, guide, language, total, cancelled }) => ({
     id,
     start,
     contactName,
@@ -18,5 +18,7 @@ export async function listBookingsOfDay(admin: Admin, bookings: BookingReader, d
     guide,
     language,
     total,
+    // Only when it is so.
+    ...(cancelled && { cancelled }),
   }));
 }

@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { fetchBooking, fetchBookings } from '../../../api/adminBookings';
+import { cancelBooking, fetchBooking, fetchBookings, type CancelResult } from '../../../api/adminBookings';
 import { readPdf } from '../../../../../backend/src/shared/pdfTestReader';
 import { saveFile } from '../../booking/saveFile';
+import { BookingCard } from './BookingCard';
 import { BookingsPage } from './BookingsPage';
-import { annaDetail, annaRow, paoloRow } from './testData';
+import { annaDetail, annaRow, cancelledRow, paoloRow } from './testData';
+import { stubModalDialog } from './testDialog';
 
 jest.mock('../../../api/adminBookings');
 jest.mock('../../booking/saveFile');
@@ -12,11 +14,15 @@ jest.mock('../../booking/saveFile');
 const listMock = jest.mocked(fetchBookings);
 const bookingMock = jest.mocked(fetchBooking);
 const saveFileMock = jest.mocked(saveFile);
+const cancelMock = jest.mocked(cancelBooking);
 
 const UNAVAILABLE = 'Il servizio non è disponibile. Riprova più tardi.';
 const EXPIRED = 'La sessione è scaduta. Ricarica la pagina per accedere di nuovo.';
 const LOADING = 'Caricamento delle prenotazioni…';
 const EMPTY = 'Nessuna prenotazione per questo giorno.';
+const PDF = 'Scarica il PDF con il QR code';
+const CANCEL = 'Cancella prenotazione';
+const QUESTION = 'Cancellare la prenotazione di Anna Prova? Non si può annullare.';
 
 const button = (name: string) => screen.getByRole('button', { name });
 const press = (name: string) => userEvent.click(button(name));
@@ -52,6 +58,8 @@ beforeEach(() => {
   jest.resetAllMocks();
   listMock.mockResolvedValue({ status: 'ok', data: [annaRow, paoloRow] });
   bookingMock.mockResolvedValue({ status: 'ok', data: annaDetail });
+  cancelMock.mockResolvedValue('ok');
+  stubModalDialog();
 });
 
 afterEach(() => jest.useRealTimers());
@@ -320,5 +328,190 @@ describe('BookingsPage detail', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(EXPIRED);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('BookingsPage cancelled bookings', () => {
+  it('keeps the row in the list, marked and out of the counts', async () => {
+    listMock.mockResolvedValue({ status: 'ok', data: [annaRow, cancelledRow] });
+
+    await openList();
+
+    const [, cancelled] = rowsOf('Prenotazioni');
+    expect(texts(cancelled)).toEqual(['11:30', 'Paolo Esempio Cancellata', '2', 'Senza guida', '14 €', 'Apri']);
+    expect(button('Apri la prenotazione cancellata di Paolo Esempio delle 11:30')).toBeInTheDocument();
+    expect(status()).toHaveTextContent('Martedì 12 gennaio 2027 · 1 prenotazione, 4 persone');
+    expect(within(screen.getByRole('list', { name: 'Persone per orario' })).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('shows no people per time when every booking is cancelled', async () => {
+    listMock.mockResolvedValue({ status: 'ok', data: [cancelledRow] });
+
+    await openList();
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
+    expect(rowsOf('Prenotazioni')).toHaveLength(1);
+  });
+
+  it('shows the detail with the payment, without PDF nor cancellation', async () => {
+    bookingMock.mockResolvedValue({ status: 'ok', data: { ...annaDetail, cancelled: true } });
+
+    await openBooking();
+
+    expect(screen.getByText('Cancellata')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Pagamento' })).toHaveTextContent('pagato');
+    expect(screen.queryByRole('button', { name: PDF })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: CANCEL })).not.toBeInTheDocument();
+  });
+});
+
+describe('BookingsPage cancellation', () => {
+  async function confirmCancellation() {
+    await press(CANCEL);
+    await press('Sì');
+  }
+
+  it('asks before cancelling, with the focus on «No»', async () => {
+    await openBooking();
+
+    await press(CANCEL);
+
+    expect(screen.getByRole('dialog', { name: QUESTION })).toBeInTheDocument();
+    expect(button('No')).toHaveFocus();
+    await press('No');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(cancelMock).not.toHaveBeenCalled();
+  });
+
+  it('cancels, says that no email is sent and shows the booking as cancelled', async () => {
+    await openBooking();
+
+    await confirmCancellation();
+
+    expect(cancelMock).toHaveBeenCalledWith(41);
+    expect(status()).toHaveTextContent('Prenotazione cancellata. Avvisa tu il gruppo: non parte nessuna email.');
+    expect(screen.getByText('Cancellata')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: PDF })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: CANCEL })).not.toBeInTheDocument();
+    expect(heading('Prenotazione di Anna Prova')).toHaveFocus();
+  });
+
+  it('sends one request for a double click on «Sì»', async () => {
+    cancelMock.mockReturnValue(new Promise(() => {}));
+    await openBooking();
+    await press(CANCEL);
+
+    await userEvent.dblClick(button('Sì'));
+
+    expect(cancelMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks nothing again, and does not leave, while cancelling', async () => {
+    cancelMock.mockReturnValue(new Promise(() => {}));
+    await openBooking();
+    await confirmCancellation();
+
+    await press(CANCEL);
+    await press('‹ Torna all’elenco');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button(CANCEL)).toHaveAttribute('aria-disabled', 'true');
+    expect(heading('Prenotazione di Anna Prova')).toBeInTheDocument();
+  });
+
+  it.each<[CancelResult, string]>([
+    ['unavailable', 'Non sappiamo se la prenotazione è stata cancellata. Riprova.'],
+    ['started', 'La visita è già cominciata: non si può più cancellare.'],
+    ['not-found', 'Prenotazione non trovata.'],
+  ])('says why after the answer %s', async (result, message) => {
+    cancelMock.mockResolvedValue(result);
+    await openBooking();
+
+    await confirmCancellation();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByText('Cancellata')).not.toBeInTheDocument();
+    expect(button(CANCEL)).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  const UNKNOWN = 'Non sappiamo se la prenotazione è stata cancellata. Riprova.';
+
+  /** The cancellation has no known outcome, then the booking is read again. */
+  async function cancelAndReadAgain(answer: Awaited<ReturnType<typeof fetchBooking>>) {
+    cancelMock.mockResolvedValue('unavailable');
+    await openBooking();
+    bookingMock.mockResolvedValue(answer);
+    await confirmCancellation();
+    expect(bookingMock).toHaveBeenCalledTimes(2);
+  }
+
+  it('shows the booking as cancelled when it was, despite the unknown outcome', async () => {
+    await cancelAndReadAgain({ status: 'ok', data: { ...annaDetail, cancelled: true } });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent('Prenotazione cancellata. Avvisa tu il gruppo: non parte nessuna email.');
+    expect(screen.getByText('Cancellata')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: PDF })).not.toBeInTheDocument();
+    expect(heading('Prenotazione di Anna Prova')).toHaveFocus();
+  });
+
+  it.each<[string, Awaited<ReturnType<typeof fetchBooking>>]>([
+    ['still confirmed', { status: 'ok', data: annaDetail }],
+    ['not readable', { status: 'unavailable' }],
+  ])('keeps the unknown outcome when the booking is %s', async (_case, answer) => {
+    await cancelAndReadAgain(answer);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(UNKNOWN);
+    expect(screen.queryByText('Cancellata')).not.toBeInTheDocument();
+    expect(button(PDF)).toBeInTheDocument();
+    expect(button(CANCEL)).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  it('shows only a message when the session ends while reading again', async () => {
+    await cancelAndReadAgain({ status: 'expired' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(EXPIRED);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('can be tried again after an unknown outcome', async () => {
+    cancelMock.mockResolvedValueOnce('unavailable');
+    await openBooking();
+    await confirmCancellation();
+
+    await confirmCancellation();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Cancellata')).toBeInTheDocument();
+  });
+
+  it('shows only a message when the session is over', async () => {
+    cancelMock.mockResolvedValue('expired');
+    await openBooking();
+
+    await confirmCancellation();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(EXPIRED);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('no longer says that the booking just made was saved', async () => {
+    render(<BookingCard id={41} saved={{ changesLost: false }} onBack={() => {}} onExpired={() => {}} />);
+    await screen.findByRole('heading', { level: 2, name: 'Prenotazione di Anna Prova' });
+    expect(screen.getByText(/Prenotazione salvata/)).toBeInTheDocument();
+
+    await confirmCancellation();
+
+    expect(screen.queryByText(/Prenotazione salvata/)).not.toBeInTheDocument();
+  });
+
+  it('is not offered for a visit of a day already past', async () => {
+    bookingMock.mockResolvedValue({ status: 'ok', data: { ...annaDetail, day: '2027-01-11' } });
+
+    await openBooking();
+
+    expect(screen.queryByRole('button', { name: CANCEL })).not.toBeInTheDocument();
+    expect(button(PDF)).toBeInTheDocument();
   });
 });

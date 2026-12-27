@@ -20,6 +20,8 @@ export const paoloRow: BookingRow = {
   total: 1400,
 };
 
+export const cancelledRow: BookingRow = { ...paoloRow, id: 43, cancelled: true };
+
 export const annaDetail: BookingDetail = {
   id: 41,
   day: '2027-01-12',

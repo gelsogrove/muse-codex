@@ -1,14 +1,18 @@
 # admin-bookings Specification
 
 ## Purpose
-Permettere all'amministratore di vedere le prenotazioni di un giorno, sapere che cosa è stato pagato e prenotare per chi chiama il museo.
+Permettere all'amministratore di vedere le prenotazioni di un giorno, sapere che cosa è stato pagato, prenotare per chi chiama il museo e cancellare una prenotazione.
 ## Requirements
 ### Requirement: Prenotazioni di un giorno
-Il backend MUST restituire con `GET /admin/bookings?day=` le prenotazioni confermate del giorno, in ordine di ora, ognuna con numero, ora, nome del referente, persone, guida, lingua della visita e totale. MUST NOT contenere telefono, email, tariffe o codice.
+Il backend MUST restituire con `GET /admin/bookings?day=` le prenotazioni del giorno, in ordine di ora, ognuna con numero, ora, nome del referente, persone, guida, lingua della visita e totale. Le prenotazioni cancellate MUST venire dopo le altre, con `cancelled` uguale a `true`; le altre MUST NOT avere il campo. MUST NOT contenere telefono, email, tariffe o codice.
 
 #### Scenario: giorno con prenotazioni
 - **WHEN** arriva la richiesta per un giorno con prenotazioni, anche se passato
 - **THEN** la risposta è 200 con le sole prenotazioni di quel giorno
+
+#### Scenario: prenotazione cancellata
+- **WHEN** una prenotazione delle 10:00 è cancellata e ce n'è una confermata alle 15:00
+- **THEN** quella delle 15:00 viene prima, e quella cancellata è l'ultima, con `cancelled: true`
 
 #### Scenario: giorno non valido
 - **WHEN** il giorno manca o non esiste, come `2027-02-30`
@@ -24,6 +28,33 @@ Il backend MUST restituire con `GET /admin/bookings/{id}` la visita, il referent
 #### Scenario: data non registrata
 - **WHEN** la prenotazione è stata fatta prima che il sistema salvasse la data del pagamento
 - **THEN** la data è `null` e la schermata dice «Data del pagamento non registrata»
+
+#### Scenario: prenotazione che non esiste
+- **WHEN** nessuna prenotazione ha quel numero
+- **THEN** la risposta è 404 con codice `BOOKING_NOT_FOUND`
+
+#### Scenario: prenotazione cancellata
+- **WHEN** l'amministratore apre una prenotazione cancellata
+- **THEN** la risposta è 200 con gli stessi dati e `cancelled: true`
+
+### Requirement: Cancellazione di una prenotazione
+L'amministratore MUST poter cancellare una prenotazione con `PUT /admin/bookings/{id}/status` e `status` uguale a `cancelled`, se la visita non è ancora cominciata all'ora del museo. La cancellazione MUST liberare la guida e i posti dello slot, MUST NOT cambiare il codice né il pagamento, e MUST NOT mandare email. Una prenotazione cancellata MUST NOT potersi ripristinare. Il backend MUST scrivere nel log il numero della prenotazione cancellata e il nome utente dell'amministratore, senza dati del referente.
+
+#### Scenario: prenotazione cancellata
+- **WHEN** arriva la richiesta per una prenotazione confermata di una visita non ancora cominciata
+- **THEN** la risposta è 204, e la sua guida e i suoi posti tornano liberi in quello slot
+
+#### Scenario: richiesta ripetuta
+- **WHEN** arriva la stessa richiesta per una prenotazione già cancellata
+- **THEN** la risposta è 204 e non cambia niente
+
+#### Scenario: visita già cominciata
+- **WHEN** la visita è cominciata, anche da un solo minuto, o è di un giorno passato
+- **THEN** la risposta è 409 con codice `VISIT_ALREADY_STARTED` e la prenotazione resta confermata
+
+#### Scenario: altro stato
+- **WHEN** `status` manca o ha un altro valore, come `confirmed`
+- **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
 
 #### Scenario: prenotazione che non esiste
 - **WHEN** nessuna prenotazione ha quel numero
@@ -75,10 +106,10 @@ Un gruppo sopra il massimo, o sotto il minimo se prende la guida, MUST essere ac
 - **THEN** la risposta è 400 con codice `INVALID_REQUEST`
 
 ### Requirement: Prenotazioni riservate all'amministratore
-I quattro endpoint MUST rispondere solo a un amministratore, come dice `admin-access`, e MUST essere descritti nella documentazione Swagger. Dati del referente, tariffe e codice MUST NOT comparire nei log.
+I cinque endpoint MUST rispondere solo a un amministratore, come dice `admin-access`, e MUST essere descritti nella documentazione Swagger. Dati del referente, tariffe e codice MUST NOT comparire nei log.
 
 #### Scenario: nessuna sessione
-- **WHEN** arriva una richiesta a uno dei quattro endpoint senza una sessione valida
+- **WHEN** arriva una richiesta a uno dei cinque endpoint senza una sessione valida
 - **THEN** la risposta è 401 con codice `UNAUTHENTICATED` e non si legge né si salva niente
 
 #### Scenario: utente che non è amministratore
@@ -103,6 +134,30 @@ Il frontend MUST mostrare all'amministratore, in italiano, le prenotazioni di un
 #### Scenario: PDF
 - **WHEN** l'amministratore preme «Scarica il PDF con il QR code»
 - **THEN** scarica il PDF di `booking-confirmation`, sempre in italiano, con il numero della prenotazione nel nome del file
+
+#### Scenario: cancellazione
+- **WHEN** l'amministratore preme «Cancella prenotazione» e risponde «Sì» alla domanda, anche con un doppio clic
+- **THEN** parte una sola richiesta, e la schermata dice che la prenotazione è cancellata e che il gruppo va avvisato, perché non parte nessuna email
+
+#### Scenario: cancellazione rifiutata
+- **WHEN** l'amministratore risponde «No», oppure il server risponde che la visita è già cominciata
+- **THEN** la prenotazione resta com'è, e nel secondo caso la schermata lo dice
+
+#### Scenario: esito sconosciuto della cancellazione
+- **WHEN** l'API non risponde o risponde con un errore interno mentre si cancella
+- **THEN** la schermata rilegge la prenotazione: se risulta cancellata lo dice, altrimenti dice che non sa se è stata cancellata e chiede di riprovare
+
+#### Scenario: prenotazione cancellata nell'elenco
+- **WHEN** il giorno ha una prenotazione cancellata
+- **THEN** la sua riga è in fondo, in grigio, con la scritta «Cancellata», e non conta nelle persone di ogni ora né nel riepilogo del giorno
+
+#### Scenario: prenotazione cancellata aperta
+- **WHEN** l'amministratore apre una prenotazione cancellata
+- **THEN** vede la scritta «Cancellata» e il pagamento, senza i pulsanti per il PDF e per cancellare
+
+#### Scenario: visita di un giorno passato
+- **WHEN** l'amministratore apre una prenotazione di un giorno passato
+- **THEN** il pulsante «Cancella prenotazione» non c'è
 
 ### Requirement: Schermata «Nuova prenotazione»
 Il frontend MUST far scegliere giorno, orario, guida, referente e persone per tariffa, e MUST mostrare il totale. Il giorno proposto MUST essere quello dell'elenco, o oggi se è passato, e «Senza guida» MUST essere già selezionato.

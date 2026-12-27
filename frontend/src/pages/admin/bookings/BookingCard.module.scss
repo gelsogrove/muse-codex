@@ -6,11 +6,15 @@
   margin-left: auto;
 }
 
+.state {
+  margin: 0;
+}
+
 .columns {
   @include columns(repeat(2, minmax(0, 1fr)));
 }
 
-.download {
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
