@@ -467,14 +467,14 @@ const flow = (os) => [
     ] },
   { name: "Analizza", who: "con analyst",
     parts: [
-      { k: "si", choice: true, label: "sì", note: '<tspan class="mono">openspec-propose</tspan> scrive 4 file in openspec/', y: 60 },
+      { k: "si", choice: true, label: "sì", note: '<tspan class="mono">openspec-propose</tspan> scrive la proposta in openspec/', y: 60 },
       { k: "no", choice: false, label: "no", note: "nessun comando: un piano in chat", y: 122 },
       { k: "a", agent: "analyst", uses: os ? "openspec-propose" : "", gets: "il task", gives: os ? "la proposta" : "un piano", y: 240 },
     ],
     steps: [
-      { on: ["si", "no"], ask: true, text: "\u270B Chiede a te: vuoi usare OpenSpec per questo task? Rispondi con un clic su sì o no." },
+      { on: ["si", "no"], ask: true, text: "\u270B Chiede a te: vuoi usare OpenSpec per questo task? Rispondi sì o no." },
       { on: ["a-go", "a"], text: "Passa il task all'agente <code>analyst</code>, che usa un modello più alto rispetto agli altri agenti." },
-      { on: ["a", "a-ret"], text: os ? "L'agente <code>analyst</code> usa la skill <code>openspec-propose</code> e restituisce la proposta: 4 file in <code>openspec/</code>." : "L'agente <code>analyst</code> restituisce un piano in chat, senza scrivere file." },
+      { on: ["a", "a-ret"], text: os ? "L'agente <code>analyst</code> usa la skill <code>openspec-propose</code> e restituisce la proposta in <code>openspec/</code>: proposal, design, specs e tasks." : "L'agente <code>analyst</code> restituisce un piano in chat, senza scrivere file." },
       { on: ["card-proposta"], card: "proposta", text: "\u270B Ti mostra " + (os ? "la proposta" : "il piano") + " e aspetta la tua approvazione." },
     ] },
   { name: "Sviluppa", who: "con developer",
@@ -790,7 +790,7 @@ function deck() {
   add(-1, '<p class="kick">Da ricordare</p><h3>Tre domande che tornano sempre</h3><div class="c3 recap">' +
     "<div><span>🔐</span><b>Istruzione o lucchetto?</b><code>CLAUDE.md</code>, rules e skill sono istruzioni: Claude le segue. Permessi e hook sono lucchetti: valgono anche se se ne dimentica.</div>" +
     "<div><span>🤖</span><b>Agente, skill o comando?</b>Serve una mente a parte? Agente. Di solito la lanci tu? Comando. Deve partire da sola quando serve? Skill.</div>" +
-    "<div><span>\u270B</span><b>Chi decide?</b>L'orchestratore lavora da solo, ma si ferma e aspetta il tuo sì: proposta, prova, commit, pull request.</div></div>");
+    "<div><span>\u270B</span><b>Chi decide?</b>L'orchestratore lavora da solo, ma si ferma e aspetta te: OpenSpec sì o no, proposta, prova, commit, pull request.</div></div>");
   add(-1, '<div class="ico">🚀</div><div><p class="kick">E adesso</p><h2>Tocca a te</h2><p class="tag">Il progetto finale</p><p class="idea">Scegli un problema vero e costruisci il tuo harness, un pezzo alla volta.</p></div>', "dark open");
   return out;
 }
