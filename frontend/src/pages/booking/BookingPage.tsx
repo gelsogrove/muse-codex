@@ -24,6 +24,7 @@ const HEADERS = {
 
 const NOTICES = {
   slotTaken: 'slots.taken',
+  notEnoughSeats: 'slots.notEnoughSeats',
   guideTaken: 'guide.taken',
   limitsChanged: 'participants.limitsChanged',
   changesNotIncluded: 'confirmation.changesNotIncluded',
@@ -73,6 +74,7 @@ function Booking() {
           summary={summary}
           guided={when.guide !== null}
           resident={state.who === 'resident'}
+          seatsLeft={when.seatsLeft}
           checkAtOnce={state.notice === 'limitsChanged'}
           onChange={state.setParticipants}
           onContinue={() => goTo('contact')}

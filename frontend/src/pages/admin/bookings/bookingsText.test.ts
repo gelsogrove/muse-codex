@@ -1,4 +1,4 @@
-import { daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum } from './bookingsText';
+import { daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum, seatsText } from './bookingsText';
 import { annaRow, paoloRow } from './testData';
 
 describe('todayAtMuseum', () => {
@@ -71,5 +71,15 @@ describe('peoplePerStart', () => {
       { start: '10:00', people: 6 },
       { start: '11:30', people: 2 },
     ]);
+  });
+});
+
+describe('seatsText', () => {
+  it.each([
+    [46, '46 posti'],
+    [1, '1 posto'],
+    [0, 'completo'],
+  ])('writes %i seats left as «%s»', (seatsLeft, text) => {
+    expect(seatsText(seatsLeft)).toBe(text);
   });
 });

@@ -14,6 +14,8 @@ export interface BookableSlot {
   start: string;
   /** Empty when the visit can be booked without a guide only. */
   guides: SlotGuide[];
+  /** Sent only when fewer than the largest group. */
+  seatsLeft?: number;
 }
 
 export interface BookableDay {
@@ -27,7 +29,10 @@ const isGuide = (guide: SlotGuide) =>
   Number.isInteger(guide?.id) && typeof guide.name === 'string' && LANGUAGES.includes(guide.language);
 
 const isSlot = (slot: BookableSlot) =>
-  typeof slot?.start === 'string' && Array.isArray(slot.guides) && slot.guides.every(isGuide);
+  typeof slot?.start === 'string' &&
+  Array.isArray(slot.guides) &&
+  slot.guides.every(isGuide) &&
+  (slot.seatsLeft === undefined || Number.isInteger(slot.seatsLeft));
 
 /** Every day of the booking window, with the times that can be booked. */
 export async function fetchSlots(): Promise<BookableDays> {

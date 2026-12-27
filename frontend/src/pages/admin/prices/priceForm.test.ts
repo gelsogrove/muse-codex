@@ -5,6 +5,7 @@ const configuration: PricesAndLimits = {
   prices: { full: 750, reduced: 500, youth: 400, school: 300, guideFee: 0 },
   groupLimits: { min: 4, max: 16 },
   maxSimultaneousVisits: null,
+  slotCapacity: 50,
 };
 
 describe('price form', () => {
@@ -18,6 +19,7 @@ describe('price form', () => {
       min: '4',
       max: '16',
       visits: '',
+      capacity: '50',
     });
   });
 
@@ -38,5 +40,17 @@ describe('price form', () => {
     ['visits', '0'],
   ])('gives nothing when %s is «%s»', (field, value) => {
     expect(toConfiguration({ ...toForm(configuration), [field]: value })).toBeUndefined();
+  });
+});
+
+describe('the capacity of a slot in the price form', () => {
+  it.each([1, 10, 999])('reads back a capacity of %i people', (slotCapacity) => {
+    const saved = { ...configuration, slotCapacity };
+
+    expect(toConfiguration(toForm(saved))).toEqual(saved);
+  });
+
+  it.each(['', '0', '1000', '-1', '2,5'])('gives nothing when the capacity is «%s»', (capacity) => {
+    expect(toConfiguration({ ...toForm(configuration), capacity })).toBeUndefined();
   });
 });

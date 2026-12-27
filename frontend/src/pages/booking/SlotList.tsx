@@ -1,6 +1,7 @@
 import type { BookableSlot } from '../../api/slots';
 import { useLanguage } from '../../i18n/LanguageContext';
 import styles from './SlotList.module.scss';
+import { plural } from '../../../../backend/src/shared/translate';
 import { clockTime, dayName } from '../../../../backend/src/shared/visitText';
 
 interface SlotListProps {
@@ -22,7 +23,7 @@ export function SlotList({ choosing, day, slots, chosen, onChoose }: SlotListPro
         <div className={styles.slots}>
           <h3 className={styles.title}>{t('slots.title', { day: dayName(language, day) })}</h3>
           <ul className={styles.list}>
-            {slots.map(({ start }) => (
+            {slots.map(({ start, seatsLeft }) => (
               <li key={start}>
                 <button
                   className={styles.time}
@@ -31,6 +32,14 @@ export function SlotList({ choosing, day, slots, chosen, onChoose }: SlotListPro
                   onClick={() => onChoose(start)}
                 >
                   {clockTime(language, start)}
+                  {seatsLeft !== undefined && (
+                    <>
+                      {/* Between the two in the name read by screen readers. */}{' '}
+                      <span className={styles.seats}>
+                        {plural(language, seatsLeft, 'slots.seatsLeft.one', 'slots.seatsLeft.other')}
+                      </span>
+                    </>
+                  )}
                 </button>
               </li>
             ))}

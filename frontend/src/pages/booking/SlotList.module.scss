@@ -23,6 +23,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // Every button of a row is as tall as the one with the seats.
+  > li {
+    display: flex;
+  }
 }
 
 .time {
@@ -44,6 +49,13 @@
     border-color: $color-accent;
     box-shadow: inset 0 0 0 $border-width $color-accent;
   }
+}
+
+.seats {
+  display: block;
+  color: $color-link;
+  font-size: $font-size-seats;
+  font-weight: normal;
 }
 
 .hint {

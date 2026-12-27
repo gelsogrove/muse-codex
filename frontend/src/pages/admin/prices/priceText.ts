@@ -5,8 +5,12 @@ export const PRICE_PATTERN = '\\s*0*(100([.,]0{1,2})?|\\d{1,2}([.,]\\d{1,2})?)\\
 /** A whole number from 1 to 100. */
 export const COUNT_PATTERN = '\\s*0*(100|[1-9]\\d?)\\s*';
 
+/** A whole number from 1 to 999. */
+export const CAPACITY_PATTERN = '\\s*0*[1-9]\\d{0,2}\\s*';
+
 const PRICE = new RegExp(`^(?:${PRICE_PATTERN})$`);
 const COUNT = new RegExp(`^(?:${COUNT_PATTERN})$`);
+const CAPACITY = new RegExp(`^(?:${CAPACITY_PATTERN})$`);
 
 /** 700 is «7», 750 is «7,50». */
 export function priceText(cents: number): string {
@@ -27,4 +31,8 @@ export function priceCents(text: string): number | undefined {
 
 export function countValue(text: string): number | undefined {
   return COUNT.test(text) ? Number(text) : undefined;
+}
+
+export function capacityValue(text: string): number | undefined {
+  return CAPACITY.test(text) ? Number(text) : undefined;
 }

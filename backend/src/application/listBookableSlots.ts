@@ -1,4 +1,4 @@
-import { freeGuidesByLanguage, startsStillToCome } from '../domain/bookings';
+import { freeGuidesByLanguage, seatsLeft, startsStillToCome } from '../domain/bookings';
 import type { Language } from '../domain/guides';
 import { bookableDays, museumTime } from '../domain/museumTime';
 import type { Stores } from '../ports/inTransaction';
@@ -13,10 +13,14 @@ export interface FreeGuide {
 
 export interface BookableDay {
   day: string;
-  slots: { start: string; guides: FreeGuide[] }[];
+  /** The seats left only when a group of the largest size no longer fits. */
+  slots: { start: string; guides: FreeGuide[]; seatsLeft?: number }[];
 }
 
-/** Public: of the guides only the first name, the number and the language come out, nothing of the bookings. */
+/**
+ * Public: of the guides only the first name, the number and the language come out; of the bookings, only the
+ * seats left of an almost full slot.
+ */
 export async function listBookableSlots(
   { calendar, guides, bookings, pricesAndLimits }: Stores,
   now = new Date(),
@@ -24,7 +28,7 @@ export async function listBookableSlots(
   const today = museumTime(now);
   const days = bookableDays(today.day);
   const [first, last] = [days[0], days[days.length - 1]];
-  const [settings, choices, allGuides, booked, { maxSimultaneousVisits }] = await Promise.all([
+  const [settings, choices, allGuides, booked, { groupLimits, maxSimultaneousVisits, slotCapacity }] = await Promise.all([
     calendar.getSettings(),
     calendar.findDays(first, last),
     guides.findAll(),
@@ -36,11 +40,18 @@ export async function listBookableSlots(
   return days.map((day) => ({
     day,
     // A start stays without free guides too: it can be booked without one.
-    slots: startsStillToCome(day, today, settings, chosen.get(day)).map((start) => ({
-      start,
-      guides: freeGuidesByLanguage({ day, start }, allGuides, booked, maxSimultaneousVisits).map(
-        ({ guide: { id, firstName }, language }) => ({ id, name: firstName, language }),
-      ),
-    })),
+    slots: startsStillToCome(day, today, settings, chosen.get(day)).flatMap((start) => {
+      const left = seatsLeft({ day, start }, booked, slotCapacity);
+      if (left === 0) {
+        return [];
+      }
+      return {
+        start,
+        guides: freeGuidesByLanguage({ day, start }, allGuides, booked, maxSimultaneousVisits).map(
+          ({ guide: { id, firstName }, language }) => ({ id, name: firstName, language }),
+        ),
+        ...(left < groupLimits.max && { seatsLeft: left }),
+      };
+    }),
   }));
 }

@@ -1,14 +1,14 @@
 # prices-and-limits Specification
 
 ## Purpose
-Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti e quante visite con la guida si possono fare insieme. Valgono per le prenotazioni nuove.
+Permettere all'amministratore di decidere i prezzi, i limiti dei partecipanti, quante visite con la guida si possono fare insieme e quante persone possono entrare nello stesso slot. Valgono per le prenotazioni nuove.
 ## Requirements
 ### Requirement: Lettura e modifica di prezzi e limiti
-L'amministratore MUST poter leggere con `GET /admin/prices-and-limits` i prezzi dei biglietti, la quota guida, il minimo e il massimo di partecipanti e il limite di visite contemporanee, e sostituirli tutti insieme con `PUT /admin/prices-and-limits`. I prezzi MUST essere in centesimi di euro. Finché nessuno li cambia MUST valere quelli iniziali.
+L'amministratore MUST poter leggere con `GET /admin/prices-and-limits` i prezzi dei biglietti, la quota guida, il minimo e il massimo di partecipanti, il limite di visite contemporanee e la capienza di uno slot, e sostituirli tutti insieme con `PUT /admin/prices-and-limits`. I prezzi MUST essere in centesimi di euro. Finché nessuno li cambia MUST valere quelli iniziali.
 
 #### Scenario: valori iniziali
 - **WHEN** nessuno ha mai salvato prezzi e limiti e arriva `GET /admin/prices-and-limits`
-- **THEN** la risposta è 200 con intero 700, ridotto 500, ridotto ragazzi 400, scuole 300, quota guida 500, minimo 1, massimo 16 e limite di visite contemporanee `null`
+- **THEN** la risposta è 200 con intero 700, ridotto 500, ridotto ragazzi 400, scuole 300, quota guida 500, minimo 1, massimo 16, limite di visite contemporanee `null` e capienza 50
 
 #### Scenario: valori cambiati
 - **WHEN** l'amministratore salva intero 750, massimo 20 e limite di visite contemporanee 2
@@ -19,7 +19,7 @@ L'amministratore MUST poter leggere con `GET /admin/prices-and-limits` i prezzi 
 - **THEN** la risposta è 204 e il limite non c'è più
 
 ### Requirement: Valori validi
-Un prezzo MUST essere un numero intero di centesimi da 0 a 10000. Il minimo e il massimo di partecipanti MUST essere numeri interi da 1 a 100, e il minimo MUST NOT essere più alto del massimo. Il limite di visite contemporanee MUST essere un numero intero da 1 a 100, oppure `null`. Il backend MUST rifiutare per intero una richiesta non valida.
+Un prezzo MUST essere un numero intero di centesimi da 0 a 10000. Il minimo e il massimo di partecipanti MUST essere numeri interi da 1 a 100, e il minimo MUST NOT essere più alto del massimo. Il limite di visite contemporanee MUST essere un numero intero da 1 a 100, oppure `null`. La capienza di uno slot MUST essere un numero intero da 1 a 999, anche più basso del massimo di partecipanti. Il backend MUST rifiutare per intero una richiesta non valida.
 
 #### Scenario: valori estremi
 - **WHEN** l'amministratore salva un prezzo 0, un prezzo 10000, e minimo e massimo uguali
@@ -33,12 +33,16 @@ Un prezzo MUST essere un numero intero di centesimi da 0 a 10000. Il minimo e il
 - **WHEN** il minimo, il massimo o il limite di visite contemporanee è 0, negativo, decimale, più alto di 100 o non è un numero
 - **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
 
+#### Scenario: capienza non valida
+- **WHEN** la capienza è 0, negativa, decimale, più alta di 999, `null` o non è un numero
+- **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
+
 #### Scenario: minimo più alto del massimo
 - **WHEN** l'amministratore salva minimo 10 e massimo 8
 - **THEN** la risposta è 400 con codice `INVALID_GROUP_LIMITS` e non cambia niente
 
 #### Scenario: formato non valido
-- **WHEN** manca un campo, compreso il limite di visite contemporanee, oppure il corpo non è JSON
+- **WHEN** manca un campo, compresi il limite di visite contemporanee e la capienza, oppure il corpo non è JSON
 - **THEN** la risposta è 400 con codice `INVALID_REQUEST` e non cambia niente
 
 ### Requirement: Prezzi e limiti riservati all'amministratore
@@ -61,7 +65,7 @@ Il frontend MUST mostrare all'amministratore, in italiano, prezzi e limiti, e MU
 
 #### Scenario: apertura della schermata
 - **WHEN** l'amministratore apre la schermata con i valori iniziali
-- **THEN** vede i prezzi 7, 5, 4, 3 e 5 euro, «Gratis» per i bambini sotto i 7 anni e per le persone con disabilità, il minimo 1, il massimo 16, «nessuno» per le visite contemporanee, e la durata di uno slot, 60 minuti, che non si può cambiare
+- **THEN** vede i prezzi 7, 5, 4, 3 e 5 euro, «Gratis» per i bambini sotto i 7 anni e per le persone con disabilità, il minimo 1, il massimo 16, «nessuno» per le visite contemporanee, 50 per la capienza, e la durata di uno slot, 60 minuti, che non si può cambiare
 
 #### Scenario: valori salvati
 - **WHEN** l'amministratore scrive «7,50» per l'intero e 2 per le visite contemporanee e preme «Salva»
@@ -72,7 +76,7 @@ Il frontend MUST mostrare all'amministratore, in italiano, prezzi e limiti, e MU
 - **THEN** vede la conferma, e ricaricando la pagina il campo mostra «nessuno»
 
 #### Scenario: valore non valido
-- **WHEN** l'amministratore scrive un prezzo o un limite non valido, o lascia vuoto un prezzo, il minimo o il massimo, e preme «Salva»
+- **WHEN** l'amministratore scrive un prezzo o un limite non valido, o lascia vuoto un prezzo, il minimo, il massimo o la capienza, e preme «Salva»
 - **THEN** un messaggio vicino al campo dice che manca un valore o quali valori sono ammessi, e non si salva niente
 
 #### Scenario: minimo più alto del massimo

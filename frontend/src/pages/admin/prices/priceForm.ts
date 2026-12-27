@@ -1,5 +1,5 @@
 import type { PricesAndLimits } from '../../../api/pricesAndLimits';
-import { countValue, priceCents, priceText } from './priceText';
+import { capacityValue, countValue, priceCents, priceText } from './priceText';
 
 /** What is written in the fields. */
 export interface PriceForm {
@@ -12,9 +12,10 @@ export interface PriceForm {
   max: string;
   /** Empty: no limit. */
   visits: string;
+  capacity: string;
 }
 
-export function toForm({ prices, groupLimits, maxSimultaneousVisits }: PricesAndLimits): PriceForm {
+export function toForm({ prices, groupLimits, maxSimultaneousVisits, slotCapacity }: PricesAndLimits): PriceForm {
   return {
     full: priceText(prices.full),
     reduced: priceText(prices.reduced),
@@ -24,6 +25,7 @@ export function toForm({ prices, groupLimits, maxSimultaneousVisits }: PricesAnd
     min: String(groupLimits.min),
     max: String(groupLimits.max),
     visits: maxSimultaneousVisits === null ? '' : String(maxSimultaneousVisits),
+    capacity: String(slotCapacity),
   };
 }
 
@@ -37,6 +39,7 @@ export function toConfiguration(form: PriceForm): PricesAndLimits | undefined {
   const min = countValue(form.min);
   const max = countValue(form.max);
   const visits = form.visits === '' ? null : countValue(form.visits);
+  const slotCapacity = capacityValue(form.capacity);
   if (
     full === undefined ||
     reduced === undefined ||
@@ -45,7 +48,8 @@ export function toConfiguration(form: PriceForm): PricesAndLimits | undefined {
     guideFee === undefined ||
     min === undefined ||
     max === undefined ||
-    visits === undefined
+    visits === undefined ||
+    slotCapacity === undefined
   ) {
     return undefined;
   }
@@ -53,5 +57,6 @@ export function toConfiguration(form: PriceForm): PricesAndLimits | undefined {
     prices: { full, reduced, youth, school, guideFee },
     groupLimits: { min, max },
     maxSimultaneousVisits: visits,
+    slotCapacity,
   };
 }

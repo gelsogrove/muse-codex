@@ -123,3 +123,17 @@ describe('createAdminBooking', () => {
     await expect(createAdminBooking(request)).resolves.toEqual({ status: 'unknown' });
   });
 });
+
+describe('the seats of a time', () => {
+  it('make the options unavailable when a time has none', async () => {
+    respondWith(200, { slots: [{ start: '10:00', guides: [] }], tariffs: [], groupLimits: { min: 1, max: 16 } });
+
+    await expect(fetchBookingOptions('2027-01-12')).resolves.toEqual({ status: 'unavailable' });
+  });
+
+  it('can be refused as not enough', async () => {
+    respondWith(409, { code: 'NOT_ENOUGH_SEATS' });
+
+    await expect(createAdminBooking(request)).resolves.toEqual({ status: 'NOT_ENOUGH_SEATS' });
+  });
+});

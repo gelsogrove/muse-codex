@@ -2,9 +2,14 @@ import { type CalendarSettings, slotsOn } from './calendar';
 import { canLead, type Guide, type Language, LANGUAGES, type Slot } from './guides';
 import type { BookingLine } from './pricing';
 
-/** What a confirmed booking takes: a guide, and a place among the visits of its slot. */
+/**
+ * Seats taken in a slot: those of the confirmed booking of a guide, one per guide and slot, or those of all
+ * the bookings without a guide together.
+ */
 export interface BookedVisit extends Slot {
-  guideId: number;
+  /** Null without a guide. */
+  guideId: number | null;
+  people: number;
 }
 
 export interface Contact {
@@ -31,6 +36,7 @@ export class BookingNotFound extends Error {}
 export class GuideNotAvailable extends Error {}
 export class TotalChanged extends Error {}
 export class GroupSizeOutOfLimits extends Error {}
+export class NotEnoughSeats extends Error {}
 
 /** The starts of the visits of a day that have not begun; none if the museum is closed. */
 export function startsStillToCome(
@@ -43,15 +49,25 @@ export function startsStillToCome(
   return slotsOn(day, settings, open).filter((start) => day !== now.day || start > now.time);
 }
 
+function visitsOf<Visit extends Slot>({ day, start }: Slot, booked: Visit[]): Visit[] {
+  return booked.filter((visit) => visit.day === day && visit.start === start);
+}
+
+/** The people who still fit in the slot: none, never less, when the capacity has been lowered below the booked. */
+export function seatsLeft(slot: Slot, booked: BookedVisit[], slotCapacity: number): number {
+  return Math.max(0, slotCapacity - visitsOf(slot, booked).reduce((total, { people }) => total + people, 0));
+}
+
 /** The guides who can take one more group in the slot: none once the simultaneous visits are used up. */
 export function freeGuides(
   slot: Slot,
   language: Language,
   guides: Guide[],
-  booked: BookedVisit[],
+  booked: Omit<BookedVisit, 'people'>[],
   maxSimultaneousVisits: number | null,
 ): Guide[] {
-  const inSlot = booked.filter(({ day, start }) => day === slot.day && start === slot.start);
+  // Only the visits with a guide count among the simultaneous ones.
+  const inSlot = visitsOf(slot, booked).filter(({ guideId }) => guideId !== null);
   if (maxSimultaneousVisits !== null && inSlot.length >= maxSimultaneousVisits) {
     return [];
   }
@@ -62,7 +78,7 @@ export function freeGuides(
 export function freeGuidesByLanguage(
   slot: Slot,
   guides: Guide[],
-  booked: BookedVisit[],
+  booked: Omit<BookedVisit, 'people'>[],
   maxSimultaneousVisits: number | null,
 ): { guide: Guide; language: Language }[] {
   return LANGUAGES.flatMap((language) =>

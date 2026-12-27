@@ -7,6 +7,8 @@ import {
   freeGuides,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
+  NotEnoughSeats,
+  seatsLeft,
   SlotNotAvailable,
   startsStillToCome,
   TotalChanged,
@@ -86,10 +88,11 @@ export async function createBooking(
     }
 
     // One after the other: a transaction has one connection, which runs one query at a time.
-    const { prices, groupLimits, maxSimultaneousVisits } = await pricesAndLimits.get();
+    const { prices, groupLimits, maxSimultaneousVisits, slotCapacity } = await pricesAndLimits.get();
     // The minimum is asked only of a group that takes a guide.
     const limits = request.guideId === undefined ? { min: 1, max: groupLimits.max } : groupLimits;
-    if (checkGroupSize(participants, limits, byAdmin?.sizeConfirmed)) {
+    // Before the seats: asking for a huge group must not tell how full a slot is.
+    if (!byAdmin && checkGroupSize(participants, limits)) {
       throw new GroupSizeOutOfLimits();
     }
 
@@ -104,10 +107,21 @@ export async function createBooking(
       throw new SlotNotAvailable();
     }
 
+    const lines = priceBooking(participants, prices);
+    const booked = await bookings.findConfirmed(day, day);
+    // Written as a positive check, so a number of people that is not a number is rejected too.
+    const fits = countParticipants(lines) <= seatsLeft({ day, start }, booked, slotCapacity);
+    if (!fits) {
+      throw new NotEnoughSeats();
+    }
+    // After the seats: the administrator is not asked to confirm a group that would then be refused.
+    if (byAdmin && checkGroupSize(participants, limits, byAdmin.sizeConfirmed)) {
+      throw new GroupSizeOutOfLimits();
+    }
+
     let guide: Guide | undefined;
     if (request.guideId !== undefined) {
       const allGuides = await guides.findAll();
-      const booked = await bookings.findConfirmed(day, day);
       const free = freeGuides({ day, start }, request.language, allGuides, booked, maxSimultaneousVisits);
       guide = free.find(({ id }) => id === request.guideId);
       if (!guide) {
@@ -115,7 +129,6 @@ export async function createBooking(
       }
     }
 
-    const lines = priceBooking(participants, prices);
     const total = bookingTotal(lines, guide !== undefined);
     if (total !== request.total) {
       throw new TotalChanged();

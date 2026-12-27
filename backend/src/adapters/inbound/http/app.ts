@@ -7,6 +7,7 @@ import {
   BookingNotFound,
   GroupSizeOutOfLimits,
   GuideNotAvailable,
+  NotEnoughSeats,
   SlotNotAvailable,
   TotalChanged,
 } from '../../../domain/bookings';
@@ -55,6 +56,7 @@ const DOMAIN_ERRORS = [
   { type: GroupSizeOutOfLimits, status: 400, code: 'GROUP_SIZE_OUT_OF_LIMITS' },
   { type: SlotNotAvailable, status: 409, code: 'SLOT_NOT_AVAILABLE' },
   { type: GuideNotAvailable, status: 409, code: 'GUIDE_NOT_AVAILABLE' },
+  { type: NotEnoughSeats, status: 409, code: 'NOT_ENOUGH_SEATS' },
   { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
 ];
 

@@ -111,7 +111,7 @@ describe('BookingForm', () => {
 
   it('offers the times of the day and the guides of the time, without a guide already chosen', async () => {
     await openForm();
-    expect(choices('Orario')).toEqual(['Scegli un orario', '10:00', '11:30']);
+    expect(choices('Orario')).toEqual(['Scegli un orario', '10:00 · 46 posti', '11:30 · 50 posti']);
     expect(choices('Guida')).toEqual(['Senza guida']);
 
     await userEvent.selectOptions(select('Orario'), '10:00');
@@ -159,7 +159,7 @@ describe('BookingForm', () => {
   it('keeps people and contact on another day, and clears a time and a guide not there', async () => {
     await openForm();
     await fill();
-    optionsMock.mockResolvedValue({ status: 'ok', data: { ...options, slots: [{ start: '10:00', guides: [] }] } });
+    optionsMock.mockResolvedValue({ status: 'ok', data: { ...options, slots: [{ start: '10:00', guides: [], seatsLeft: 46 }] } });
 
     await changeDay('2027-01-13');
 
@@ -210,7 +210,7 @@ describe('BookingForm', () => {
     await press('Riprova');
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(choices('Orario')).toContain('10:00');
+    expect(choices('Orario')).toContain('10:00 · 46 posti');
   });
 
   it('shows only a message when the session is over', async () => {
@@ -511,12 +511,12 @@ describe('BookingForm choices no longer offered', () => {
   const GUIDE_LOST = 'La guida scelta non è più libera. Scegline un’altra o lascia «Senza guida».';
   const slotsOf = (slots: typeof options.slots) =>
     optionsMock.mockResolvedValue({ status: 'ok', data: { ...options, slots } });
-  const withoutGuides = [{ start: '10:00', guides: [] }];
+  const withoutGuides = [{ start: '10:00', guides: [], seatsLeft: 46 }];
 
   it('says that the time is gone, without moving the focus', async () => {
     await openForm();
     await fill();
-    slotsOf([{ start: '11:30', guides: [] }]);
+    slotsOf([{ start: '11:30', guides: [], seatsLeft: 50 }]);
     field('Giorno').focus();
 
     await changeDay('2027-01-13');
@@ -549,7 +549,7 @@ describe('BookingForm choices no longer offered', () => {
   it('stops saying that the guide is gone when one is chosen', async () => {
     await openForm();
     await fill();
-    slotsOf([{ start: '10:00', guides: [options.slots[0].guides[1]] }]);
+    slotsOf([{ start: '10:00', guides: [options.slots[0].guides[1]], seatsLeft: 46 }]);
     await changeDay('2027-01-13');
     expect(select('Guida')).toHaveAccessibleDescription(GUIDE_LOST);
 
@@ -577,5 +577,70 @@ describe('BookingForm choices no longer offered', () => {
     await changeDay('2027-01-13');
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('BookingForm seats of a time', () => {
+  const NO_SEATS =
+    'In questo orario non c’è posto per tutto il gruppo. Scegline un altro, o alza prima la capienza in «Prezzi e limiti».';
+  const SLOT_LOST = 'L’orario scelto non è più disponibile. Scegline un altro.';
+  const readAgain = (seatsLeft: number) =>
+    optionsMock.mockResolvedValue({
+      status: 'ok',
+      data: { ...options, slots: [{ ...options.slots[0], seatsLeft }, options.slots[1]] },
+    });
+
+  it('says the seats next to each time, and a full one cannot be chosen', async () => {
+    readAgain(0);
+    await openForm();
+
+    expect(choices('Orario')).toEqual(['Scegli un orario', '10:00 · completo', '11:30 · 50 posti']);
+    expect(within(select('Orario')).getByRole('option', { name: '10:00 · completo' })).toBeDisabled();
+    expect(within(select('Orario')).getByRole('option', { name: '11:30 · 50 posti' })).toBeEnabled();
+  });
+
+  it('after a refusal says it next to the time, keeping everything, with the seats read again', async () => {
+    createMock.mockResolvedValue({ status: 'NOT_ENOUGH_SEATS' });
+    await openForm();
+    await fill();
+    readAgain(1);
+
+    await press(SAVE);
+
+    expect(optionsMock).toHaveBeenCalledTimes(2);
+    expect(select('Orario')).toHaveValue('10:00');
+    expect(select('Orario')).toHaveAccessibleDescription(NO_SEATS);
+    expect(select('Orario')).toHaveFocus();
+    expect(choices('Orario')).toContain('10:00 · 1 posto');
+    expect(select('Guida')).toHaveValue('7:it');
+    expect(field('Scuole')).toHaveValue('25');
+    expect(field('Telefono')).toHaveValue('+39 000 0000000');
+
+    await userEvent.selectOptions(select('Orario'), '11:30');
+    expect(screen.queryByText(NO_SEATS)).not.toBeInTheDocument();
+  });
+
+  it('clears a time full after the refusal, and says why', async () => {
+    createMock.mockResolvedValue({ status: 'NOT_ENOUGH_SEATS' });
+    await openForm();
+    await fill();
+    readAgain(0);
+
+    await press(SAVE);
+
+    expect(select('Orario')).toHaveValue('');
+    expect(select('Orario')).toHaveAccessibleDescription(NO_SEATS);
+    expect(field('Scuole')).toHaveValue('25');
+  });
+
+  it('says that a time full on another day is gone', async () => {
+    await openForm();
+    await fill();
+    readAgain(0);
+
+    await changeDay('2027-01-13');
+
+    expect(select('Orario')).toHaveValue('');
+    expect(select('Orario')).toHaveAccessibleDescription(SLOT_LOST);
   });
 });

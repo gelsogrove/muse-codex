@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { TariffList, TariffPrice } from '../../api/tariffs';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Language } from '../../../../backend/src/shared/translate';
+import { plural, type Language } from '../../../../backend/src/shared/translate';
 import { guideFeeOf, type Participants, type PriceSummary as Amounts } from './booking';
 import styles from './ParticipantsStep.module.scss';
 import { PriceSummary } from './PriceSummary';
@@ -18,6 +18,8 @@ interface ParticipantsStepProps {
   guided: boolean;
   /** A resident of the town: the reduced rate comes first. */
   resident: boolean;
+  /** Seats of the chosen time, known only when fewer than the largest group. */
+  seatsLeft?: number;
   /** The limits have just changed: a group outside them is said at once. */
   checkAtOnce: boolean;
   onChange: (participants: Participants) => void;
@@ -45,6 +47,7 @@ export function ParticipantsStep({
   summary,
   guided,
   resident,
+  seatsLeft,
   checkAtOnce,
   onChange,
   onContinue,
@@ -58,8 +61,10 @@ export function ParticipantsStep({
   const min = guided ? groupLimits.min : 1;
   const limits = { min: String(min), max: String(max) };
   const allowed = summary.people >= min && summary.people <= max;
+  // Above the maximum of a group, that is what is said.
+  const noSeats = seatsLeft !== undefined && summary.people > seatsLeft && summary.people <= max;
   // Too many is said at once, too few only when the visitor wants to go on.
-  const wrong = tariffList !== null && !allowed && (pressed || summary.people > max);
+  const wrong = tariffList !== null && !noSeats && !allowed && (pressed || summary.people > max);
   // One of full and reduced is behind a button: each person has a rate, and a resident can bring a friend.
   const other = resident ? 'full' : 'reduced';
   // Open from the start with people in it, so that it stays while its number is typed again.
@@ -132,6 +137,11 @@ export function ParticipantsStep({
       )}
       <div className={shared.actions}>
         <div className={shared.errors} role="alert">
+          {noSeats && (
+            <p className={shared.alert}>
+              {`${plural(language, seatsLeft, 'slots.seatsLeft.one', 'slots.seatsLeft.other')}. ${t('participants.notEnoughSeats')}`}
+            </p>
+          )}
           {wrong && (
             <p className={shared.alert}>
               {t('participants.outOfLimits', { ...limits, count: String(summary.people) })}
@@ -143,7 +153,7 @@ export function ParticipantsStep({
           <button
             className={shared.primary}
             type="button"
-            onClick={() => (allowed ? onContinue() : setPressed(true))}
+            onClick={() => (allowed && !noSeats ? onContinue() : setPressed(true))}
           >
             {t('actions.continue')}
           </button>

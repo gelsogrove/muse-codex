@@ -7,6 +7,7 @@ describe('initial prices and limits', () => {
       prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
       groupLimits: { min: 1, max: 16 },
       maxSimultaneousVisits: null,
+      slotCapacity: 50,
     });
   });
 });

@@ -1004,3 +1004,101 @@ describe('the calendar read again', () => {
     expect(screen.queryByRole('button', { name: 'Next month' })).not.toBeInTheDocument();
   });
 });
+
+describe('the seats left of a time', () => {
+  const withSeats = (seatsLeft: number) => ({
+    status: 'ok' as const,
+    data: [
+      {
+        day: '2027-01-12',
+        slots: [
+          { start: '10:00', guides: [maria('en')], seatsLeft },
+          { start: '11:30', guides: [] },
+        ],
+      },
+    ],
+  });
+  const seats = 'Reduce the group, or go back and choose another time.';
+
+  async function toPeople(seatsLeft: number) {
+    fetchSlotsMock.mockResolvedValue(withSeats(seatsLeft));
+    const user = await open();
+    await user.click(day(12));
+    await user.click(button(`10:00 ${seatsLeft} ${seatsLeft === 1 ? 'place' : 'places'} left`));
+    await user.click(button('Continue'));
+    await openReduced(user);
+    return user;
+  }
+
+  it('are said inside the button of the time, only when the server sends them', async () => {
+    fetchSlotsMock.mockResolvedValue(withSeats(3));
+    const user = await open();
+
+    await user.click(day(12));
+
+    expect(button('10:00 3 places left')).toHaveTextContent('3 places left');
+    expect(button('11:30')).toHaveTextContent(/^11:30$/);
+    await user.click(button('10:00 3 places left'));
+    expect(button('10:00 3 places left')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('are said in the singular for one', async () => {
+    fetchSlotsMock.mockResolvedValue(withSeats(1));
+    const user = await open();
+
+    await user.click(day(12));
+
+    expect(button('10:00 1 place left')).toBeInTheDocument();
+  });
+
+  it('stop a larger group at once, and it can choose another time without losing anything', async () => {
+    const user = await toPeople(3);
+
+    await user.type(field('Reduced'), '4');
+
+    expect(alerts()).toBe(`3 places left. ${seats}`);
+    await user.click(button('Continue'));
+    expect(title()).toHaveTextContent('Who is coming?');
+
+    await user.click(button('Back'));
+    await user.click(button('11:30'));
+    await user.click(button('Continue'));
+    expect(field('Reduced')).toHaveValue('4');
+    expect(alerts()).toBe('');
+  });
+
+  it('let a group that fits go on', async () => {
+    const user = await toPeople(3);
+
+    await user.type(field('Reduced'), '3');
+    await user.click(button('Continue'));
+
+    expect(title()).toHaveTextContent('Your details');
+  });
+
+  it('are not said to who is above the maximum of a group', async () => {
+    const user = await toPeople(3);
+
+    await user.type(field('Reduced'), '17');
+
+    expect(alerts()).toContain('For larger groups, contact the museum.');
+    expect(alerts()).not.toContain(seats);
+  });
+
+  it('send back to the times, read again, when they ran out before paying', async () => {
+    createBookingMock.mockResolvedValueOnce({ status: 'NOT_ENOUGH_SEATS' });
+    const user = await toPayment();
+    fetchSlotsMock.mockResolvedValue(withSeats(2));
+
+    await user.click(button('Pay and confirm'));
+
+    expect(title()).toHaveTextContent('When would you like to visit?');
+    expect(alerts()).toContain('The time you chose no longer has places for the whole group. Please choose another one.');
+    expect(await screen.findByRole('button', { name: '10:00 2 places left' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(button('11:30'));
+    await user.click(button('Continue'));
+    expect(field('Reduced')).toHaveValue('4');
+    await user.click(button('Continue'));
+    expect(field('Email')).toHaveValue('anna@example.com');
+  });
+});

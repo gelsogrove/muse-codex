@@ -27,9 +27,9 @@ export function guideKey({ id, language }: Pick<OptionGuide, 'id' | 'language'>)
   return `${id}:${language}`;
 }
 
-/** The time and the guide no longer offered are cleared: the people and the contact stay. */
+/** The time, full too, and the guide no longer offered are cleared: the people and the contact stay. */
 export function keepOffered(values: FormValues, slots: BookingOptions['slots']): FormValues {
-  const slot = slots.find(({ start }) => start === values.start);
+  const slot = slots.find(({ start, seatsLeft }) => start === values.start && seatsLeft > 0);
   const guide = slot?.guides.some((offered) => guideKey(offered) === values.guide) ? values.guide : '';
   return { ...values, start: slot ? values.start : '', guide };
 }

@@ -28,9 +28,7 @@ export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: 
     // in them. Nobody creates guides in Spanish.
     const language =
       testInfo.project.name === 'mobile' ? { code: 'fr', name: 'francese' } : { code: 'de', name: 'tedesco' };
-    const session = await request.post('/api/session', { data: admin });
-    // Passed by hand: the cookie is Secure and the test stack is served over http.
-    const headers = { Cookie: session.headers()['set-cookie'].split(';')[0] };
+    const headers = await adminHeaders(request, admin);
     const firstName = `Prova ${randomUUID().slice(0, 8)}`;
     const lastName = `E2E-${randomUUID()}`;
     const created = await request.post('/api/admin/guides', {
@@ -67,6 +65,19 @@ export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: 
   },
 });
 
+/** Logs the administrator in through the API: the headers of their requests. */
+async function adminHeaders(request: APIRequestContext, admin: Admin) {
+  const session = await request.post('/api/session', { data: admin });
+  // Passed by hand: the cookie is Secure and the test stack is served over http.
+  return { Cookie: session.headers()['set-cookie'].split(';')[0] };
+}
+
+/** The price of a reduced ticket, in cents: the specs of the administrator change the full one only. */
+export async function reducedPrice(request: APIRequestContext): Promise<number> {
+  const { tariffs } = await (await request.get('/api/tariffs')).json();
+  return tariffs.find(({ tariff }: { tariff: string }) => tariff === 'reduced').ticketPrice;
+}
+
 /** The format of the code of a booking. */
 export const CODE = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/;
 
@@ -86,7 +97,11 @@ export function nextMonthDay(weekday: number) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
   const [year, month] = today.split('-').map(Number);
   const first = new Date(Date.UTC(year, month, 1));
-  const date = new Date(Date.UTC(year, month, 1 + ((weekday - first.getUTCDay() + 7) % 7) + 7));
+  return asInPages(new Date(Date.UTC(year, month, 1 + ((weekday - first.getUTCDay() + 7) % 7) + 7)));
+}
+
+/** A day as the specs need it: for the API and as the calendar writes it. */
+function asInPages(date: Date) {
   const write = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('it-IT', { ...options, timeZone: 'UTC' }).format(date);
   return {
@@ -96,6 +111,26 @@ export function nextMonthDay(weekday: number) {
     /** As the calendar names its buttons. */
     name: write({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   };
+}
+
+/** The entry time of the tests of the capacity: next month no other spec books it. */
+export const CAPACITY_START = '11:30';
+
+/**
+ * A day of next month with that time, a different one for every `index`, so that the tests of the capacity
+ * do not take each other's seats. Read from the calendar, which does not change as the slots fill up; never
+ * a Wednesday, which a spec of the administrator closes.
+ */
+export async function capacityDay(request: APIRequestContext, admin: Admin, index: number) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+  const [year, month] = today.split('-').map(Number);
+  const nextMonth = new Date(Date.UTC(year, month)).toISOString().slice(0, 7);
+  const headers = await adminHeaders(request, admin);
+  const days: { day: string; slots: string[] }[] = await (
+    await request.get(`/api/admin/calendar/days?month=${nextMonth}`, { headers })
+  ).json();
+  const open = days.filter(({ day, slots }) => new Date(day).getUTCDay() !== 3 && slots.includes(CAPACITY_START));
+  return { ...asInPages(new Date(open[index % open.length].day)), headers };
 }
 
 /** Opens the visitors' page, in Italian, on the month given. */

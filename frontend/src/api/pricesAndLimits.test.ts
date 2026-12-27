@@ -4,6 +4,7 @@ const configuration: PricesAndLimits = {
   prices: { full: 700, reduced: 500, youth: 400, school: 300, guideFee: 500 },
   groupLimits: { min: 4, max: 16 },
   maxSimultaneousVisits: null,
+  slotCapacity: 50,
 };
 
 function respondWith(status: number, body: unknown = {}) {
@@ -69,5 +70,13 @@ describe('savePricesAndLimits', () => {
     fail();
 
     await expect(savePricesAndLimits(configuration)).resolves.toBe('unavailable');
+  });
+});
+
+describe('the capacity of a slot', () => {
+  it('is unavailable when the configuration read has none', async () => {
+    respondWith(200, { ...configuration, slotCapacity: undefined });
+
+    await expect(fetchPricesAndLimits()).resolves.toEqual({ status: 'unavailable' });
   });
 });

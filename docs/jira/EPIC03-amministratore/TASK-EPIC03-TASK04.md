@@ -16,7 +16,8 @@
 - Il server rifiuta una quantità negativa, decimale o non numerica e una tariffa sconosciuta, anche con la conferma.
 - La conferma vale solo se è esplicita: un valore diverso da `true` non conta.
 - Una prenotazione non si può spostare in un giorno già passato.
-- Cancellando una prenotazione, la guida, se c'è, e lo slot tornano disponibili.
+- Una modifica non può superare la capienza dello slot, nemmeno con la conferma. Il gruppo che si modifica non si conta due volte.
+- Cancellando una prenotazione, la guida, se c'è, e i posti nello slot tornano disponibili.
 - Dopo una modifica, per esempio della guida, lo stesso QR code resta valido.
 - Il nuovo totale usa i prezzi fissati nella prenotazione, non quelli attuali.
 - La modifica mostra il totale precedente, quello nuovo e la differenza, senza registrare rimborsi né incassi.

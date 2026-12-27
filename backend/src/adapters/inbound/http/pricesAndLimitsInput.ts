@@ -5,6 +5,8 @@ import { fieldsOf, isIntegerBetween } from './inputChecks';
 export const MAX_PRICE = 10_000;
 /** For the participants of a group and for the simultaneous visits. */
 export const MAX_COUNT = 100;
+/** People in a slot. */
+export const MAX_CAPACITY = 999;
 
 // -0 passes a check of the range, but it is a negative number.
 const isPrice = (value: unknown): value is number => isIntegerBetween(value, 0, MAX_PRICE) && !Object.is(value, -0);
@@ -16,7 +18,7 @@ export function parsePricesAndLimits(body: unknown): PricesAndLimits | undefined
   const fields = fieldsOf(body);
   const { full, reduced, youth, school, guideFee } = fieldsOf(fields.prices);
   const { min, max } = fieldsOf(fields.groupLimits);
-  const { maxSimultaneousVisits } = fields;
+  const { maxSimultaneousVisits, slotCapacity } = fields;
   if (
     !isPrice(full) ||
     !isPrice(reduced) ||
@@ -26,9 +28,15 @@ export function parsePricesAndLimits(body: unknown): PricesAndLimits | undefined
     !isCount(min) ||
     !isCount(max) ||
     // Null removes the limit; a missing field must not.
-    !(maxSimultaneousVisits === null || isCount(maxSimultaneousVisits))
+    !(maxSimultaneousVisits === null || isCount(maxSimultaneousVisits)) ||
+    !isIntegerBetween(slotCapacity, 1, MAX_CAPACITY)
   ) {
     return undefined;
   }
-  return { prices: { full, reduced, youth, school, guideFee }, groupLimits: { min, max }, maxSimultaneousVisits };
+  return {
+    prices: { full, reduced, youth, school, guideFee },
+    groupLimits: { min, max },
+    maxSimultaneousVisits,
+    slotCapacity,
+  };
 }
