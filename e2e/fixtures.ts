@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { type APIRequestContext, expect, test as base, type Page } from '@playwright/test';
+import it from '../backend/src/shared/it';
 import { COMPOSE_PROJECT, PORTS } from './environment';
 
 interface Admin {
@@ -133,14 +134,14 @@ export async function capacityDay(request: APIRequestContext, admin: Admin, inde
   return { ...asInPages(new Date(open[index % open.length].day)), headers };
 }
 
-/** Opens the visitors' page, in Italian, on the month given. */
-export async function openCalendar(page: Page, month: RegExp, who = /^Visitatori/) {
+/** Opens the visitors' page on the month given, in Italian unless the texts of another language are given. */
+export async function openCalendar(page: Page, month: RegExp, who = /^Visitatori/, texts = it) {
   await page.goto('/');
   // The question the page opens with.
   await page.getByRole('radio', { name: who }).check();
-  await page.getByRole('button', { name: 'Continua' }).click();
+  await page.getByRole('button', { name: texts['actions.continue'], exact: true }).click();
   // The calendar opens on this month or on the next one, depending on the day the test runs.
-  const next = page.getByRole('button', { name: 'Mese successivo' });
+  const next = page.getByRole('button', { name: texts['calendar.nextMonth'] });
   await expect(next).toBeVisible();
   if (!(await page.getByRole('heading', { name: month }).isVisible())) {
     await next.click();

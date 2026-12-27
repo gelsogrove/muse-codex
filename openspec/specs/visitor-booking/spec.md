@@ -236,3 +236,10 @@ La pagina dei visitatori MUST essere in italiano, inglese, spagnolo, francese o 
 #### Scenario: ritorno sulla pagina
 - **WHEN** il visitatore sceglie una lingua e ricarica la pagina
 - **THEN** la pagina è nella lingua scelta
+
+### Requirement: Schermo stretto
+La pagina dei visitatori MUST potersi usare su uno schermo largo 375 px: ogni passo della prenotazione, fino alla conferma, MUST stare nella larghezza dello schermo, senza scorrimento orizzontale.
+
+#### Scenario: prenotazione su 375 px
+- **WHEN** il visitatore prenota una visita con la guida da uno schermo largo 375 px, in italiano o in tedesco
+- **THEN** arriva alla conferma con il QR code e in nessun passo la pagina scorre di lato

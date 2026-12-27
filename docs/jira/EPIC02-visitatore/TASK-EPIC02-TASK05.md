@@ -1,10 +1,10 @@
 # TASK-EPIC02-TASK05: Interfaccia visitatore responsive e multilingua
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: l'interfaccia per i visitatori funziona su smartphone, tablet e desktop, in cinque lingue. L'area amministrativa è solo in italiano e si usa da computer.
 
-TASK-EPIC02-TASK04, che ha aggiunto il QR code alla conferma, è fatto. Per chiudere questo task manca una prova: nessun test controlla lo schermo di 375 px, perché i test end-to-end usano un telefono largo 412 px.
+Le schermate sono nate con i task della prenotazione. Questo task si è chiuso con la prova che mancava: un test end-to-end fa tutta la prenotazione su uno schermo di 375 px, in italiano e in tedesco, che ha le parole più lunghe.
 
 **Sotto-task**
 - Realizzare il flusso di prenotazione responsive, mobile first.
