@@ -1,6 +1,6 @@
 import type { BookingDetail, BookingRow } from '../../../api/adminBookings';
 import { capitalize } from '../../../../../backend/src/shared/capitalize';
-import { fullDay, languageName } from '../../../../../backend/src/shared/visitText';
+import { fullDay, languageName, money } from '../../../../../backend/src/shared/visitText';
 
 // Days are 'YYYY-MM-DD' and are never converted to the time zone of the browser.
 
@@ -55,6 +55,12 @@ export function seatsText(seatsLeft: number): string {
     return 'completo';
   }
   return seatsLeft === 1 ? '1 posto' : `${seatsLeft} posti`;
+}
+
+/** How much the new total is above or below the previous one. */
+export function differenceText(cents: number): string {
+  const sign = cents > 0 ? '+' : cents < 0 ? '−' : '';
+  return `${sign}${money('it', Math.abs(cents))}`;
 }
 
 /** Cancelled bookings stay in the list, but their people are not expected. */

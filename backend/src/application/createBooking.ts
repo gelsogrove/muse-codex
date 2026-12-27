@@ -1,37 +1,22 @@
-import type { Admin } from '../domain/access';
 import { newBookingCode } from '../domain/bookingCode';
 import {
+  BookingCancelled,
   type BookingSummary,
   type Contact,
   countParticipants,
-  freeGuides,
-  GroupSizeOutOfLimits,
-  GuideNotAvailable,
-  NotEnoughSeats,
-  seatsLeft,
   SlotNotAvailable,
-  startsStillToCome,
-  TotalChanged,
 } from '../domain/bookings';
-import { checkGroupSize } from '../domain/groupLimits';
-import type { Guide, Language, Slot } from '../domain/guides';
 import { canBeBooked, museumTime } from '../domain/museumTime';
-import { bookingTotal, type Participants, priceBooking } from '../domain/pricing';
+import { priceBooking } from '../domain/pricing';
 import type { BookingStore, SavedBooking } from '../ports/bookingStore';
 import type { InTransaction } from '../ports/inTransaction';
+import { type AdminBooking, checkVisit, type VisitRequest } from './checkVisit';
 
-/** A guide is asked for with the language of the visit, or not at all. */
-export type GuideChoice = { guideId: number; language: Language } | { guideId?: undefined; language?: undefined };
-
-export type BookingRequest = Slot &
-  GuideChoice & {
-    /** Chosen by the client: the same request sent again makes no second booking. */
-    requestId: string;
-    participants: Participants;
-    contact: Contact;
-    /** The total the visitor has seen, only compared with the one of the server. */
-    total: number;
-  };
+export type BookingRequest = VisitRequest & {
+  /** Chosen by the client: the same request sent again makes no second booking. */
+  requestId: string;
+  contact: Contact;
+};
 
 export interface BookingResult {
   booking: BookingSummary;
@@ -43,15 +28,12 @@ function summaryOf({ day, start, language, lines, total, guideName, code }: Save
   return { day, start, language, participants: countParticipants(lines), total, guideName, code };
 }
 
-function alreadyMade(saved: SavedBooking): BookingResult {
+/** The visitor is not given a cancelled booking as if it were good; the administrator reads that it is so. */
+function alreadyMade(saved: SavedBooking, byAdmin: AdminBooking | undefined): BookingResult {
+  if (saved.cancelled && !byAdmin) {
+    throw new BookingCancelled();
+  }
   return { created: false, booking: summaryOf(saved) };
-}
-
-/** What only an administrator can do. An `Admin` cannot be made up: the public requests never have one. */
-export interface AdminBooking {
-  admin: Admin;
-  /** The group outside the limits has been confirmed. */
-  sizeConfirmed: boolean;
 }
 
 /**
@@ -75,68 +57,27 @@ export async function createBooking(
   if (!isOpenTo(museumTime(clock()).day)) {
     const made = await madeBookings.findByRequestId(requestId);
     if (made) {
-      return alreadyMade(made);
+      return alreadyMade(made, byAdmin);
     }
     throw new SlotNotAvailable();
   }
 
-  return inTransaction(async ({ bookings, calendar, guides, pricesAndLimits }) => {
+  return inTransaction(async (stores) => {
     // Before any check: the slot or the prices may have changed since the booking was made.
-    const made = await bookings.findByRequestId(requestId);
+    const made = await stores.bookings.findByRequestId(requestId);
     if (made) {
-      return alreadyMade(made);
+      return alreadyMade(made, byAdmin);
     }
 
-    // One after the other: a transaction has one connection, which runs one query at a time.
-    const { prices, groupLimits, maxSimultaneousVisits, slotCapacity } = await pricesAndLimits.get();
-    // The minimum is asked only of a group that takes a guide.
-    const limits = request.guideId === undefined ? { min: 1, max: groupLimits.max } : groupLimits;
-    // Before the seats: asking for a huge group must not tell how full a slot is.
-    if (!byAdmin && checkGroupSize(participants, limits)) {
-      throw new GroupSizeOutOfLimits();
-    }
-
-    // Read now, after any wait for other bookings: the visit may have begun in the meantime.
-    const now = museumTime(clock());
-    if (!isOpenTo(now.day)) {
-      throw new SlotNotAvailable();
-    }
-    const settings = await calendar.getSettings();
-    const [choice] = await calendar.findDays(day, day);
-    if (!startsStillToCome(day, now, settings, choice?.open).includes(start)) {
-      throw new SlotNotAvailable();
-    }
-
-    const lines = priceBooking(participants, prices);
-    const booked = await bookings.findConfirmed(day, day);
-    // Written as a positive check, so a number of people that is not a number is rejected too.
-    const fits = countParticipants(lines) <= seatsLeft({ day, start }, booked, slotCapacity);
-    if (!fits) {
-      throw new NotEnoughSeats();
-    }
-    // After the seats: the administrator is not asked to confirm a group that would then be refused.
-    if (byAdmin && checkGroupSize(participants, limits, byAdmin.sizeConfirmed)) {
-      throw new GroupSizeOutOfLimits();
-    }
-
-    let guide: Guide | undefined;
-    if (request.guideId !== undefined) {
-      const allGuides = await guides.findAll();
-      const free = freeGuides({ day, start }, request.language, allGuides, booked, maxSimultaneousVisits);
-      guide = free.find(({ id }) => id === request.guideId);
-      if (!guide) {
-        throw new GuideNotAvailable();
-      }
-    }
-
-    const total = bookingTotal(lines, guide !== undefined);
-    if (total !== request.total) {
-      throw new TotalChanged();
-    }
+    const { lines, guide, total } = await checkVisit(stores, request, {
+      price: (prices) => priceBooking(participants, prices),
+      clock,
+      byAdmin,
+    });
 
     const language = request.language ?? null;
     const code = newBookingCode();
-    await bookings.create({
+    await stores.bookings.create({
       requestId,
       day,
       start,

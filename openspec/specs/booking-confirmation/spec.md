@@ -4,7 +4,7 @@
 Dare a chi prenota un codice da mostrare all'ingresso: a video, come QR code, e in un PDF.
 ## Requirements
 ### Requirement: Codice della prenotazione
-Il backend MUST dare a ogni prenotazione un codice casuale e diverso da tutti gli altri, di 12 simboli in tre gruppi di quattro, per esempio `7K3M-9QXT-2BFW`. I simboli MUST essere cifre e lettere maiuscole, senza I, L, O e U.
+Il backend MUST dare a ogni prenotazione un codice casuale e diverso da tutti gli altri, di 12 simboli in tre gruppi di quattro, per esempio `7K3M-9QXT-2BFW`. I simboli MUST essere cifre e lettere maiuscole, senza I, L, O e U. Il codice MUST restare lo stesso quando l'amministratore modifica la prenotazione.
 
 #### Scenario: due prenotazioni
 - **WHEN** si fanno due prenotazioni

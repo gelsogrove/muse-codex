@@ -15,7 +15,7 @@ const saved: BookingDetail = {
   day: '2027-01-12',
   start: '10:00',
   contact: { name: 'Anna Prova', email: 'anna@example.com', phone: '+39 000 0000000' },
-  guide: { firstName: 'Maria', lastName: 'Rossi' },
+  guide: { id: 7, firstName: 'Maria', lastName: 'Rossi' },
   language: 'it',
   code: '7K3M-9QXT-2BFW',
   lines: priceBooking({ full: 3, reduced: 1 }, INITIAL_PRICES),

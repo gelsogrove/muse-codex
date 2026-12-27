@@ -408,6 +408,11 @@ const bookingDetail = {
   required: ['id', 'day', 'start', 'participants', 'contact', 'guide', 'language', 'code', 'payment'],
   properties: {
     ...adminVisit,
+    guide: {
+      ...adminVisit.guide,
+      required: ['id', ...adminVisit.guide.required],
+      properties: { id: { type: 'integer' }, ...adminVisit.guide.properties },
+    },
     day: { type: 'string', format: 'date' },
     contact: {
       type: 'object',
@@ -420,13 +425,15 @@ const bookingDetail = {
   },
 };
 
+const amendedFields = ['day', 'start', 'guideId', 'language'] as const;
+
 const adminBookingRequest = {
   type: 'object',
   required: ['requestId', 'day', 'start', 'participants', 'contact', 'total'],
   description: 'guideId and language go together: both for a guided visit, neither without a guide',
   properties: {
     ...Object.fromEntries(
-      (['requestId', 'day', 'start', 'guideId', 'language'] as const).map((name) => [name, bookingRequest.properties[name]]),
+      (['requestId', ...amendedFields] as const).map((name) => [name, bookingRequest.properties[name]]),
     ),
     participants: {
       type: 'object',
@@ -461,6 +468,23 @@ const adminBookingRequest = {
     total: 8900,
     confirmed: true,
   },
+};
+
+// A change asks what a new booking does, without the number of a request.
+const withoutRequestId = (fields: object) =>
+  Object.fromEntries(Object.entries(fields).filter(([name]) => name !== 'requestId'));
+
+const bookingAmendment = {
+  ...adminBookingRequest,
+  required: adminBookingRequest.required.filter((name) => name !== 'requestId'),
+  properties: {
+    ...withoutRequestId(adminBookingRequest.properties),
+    total: {
+      ...cents,
+      description: 'Euro cents the administrator has seen: compared with the server total, at the saved prices',
+    },
+  },
+  example: withoutRequestId(adminBookingRequest.example),
 };
 
 const bookingNumber = { type: 'object', required: ['id'], properties: { id: { type: 'integer', example: 43 } } };
@@ -566,8 +590,10 @@ export const openApiDocument = {
             'GROUP_SIZE_OUT_OF_LIMITS',
           ),
           '409': errorResponse(
-            'The visit cannot be booked any more, the slot has not enough seats left, the guide cannot lead it, or ' +
-              'the total is not the one of the current prices',
+            'The visit cannot be booked any more, the slot has not enough seats left, the guide cannot lead it, ' +
+              'the total is not the one of the current prices, or the booking already made by this requestId has ' +
+              'been cancelled',
+            'BOOKING_CANCELLED',
             'SLOT_NOT_AVAILABLE',
             'NOT_ENOUGH_SEATS',
             'GUIDE_NOT_AVAILABLE',
@@ -694,10 +720,20 @@ export const openApiDocument = {
         security: [{ session: [] }],
         parameters: [
           { name: 'day', in: 'query', required: true, schema: { type: 'string', format: 'date' }, example: exampleDay },
+          {
+            name: 'booking',
+            in: 'query',
+            required: false,
+            description:
+              'The booking being changed: its seats and its guide count as free, and the tariffs have the prices ' +
+              'saved in it',
+            schema: { type: 'integer', minimum: 1, maximum: MAX_ID },
+          },
         ],
         responses: {
           '200': { description: 'Starts, free guides, tariffs and group limits', ...jsonContent(bookingOptions) },
-          '400': errorResponse('Missing or invalid day', 'INVALID_REQUEST'),
+          '400': errorResponse('Missing or invalid day, or an invalid booking number', 'INVALID_REQUEST'),
+          '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
           ...adminErrors,
         },
       },
@@ -714,6 +750,37 @@ export const openApiDocument = {
           '400': errorResponse('Invalid number', 'INVALID_REQUEST'),
           '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
           ...adminErrors,
+        },
+      },
+      put: {
+        summary:
+          'Changes a booking, at the prices saved in it: the code and the payment stay, and no email is sent. A ' +
+          'change of the contact only is always saved; any other follows the rules of a new booking, without ' +
+          'counting the booking itself. Whoever saves last wins',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1, maximum: MAX_ID } },
+        ],
+        requestBody: { required: true, ...jsonContent(bookingAmendment) },
+        responses: {
+          '204': { description: 'Saved' },
+          '400': errorResponse(
+            'Invalid number, missing or invalid data, or a group outside the limits without the confirmation',
+            'INVALID_REQUEST',
+            'GROUP_SIZE_OUT_OF_LIMITS',
+          ),
+          '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
+          '409': errorResponse(
+            'The booking is cancelled, the visit cannot be booked, the slot has not enough seats left, the guide ' +
+              'cannot lead it, or the total is not the one of the saved prices',
+            'BOOKING_CANCELLED',
+            'SLOT_NOT_AVAILABLE',
+            'NOT_ENOUGH_SEATS',
+            'GUIDE_NOT_AVAILABLE',
+            'TOTAL_CHANGED',
+          ),
+          ...adminErrors,
+          ...bodyErrors,
         },
       },
     },

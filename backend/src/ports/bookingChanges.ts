@@ -1,4 +1,6 @@
-import type { Slot } from '../domain/guides';
+import type { Contact } from '../domain/bookings';
+import type { Language, Slot } from '../domain/guides';
+import type { BookingLine } from '../domain/pricing';
 
 /** What a change to a saved booking depends on: nothing of who booked. */
 export interface StoredBooking extends Slot {
@@ -9,4 +11,26 @@ export interface StoredBooking extends Slot {
 export interface BookingChanges {
   findById(id: number): Promise<StoredBooking | undefined>;
   cancel(id: number): Promise<void>;
+}
+
+/** What the checks of an edit depend on: nothing of who booked. */
+export interface EditableBooking extends StoredBooking {
+  /** Null without a guide, like the language. */
+  guideId: number | null;
+  language: Language | null;
+  lines: BookingLine[];
+}
+
+/** What an edit saves; code, request, status and payment stay. */
+export interface BookingUpdate extends Slot {
+  language: Language | null;
+  guideId: number | null;
+  contact: Contact;
+  lines: BookingLine[];
+  total: number;
+}
+
+export interface BookingEdits {
+  findById(id: number): Promise<EditableBooking | undefined>;
+  update(id: number, booking: BookingUpdate): Promise<void>;
 }

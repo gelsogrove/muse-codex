@@ -18,6 +18,10 @@ I posti rimasti in uno slot MUST essere la capienza meno le persone di tutte le 
 - **WHEN** l'amministratore cancella una prenotazione di 6 persone
 - **THEN** quei 6 posti tornano liberi nello slot
 
+#### Scenario: prenotazione modificata
+- **WHEN** l'amministratore modifica una prenotazione di 40 persone, l'unica di uno slot con capienza 50
+- **THEN** le sue 40 persone non si contano due volte: il gruppo può arrivare a 50
+
 ### Requirement: Nessuno supera la capienza
 Il backend MUST NOT accettare una prenotazione con più persone dei posti rimasti, del visitatore o dell'amministratore, nemmeno con la conferma del gruppo. Se nessun controllo precedente la rifiuta (l'ordine è in `visitor-booking` e, per l'amministratore, in `admin-bookings`), MUST rispondere 409 con codice `NOT_ENOUGH_SEATS`. MUST valere anche per prenotazioni che arrivano insieme.
 

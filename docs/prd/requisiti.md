@@ -28,6 +28,10 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 - Nemmeno l'amministratore può creare o spostare una prenotazione in un giorno già passato.
 - L'amministratore può cancellare solo una visita non ancora cominciata. La prenotazione cancellata resta nell'elenco del suo giorno, in fondo e in grigio, con la scritta «Cancellata»: non conta tra le persone attese né nei posti, e non si può ripristinare. Quando cancella non parte nessuna email: è il museo ad avvisare il gruppo.
 - Se l'amministratore modifica una prenotazione, valgono i prezzi fissati quando è stata fatta e i limiti di partecipanti attuali. Se il totale cambia, in questa prima versione il sistema mostra solo la differenza, senza rimborsi né incassi.
+- Modificando una prenotazione l'amministratore può cambiare la guida, aggiungerla a chi non l'aveva o toglierla: la quota guida è quella fissata quando la prenotazione è stata fatta. Il QR code resta lo stesso, e non parte nessuna email: è il museo ad avvisare il gruppo.
+- Correggere solo il nome, l'email o il telefono del referente si può sempre, anche se nel frattempo lo slot è diventato pieno, la guida non è più disponibile o la visita è passata. Una visita passata si può spostare a un giorno futuro. Una prenotazione cancellata non si modifica.
+- Se due amministratori modificano insieme la stessa prenotazione, vale l'ultimo salvataggio.
+- Se un visitatore ripete la richiesta di una prenotazione che il museo ha poi cancellato, la pagina gli dice che è stata cancellata e mostra i contatti del museo.
 - Il pagamento è simulato in questa prima versione: quello reale si collegherà dopo, senza riscrivere la prenotazione.
 - I prezzi sono quelli finali che paga il visitatore: la pagina scrive «IVA inclusa» accanto al totale e non aggiunge altro. Come l'IVA si applica a biglietti e quota guida è da confermare con il commercialista del museo.
 - L'interfaccia per i visitatori funziona su smartphone, tablet e computer.

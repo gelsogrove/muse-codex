@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchBookings, type BookingRow } from '../../../api/adminBookings';
+import { fetchBookings, type BookingDetail, type BookingRow } from '../../../api/adminBookings';
 import type { Failure } from '../../../api/http';
 import shared from '../AdminPage.module.scss';
 import { EXPIRED_MESSAGE } from '../messages';
@@ -18,8 +18,14 @@ export function BookingsPage() {
   // Null while the day is being read.
   const [rows, setRows] = useState<BookingRow[] | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
-  // Null shows the list, 'new' the form. `saved` is there only for a booking just made.
-  const [open, setOpen] = useState<'new' | { id: number; saved?: { changesLost: boolean } } | null>(null);
+  // Null shows the list, 'new' the form, `editing` the form of that booking, `id` the detail. `saved` and
+  // `changed` are there only for a booking just made or just changed.
+  const [open, setOpen] = useState<
+    | 'new'
+    | { editing: BookingDetail }
+    | { id: number; saved?: { changesLost: boolean }; changed?: true }
+    | null
+  >(null);
   const lastRequest = useRef(0);
   // False until the list is left: opening the screen does not move the focus.
   const returned = useRef(false);
@@ -81,6 +87,12 @@ export function BookingsPage() {
     setOpen({ id, saved: { changesLost } });
   }
 
+  /** As after a new booking: the way back leads to the day of the booking, which may have been moved. */
+  function showChanged(id: number, booked: string) {
+    setDay(booked);
+    setOpen({ id, changed: true });
+  }
+
   if (failure === 'expired') {
     return (
       <p className={shared.alert} role="alert">
@@ -106,8 +118,24 @@ export function BookingsPage() {
         />
       )}
       {open === 'new' && <BookingForm listDay={day} onSaved={showSaved} onBack={() => back()} onExpired={expire} />}
-      {typeof open === 'object' && open && (
-        <BookingCard id={open.id} saved={open.saved} onBack={back} onExpired={expire} />
+      {typeof open === 'object' && open && 'editing' in open && (
+        <BookingForm
+          listDay={day}
+          booking={open.editing}
+          onSaved={showChanged}
+          onBack={() => setOpen({ id: open.editing.id })}
+          onExpired={expire}
+        />
+      )}
+      {typeof open === 'object' && open && 'id' in open && (
+        <BookingCard
+          id={open.id}
+          saved={open.saved}
+          changed={open.changed}
+          onEdit={(editing) => setOpen({ editing })}
+          onBack={back}
+          onExpired={expire}
+        />
       )}
     </div>
   );

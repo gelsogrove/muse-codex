@@ -18,6 +18,7 @@ const row: BookingRow = {
 
 const detail: BookingDetail = {
   ...row,
+  guide: null,
   day: '2027-01-12',
   contact: { name: 'Anna Prova', email: '', phone: '+39 000 0000000' },
   code: '7K3M-9QXT-2BFW',

@@ -1,11 +1,12 @@
 import type { Pool } from 'pg';
 import type { BookedVisit } from '../../../domain/bookings';
 import type { BookingStore, SavedBooking } from '../../../ports/bookingStore';
+import { savingError } from './savingError';
 
 // Days go in and come out as text: a Date would depend on the time zone of the server.
 const FIND_BY_REQUEST_ID = `
   SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code,
-    guides.first_name AS "guideName"
+    status = 'cancelled' AS cancelled, guides.first_name AS "guideName"
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE request_id = $1`;
 
@@ -54,12 +55,7 @@ export function createPostgresBookingStore(pool: Pick<Pool, 'query'>): BookingSt
           code,
         ]);
       } catch (error) {
-        // The messages of PostgreSQL can quote the values, personal data and booking code included: only the
-        // error code and the constraint go on.
-        const { code: errorCode, constraint } = error as { code?: string; constraint?: string };
-        // No `cause`: it would carry those values along.
-        // eslint-disable-next-line preserve-caught-error
-        throw new Error(`Booking not saved: ${errorCode ?? 'no code'} ${constraint ?? ''}`.trim());
+        throw savingError(error);
       }
     },
   };

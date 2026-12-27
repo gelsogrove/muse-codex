@@ -37,7 +37,8 @@ describe('PostgreSQL booking reader', () => {
     expect(sqlOf(query)).toBe(
       "SELECT bookings.id, to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code, " +
         "json_build_object('name', contact_name, 'email', contact_email, 'phone', contact_phone) AS contact, " +
-        `to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${CANCELLED}, ${GUIDE} ` +
+        `to_char(paid_at AT TIME ZONE 'Europe/Rome', 'YYYY-MM-DD') AS "paidOn", ${CANCELLED}, ` +
+        `${GUIDE.replace('json_build_object(', "json_build_object('id', guides.id, ")} ` +
         'FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id WHERE bookings.id = $1',
     );
     expect(query.mock.calls[0][1]).toEqual([41]);

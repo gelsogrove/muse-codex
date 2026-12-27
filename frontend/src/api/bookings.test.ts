@@ -34,6 +34,7 @@ describe('createBooking', () => {
     [409, 'SLOT_NOT_AVAILABLE'],
     [409, 'GUIDE_NOT_AVAILABLE'],
     [409, 'TOTAL_CHANGED'],
+    [409, 'BOOKING_CANCELLED'],
     [400, 'GROUP_SIZE_OUT_OF_LIMITS'],
   ])('tells apart the refusal %i %s', async (status, code) => {
     respondWith(status, { code });

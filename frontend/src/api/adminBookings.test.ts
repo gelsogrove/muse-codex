@@ -1,4 +1,12 @@
-import { cancelBooking, createAdminBooking, fetchBooking, fetchBookingOptions, fetchBookings, type AdminBookingRequest } from './adminBookings';
+import {
+  cancelBooking,
+  changeAdminBooking,
+  createAdminBooking,
+  fetchBooking,
+  fetchBookingOptions,
+  fetchBookings,
+  type AdminBookingRequest,
+} from './adminBookings';
 
 function respondWith(status: number, body: unknown = {}) {
   global.fetch = jest.fn().mockResolvedValue({ ok: status < 300, status, json: async () => body });
@@ -165,5 +173,54 @@ describe('cancelBooking', () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
 
     await expect(cancelBooking(41)).resolves.toBe('unavailable');
+  });
+});
+
+describe('fetchBookingOptions for a booking being changed', () => {
+  it('asks to leave it out of the count', async () => {
+    respondWith(200, { slots: [], tariffs: [], groupLimits: { min: 1, max: 16 } });
+
+    await fetchBookingOptions('2027-01-12', 41);
+
+    expect(global.fetch).toHaveBeenCalledWith('/api/admin/booking-options?day=2027-01-12&booking=41', options);
+  });
+});
+
+describe('changeAdminBooking', () => {
+  const { day, start, participants, contact, total } = request;
+  const change = { day, start, participants, contact, total };
+
+  it('sends the whole booking', async () => {
+    respondWith(204);
+
+    await expect(changeAdminBooking(41, change)).resolves.toEqual({ status: 'ok' });
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/admin/bookings/41',
+      expect.objectContaining({ method: 'PUT', body: JSON.stringify(change) }),
+    );
+  });
+
+  it.each([
+    [400, 'INVALID_REQUEST', 'rejected'],
+    [400, 'GROUP_SIZE_OUT_OF_LIMITS', 'GROUP_SIZE_OUT_OF_LIMITS'],
+    [404, 'BOOKING_NOT_FOUND', 'not-found'],
+    [409, 'BOOKING_CANCELLED', 'cancelled'],
+    [409, 'SLOT_NOT_AVAILABLE', 'SLOT_NOT_AVAILABLE'],
+    [409, 'NOT_ENOUGH_SEATS', 'NOT_ENOUGH_SEATS'],
+    [409, 'GUIDE_NOT_AVAILABLE', 'GUIDE_NOT_AVAILABLE'],
+    [409, 'TOTAL_CHANGED', 'TOTAL_CHANGED'],
+    [401, '', 'expired'],
+    [403, '', 'expired'],
+    [500, '', 'unknown'],
+  ])('reads status %i with code «%s» as %s', async (status, code, expected) => {
+    respondWith(status, { code });
+
+    await expect(changeAdminBooking(41, change)).resolves.toEqual({ status: expected });
+  });
+
+  it('does not know the outcome without an answer', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
+
+    await expect(changeAdminBooking(41, change)).resolves.toEqual({ status: 'unknown' });
   });
 });

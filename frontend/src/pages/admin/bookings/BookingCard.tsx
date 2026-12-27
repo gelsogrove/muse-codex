@@ -23,13 +23,16 @@ interface BookingCardProps {
   id: number;
   /** Only just after the booking is made. */
   saved?: { changesLost: boolean };
+  /** Only just after the booking is changed. */
+  changed?: boolean;
+  onEdit?: (booking: BookingDetail) => void;
   /** With the day of a booking just made: it is not always the day written last in the form. */
   onBack: (bookedDay?: string) => void;
   onExpired: () => void;
 }
 
 /** One booking: the visit, who booked it, what was paid and the QR code to download. */
-export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) {
+export function BookingCard({ id, saved, changed, onEdit, onBack, onExpired }: BookingCardProps) {
   const [result, setResult] = useState<BookingDetail | 'not-found' | 'unavailable' | null>(null);
   // Null until the PDF is asked for.
   const [downloaded, setDownloaded] = useState<boolean | null>(null);
@@ -158,7 +161,10 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
           ? 'Caricamento della prenotazione…'
           : cancellation === 'ok'
             ? 'Prenotazione cancellata. Avvisa tu il gruppo: non parte nessuna email.'
-            : downloaded && 'PDF scaricato.'}
+            : downloaded
+              ? 'PDF scaricato.'
+              : changed &&
+                'Modifiche salvate. Il QR code resta valido. Se serve, scarica il PDF aggiornato e dallo al gruppo.'}
       </p>
       {typeof result === 'string' && (
         <p className={shared.alert} role="alert">
@@ -198,6 +204,16 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
               <button className={controls.primaryButton} type="button" onClick={() => download(booking)}>
                 Scarica il PDF con il QR code
               </button>
+              {onEdit && (
+                <button
+                  className={controls.secondaryButton}
+                  type="button"
+                  aria-disabled={cancelling}
+                  onClick={() => !working.current && onEdit(booking)}
+                >
+                  Modifica
+                </button>
+              )}
               {canBeCancelled(booking, new Date()) && (
                 // aria-disabled, not disabled: the focus stays on the button while cancelling.
                 <button

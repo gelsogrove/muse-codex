@@ -1,4 +1,4 @@
-import { canBeCancelled, daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum, seatsText } from './bookingsText';
+import { canBeCancelled, daySummary, guideText, isWholeDay, longDay, paymentDay, peoplePerStart, peopleText, shiftDay, todayAtMuseum, seatsText, differenceText } from './bookingsText';
 import { annaDetail, annaRow, paoloRow } from './testData';
 
 describe('todayAtMuseum', () => {
@@ -112,5 +112,16 @@ describe('canBeCancelled', () => {
 
   it('is false for a booking already cancelled', () => {
     expect(canBeCancelled({ ...annaDetail, cancelled: true }, now)).toBe(false);
+  });
+});
+
+describe('differenceText', () => {
+  it.each([
+    [1000, '+10 €'],
+    [-1000, '−10 €'],
+    [0, '0 €'],
+    [250, '+2,50 €'],
+  ])('writes %i cents as %s', (cents, text) => {
+    expect(differenceText(cents).replace(/\s/g, ' ')).toBe(text);
   });
 });

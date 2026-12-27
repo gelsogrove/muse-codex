@@ -24,6 +24,8 @@ export interface BookingRow extends ReadVisit {
 }
 
 export interface BookingDetail extends ReadVisit, Slot {
+  /** With its number: two guides can have the same name. */
+  guide: (GuideName & { id: number }) | null;
   contact: Contact;
   code: string;
   /** 'YYYY-MM-DD' in the time of Rossano; null if it was not recorded. */

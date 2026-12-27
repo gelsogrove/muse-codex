@@ -1,4 +1,4 @@
-import type { BookingChanges } from './bookingChanges';
+import type { BookingChanges, BookingEdits } from './bookingChanges';
 import type { BookingStore } from './bookingStore';
 import type { CalendarStore } from './calendarStore';
 import type { GuideStore } from './guideStore';
@@ -14,6 +14,7 @@ export interface Stores {
 /** A transaction also changes saved bookings: nothing does it outside one. */
 export interface ChangeStores extends Stores {
   changes: BookingChanges;
+  edits: BookingEdits;
 }
 
 /**

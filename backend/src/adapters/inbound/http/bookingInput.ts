@@ -1,4 +1,6 @@
-import type { BookingRequest, GuideChoice } from '../../../application/createBooking';
+import type { BookingAmendment } from '../../../application/changeBooking';
+import type { GuideChoice, VisitRequest } from '../../../application/checkVisit';
+import type { BookingRequest } from '../../../application/createBooking';
 import type { Contact } from '../../../domain/bookings';
 import type { Language } from '../../../domain/guides';
 import { type Participants, type Tariff, TARIFFS, VISITOR_TARIFFS } from '../../../domain/pricing';
@@ -55,23 +57,27 @@ function parseGuideChoice(guideId: unknown, language: unknown): GuideChoice | un
 /** The request of a visitor, with the language of the page, for the email, when it is told. */
 export type VisitorBookingRequest = BookingRequest & { pageLanguage?: Language };
 
-type BookingFields = Omit<BookingRequest, 'participants' | 'contact' | keyof GuideChoice> & GuideChoice;
+type VisitFields = Omit<VisitRequest, 'participants' | keyof GuideChoice> & GuideChoice;
 
-/** What every booking asks, apart from who comes and who to call. */
-function parseVisit(fields: Record<string, unknown>) {
-  const { requestId, day, start, total } = fields;
+/** When the visit is, with whom, and what it costs: apart from who comes and who to call. */
+function parseVisit(fields: Record<string, unknown>): VisitFields | undefined {
+  const { day, start, total } = fields;
   const guide = parseGuideChoice(fields.guideId, fields.language);
-  if (typeof requestId !== 'string' || !UUID_V4.test(requestId) || !isDay(day) || !isTime(start) || !guide || !isCount(total)) {
-    return undefined;
-  }
-  return { requestId, day, start, ...guide, total } as BookingFields;
+  return isDay(day) && isTime(start) && guide && isCount(total) ? { day, start, ...guide, total } : undefined;
+}
+
+/** A new booking also has the number of its request. */
+function parseNewVisit(fields: Record<string, unknown>) {
+  const { requestId } = fields;
+  const visit = parseVisit(fields);
+  return typeof requestId === 'string' && UUID_V4.test(requestId) && visit ? { requestId, ...visit } : undefined;
 }
 
 /** Copies only the known fields: anything else, a confirmation or a price, has no effect. */
 export function parseBookingRequest(body: unknown): VisitorBookingRequest | undefined {
   const fields = fieldsOf(body);
   const { pageLanguage } = fields;
-  const visit = parseVisit(fields);
+  const visit = parseNewVisit(fields);
   const participants = parseParticipants(fields.participants, VISITOR_TARIFFS);
   const contact = parseContact(fields.contact);
   if (!visit || !participants || !contact || !(pageLanguage === undefined || isLanguage(pageLanguage))) {
@@ -80,16 +86,29 @@ export function parseBookingRequest(body: unknown): VisitorBookingRequest | unde
   return { ...visit, participants, contact, pageLanguage };
 }
 
-/** Every tariff, the email can be empty, and only `true` confirms a group outside the limits. */
+/** Every tariff, and the email can be empty. */
+function parseAdminGroup(fields: Record<string, unknown>) {
+  const participants = parseParticipants(fields.participants, TARIFFS, MAX_PER_TARIFF);
+  const contact = parseContact(fields.contact, true);
+  return participants && contact ? { participants, contact } : undefined;
+}
+
+/** Only `true` confirms a group outside the limits. */
 export function parseAdminBookingRequest(
   body: unknown,
 ): { booking: BookingRequest; sizeConfirmed: boolean } | undefined {
   const fields = fieldsOf(body);
+  const visit = parseNewVisit(fields);
+  const group = parseAdminGroup(fields);
+  return visit && group ? { booking: { ...visit, ...group }, sizeConfirmed: fields.confirmed === true } : undefined;
+}
+
+/** The new data of a booking: the same fields, without the number of a request. */
+export function parseAdminBookingAmendment(
+  body: unknown,
+): { amendment: BookingAmendment; sizeConfirmed: boolean } | undefined {
+  const fields = fieldsOf(body);
   const visit = parseVisit(fields);
-  const participants = parseParticipants(fields.participants, TARIFFS, MAX_PER_TARIFF);
-  const contact = parseContact(fields.contact, true);
-  if (!visit || !participants || !contact) {
-    return undefined;
-  }
-  return { booking: { ...visit, participants, contact }, sizeConfirmed: fields.confirmed === true };
+  const group = parseAdminGroup(fields);
+  return visit && group ? { amendment: { ...visit, ...group }, sizeConfirmed: fields.confirmed === true } : undefined;
 }

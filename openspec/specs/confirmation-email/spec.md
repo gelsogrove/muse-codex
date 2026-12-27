@@ -4,7 +4,7 @@
 Mandare al referente il PDF con il QR code per email, senza che la prenotazione dipenda dall'email.
 ## Requirements
 ### Requirement: Invio dell'email di conferma
-Il backend MUST mandare al massimo una email al referente per ogni prenotazione nuova, se il servizio di posta è configurato e i limiti di invio lo consentono, dopo averla salvata e senza farne attendere l'invio a chi prenota. Se l'amministratore non scrive l'email del referente MUST NOT partire niente.
+Il backend MUST mandare al massimo una email al referente per ogni prenotazione nuova, se il servizio di posta è configurato e i limiti di invio lo consentono, dopo averla salvata e senza farne attendere l'invio a chi prenota. Se l'amministratore non scrive l'email del referente MUST NOT partire niente. Quando l'amministratore modifica o cancella una prenotazione MUST NOT partire email.
 
 #### Scenario: prenotazione nuova
 - **WHEN** una prenotazione con un'email viene salvata

@@ -32,6 +32,7 @@ describe('PostgreSQL booking store', () => {
     await expect(store.findByRequestId(booking.requestId)).resolves.toEqual(saved);
     expect(sqlOf(query)).toBe(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, start_time AS start, language, lines, total, code, ` +
+        "status = 'cancelled' AS cancelled, " +
         'guides.first_name AS "guideName" FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ' +
         'WHERE request_id = $1',
     );

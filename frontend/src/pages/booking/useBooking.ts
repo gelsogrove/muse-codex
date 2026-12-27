@@ -12,7 +12,7 @@ export type Step = 'who' | 'groups' | 'when' | 'participants' | 'contact' | 'don
 /** Said on the step just reached. */
 export type Notice = 'slotTaken' | 'notEnoughSeats' | 'guideTaken' | 'limitsChanged' | 'changesNotIncluded';
 
-export type PaymentProblem = 'totalChanged' | 'unknown' | 'rejected' | 'unavailable';
+export type PaymentProblem = 'totalChanged' | 'cancelled' | 'unknown' | 'rejected' | 'unavailable';
 
 /** The visit being booked, with or without a guide. */
 interface Visit {
@@ -141,6 +141,10 @@ export function useBooking(pageLanguage: Language) {
       } else {
         setProblem('unavailable');
       }
+    } else if (result.status === 'BOOKING_CANCELLED') {
+      // The id belongs to the cancelled booking for good: asking again is a new request.
+      lastRequest.current = null;
+      setProblem('cancelled');
     } else if (result.status === 'TOTAL_CHANGED') {
       setProblem((await readTariffs()) ? 'totalChanged' : 'unavailable');
     } else {

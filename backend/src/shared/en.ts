@@ -95,6 +95,7 @@ const en = {
   'payment.simulated': 'Simulated payment: nothing is charged.',
   'payment.sending': 'Sending your booking…',
   'payment.totalChanged': 'The prices have changed: the total is now {total}. Check it and confirm again.',
+  'payment.cancelled': 'This booking has been cancelled by the museum. Please contact the museum for information.',
   'payment.unknown': 'We do not know whether the booking went through. Please try again: it will not make a second one.',
   'payment.rejected': 'The booking was not accepted. Please check your details and try again.',
   'confirmation.title': 'Booking confirmed',
