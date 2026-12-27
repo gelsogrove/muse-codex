@@ -94,6 +94,10 @@ Ogni richiesta MUST portare un `requestId`, un UUID v4 scelto dal client. Una ri
 - **WHEN** arriva di nuovo un `requestId` già usato, con altri dati, oppure quando lo slot non è più prenotabile
 - **THEN** la risposta è 200 con la prenotazione già fatta, com'era
 
+#### Scenario: prenotazione cancellata nel frattempo
+- **WHEN** arriva di nuovo un `requestId` la cui prenotazione è stata poi cancellata dall'amministratore
+- **THEN** la risposta è ancora 200 con quella prenotazione, senza dire che è cancellata
+
 ### Requirement: Controlli della prenotazione
 Il backend MUST accettare una prenotazione solo se lo slot è prenotabile, il gruppo è nei limiti e sta nei posti rimasti, la guida chiesta è libera e il totale è giusto. Il massimo di partecipanti MUST valere per tutti, il minimo solo per chi prende la guida (la regola è in `group-size-limits`). Se più controlli falliscono, MUST rispondere con il primo in quest'ordine: giorno fuori dalla finestra, limiti del gruppo, slot, posti, guida, totale.
 

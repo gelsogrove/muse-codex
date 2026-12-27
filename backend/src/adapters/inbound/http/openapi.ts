@@ -361,10 +361,12 @@ const adminVisit = {
   language: { type: 'string', enum: [...LANGUAGES], nullable: true, description: 'null without a guide' },
 };
 
+const cancelled = { type: 'boolean', enum: [true], description: 'Only in a cancelled booking' };
+
 const listedBooking = {
   type: 'object',
   required: ['id', 'start', 'contactName', 'participants', 'guide', 'language', 'total'],
-  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents },
+  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents, cancelled },
 };
 
 const paymentItem = { people, price: cents, amount: cents };
@@ -414,6 +416,7 @@ const bookingDetail = {
     },
     code: { type: 'string', pattern: BOOKING_CODE_PATTERN.source, example: '7K3M-9QXT-2BFW' },
     payment,
+    cancelled,
   },
 };
 
@@ -641,8 +644,8 @@ export const openApiDocument = {
     '/admin/bookings': {
       get: {
         summary:
-          'Returns the confirmed bookings of a day, by time and then as they were made, without contacts, ' +
-          'tariffs or codes; a day closed afterwards still shows them',
+          'Returns the bookings of a day, the cancelled ones last, then by time and as they were made, without ' +
+          'contacts, tariffs or codes; a day closed afterwards still shows them',
         security: [{ session: [] }],
         parameters: [
           { name: 'day', in: 'query', required: true, schema: { type: 'string', format: 'date' }, example: exampleDay },
@@ -701,7 +704,7 @@ export const openApiDocument = {
     },
     '/admin/bookings/{id}': {
       get: {
-        summary: 'Returns one confirmed booking, with its contact, code and payment',
+        summary: 'Returns one booking, cancelled or not, with its contact, code and payment',
         security: [{ session: [] }],
         parameters: [
           { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1, maximum: MAX_ID } },
@@ -711,6 +714,33 @@ export const openApiDocument = {
           '400': errorResponse('Invalid number', 'INVALID_REQUEST'),
           '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
           ...adminErrors,
+        },
+      },
+    },
+    '/admin/bookings/{id}/status': {
+      put: {
+        summary:
+          'Cancels a booking whose visit has not begun: its guide and seats are free again. A cancelled booking ' +
+          'is not restored, and no email is sent',
+        security: [{ session: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1, maximum: MAX_ID } },
+        ],
+        requestBody: {
+          required: true,
+          ...jsonContent({
+            type: 'object',
+            required: ['status'],
+            properties: { status: { type: 'string', enum: ['cancelled'] } },
+          }),
+        },
+        responses: {
+          '204': { description: 'Cancelled, now or earlier' },
+          '400': errorResponse('Invalid number, or a status other than cancelled', 'INVALID_REQUEST'),
+          '404': errorResponse('There is no such booking', 'BOOKING_NOT_FOUND'),
+          '409': errorResponse('The visit has begun or is past; nothing changes', 'VISIT_ALREADY_STARTED'),
+          ...adminErrors,
+          ...bodyErrors,
         },
       },
     },

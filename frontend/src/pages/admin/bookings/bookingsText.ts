@@ -1,4 +1,4 @@
-import type { BookingRow } from '../../../api/adminBookings';
+import type { BookingDetail, BookingRow } from '../../../api/adminBookings';
 import { capitalize } from '../../../../../backend/src/shared/capitalize';
 import { fullDay, languageName } from '../../../../../backend/src/shared/visitText';
 
@@ -57,7 +57,18 @@ export function seatsText(seatsLeft: number): string {
   return seatsLeft === 1 ? '1 posto' : `${seatsLeft} posti`;
 }
 
-export function daySummary(day: string, rows: BookingRow[]): string {
+/** Cancelled bookings stay in the list, but their people are not expected. */
+function expected(rows: BookingRow[]): BookingRow[] {
+  return rows.filter((row) => !row.cancelled);
+}
+
+/** Not a visit of a day already past. For one of today the server knows whether it has started. */
+export function canBeCancelled({ day, cancelled }: Pick<BookingDetail, 'day' | 'cancelled'>, now: Date): boolean {
+  return !cancelled && day >= todayAtMuseum(now);
+}
+
+export function daySummary(day: string, all: BookingRow[]): string {
+  const rows = expected(all);
   if (rows.length === 0) {
     return longDay(day);
   }
@@ -69,7 +80,7 @@ export function daySummary(day: string, rows: BookingRow[]): string {
 /** The rows come ordered by start. */
 export function peoplePerStart(rows: BookingRow[]): { start: string; people: number }[] {
   const totals = new Map<string, number>();
-  for (const { start, participants } of rows) {
+  for (const { start, participants } of expected(rows)) {
     totals.set(start, (totals.get(start) ?? 0) + participants);
   }
   return Array.from(totals, ([start, people]) => ({ start, people }));

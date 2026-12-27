@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { fetchBooking, type BookingDetail } from '../../../api/adminBookings';
+import { cancelBooking, fetchBooking, type BookingDetail, type CancelResult } from '../../../api/adminBookings';
 import { bookingPdf } from '../../../../../backend/src/shared/bookingPdf';
 import { saveFile } from '../../booking/saveFile';
 import shared from '../AdminPage.module.scss';
@@ -8,9 +8,16 @@ import controls from '../controls.module.scss';
 import { UNAVAILABLE_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
 import styles from './BookingCard.module.scss';
-import { guideText, longDay } from './bookingsText';
+import { canBeCancelled, guideText, longDay } from './bookingsText';
+import { ConfirmDialog } from './ConfirmDialog';
 import { DetailBox } from './DetailBox';
 import { PaymentBox } from './PaymentBox';
+
+const CANCEL_PROBLEMS = {
+  unavailable: 'Non sappiamo se la prenotazione è stata cancellata. Riprova.',
+  started: 'La visita è già cominciata: non si può più cancellare.',
+  'not-found': 'Prenotazione non trovata.',
+};
 
 interface BookingCardProps {
   id: number;
@@ -27,8 +34,26 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
   // Null until the PDF is asked for.
   const [downloaded, setDownloaded] = useState<boolean | null>(null);
 
+  const [asking, setAsking] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  // Null until a cancellation is answered.
+  const [cancellation, setCancellation] = useState<Exclude<CancelResult, 'expired'> | null>(null);
+  // Known at once, unlike the state: a second press must find it already set.
+  const working = useRef(false);
+  const title = useRef<HTMLHeadingElement | null>(null);
+
   // The title appears with the answer, and takes the focus of the button that has left the page.
-  const focusTitle = useCallback((title: HTMLHeadingElement | null) => title?.focus(), []);
+  const focusTitle = useCallback((element: HTMLHeadingElement | null) => {
+    title.current = element;
+    element?.focus();
+  }, []);
+
+  // The button that asked for it has left the page.
+  useEffect(() => {
+    if (cancellation === 'ok') {
+      title.current?.focus();
+    }
+  }, [cancellation]);
 
   useEffect(() => {
     async function load() {
@@ -60,13 +85,42 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
     }
   }
 
+  async function cancel(booking: BookingDetail) {
+    working.current = true;
+    setCancelling(true);
+    // Removed first, so that the same message is announced again.
+    setCancellation(null);
+    let result = await cancelBooking(id);
+    let cancelled: BookingDetail = { ...booking, cancelled: true };
+    // It may have been cancelled anyway: the PDF of a cancelled booking must not be given out.
+    if (result === 'unavailable') {
+      const answer = await fetchBooking(id);
+      if (answer.status === 'expired') {
+        result = 'expired';
+      } else if (answer.status === 'ok' && answer.data.cancelled) {
+        result = 'ok';
+        cancelled = answer.data;
+      }
+    }
+    working.current = false;
+    setCancelling(false);
+    if (result === 'expired') {
+      onExpired();
+      return;
+    }
+    if (result === 'ok') {
+      setResult(cancelled);
+    }
+    setCancellation(result);
+  }
+
   return (
     <>
       {/* There before the booking is read, so that the message is announced. */}
       {saved && (
         <div className={screen.status} role="status">
           {/* Said even when the booking cannot be read, or it could be made a second time. */}
-          {result !== null && (
+          {result !== null && !booking?.cancelled && (
             <>
               <p className={shared.text}>
                 Prenotazione salvata.
@@ -88,13 +142,23 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
             {booking ? `Prenotazione di ${booking.contact.name}` : 'Prenotazione'}
           </h2>
         )}
-        <button className={`${controls.secondaryButton} ${styles.back}`} type="button" onClick={() => onBack(saved && booking?.day)}>
+        {/* Not while cancelling: the list would be read before the answer. */}
+        <button
+          className={`${controls.secondaryButton} ${styles.back}`}
+          type="button"
+          aria-disabled={cancelling}
+          onClick={() => !working.current && onBack(saved && booking?.day)}
+        >
           ‹ Torna all’elenco
         </button>
       </div>
       {/* Always there: some screen readers do not announce a region that appears already filled. */}
       <p className={screen.status} role="status">
-        {result === null ? 'Caricamento della prenotazione…' : downloaded && 'PDF scaricato.'}
+        {result === null
+          ? 'Caricamento della prenotazione…'
+          : cancellation === 'ok'
+            ? 'Prenotazione cancellata. Avvisa tu il gruppo: non parte nessuna email.'
+            : downloaded && 'PDF scaricato.'}
       </p>
       {typeof result === 'string' && (
         <p className={shared.alert} role="alert">
@@ -103,6 +167,11 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
       )}
       {booking && (
         <>
+          {booking.cancelled && (
+            <p className={styles.state}>
+              <span className={controls.inactivePill}>Cancellata</span>
+            </p>
+          )}
           <div className={styles.columns}>
             <DetailBox
               title="Visita"
@@ -124,16 +193,45 @@ export function BookingCard({ id, saved, onBack, onExpired }: BookingCardProps) 
             />
           </div>
           <PaymentBox payment={booking.payment} />
-          <div className={styles.download}>
-            <button className={controls.primaryButton} type="button" onClick={() => download(booking)}>
-              Scarica il PDF con il QR code
-            </button>
-            {downloaded === false && (
-              <p className={shared.alert} role="alert">
-                Non è stato possibile creare il PDF. Riprova.
-              </p>
-            )}
-          </div>
+          {!booking.cancelled && (
+            <div className={styles.actions}>
+              <button className={controls.primaryButton} type="button" onClick={() => download(booking)}>
+                Scarica il PDF con il QR code
+              </button>
+              {canBeCancelled(booking, new Date()) && (
+                // aria-disabled, not disabled: the focus stays on the button while cancelling.
+                <button
+                  className={controls.secondaryButton}
+                  type="button"
+                  aria-disabled={cancelling}
+                  onClick={() => !working.current && setAsking(true)}
+                >
+                  Cancella prenotazione
+                </button>
+              )}
+              {downloaded === false && (
+                <p className={shared.alert} role="alert">
+                  Non è stato possibile creare il PDF. Riprova.
+                </p>
+              )}
+              {cancellation && cancellation !== 'ok' && (
+                <p className={shared.alert} role="alert">
+                  {CANCEL_PROBLEMS[cancellation]}
+                </p>
+              )}
+            </div>
+          )}
+          {asking && (
+            <ConfirmDialog
+              question={`Cancellare la prenotazione di ${booking.contact.name}? Non si può annullare.`}
+              onAnswer={(yes) => {
+                setAsking(false);
+                if (yes) {
+                  void cancel(booking);
+                }
+              }}
+            />
+          )}
         </>
       )}
     </>

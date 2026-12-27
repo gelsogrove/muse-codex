@@ -10,6 +10,7 @@ import {
   NotEnoughSeats,
   SlotNotAvailable,
   TotalChanged,
+  VisitAlreadyStarted,
 } from '../../../domain/bookings';
 import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
 import { InvalidGroupLimits } from '../../../domain/groupLimits';
@@ -20,7 +21,7 @@ import type { BookingStore } from '../../../ports/bookingStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
 import type { GuideStore } from '../../../ports/guideStore';
-import type { InTransaction } from '../../../ports/inTransaction';
+import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
 import type { Mailer } from '../../../ports/mailer';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
@@ -38,7 +39,7 @@ export interface AppDependencies {
   pricesAndLimitsStore: PricesAndLimitsStore;
   bookingStore: BookingStore;
   bookingReader: BookingReader;
-  inTransaction: InTransaction;
+  inTransaction: InTransaction<ChangeStores>;
   /** Absent: no email is sent. */
   mailer?: Mailer;
 }
@@ -58,6 +59,7 @@ const DOMAIN_ERRORS = [
   { type: GuideNotAvailable, status: 409, code: 'GUIDE_NOT_AVAILABLE' },
   { type: NotEnoughSeats, status: 409, code: 'NOT_ENOUGH_SEATS' },
   { type: TotalChanged, status: 409, code: 'TOTAL_CHANGED' },
+  { type: VisitAlreadyStarted, status: 409, code: 'VISIT_ALREADY_STARTED' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code. */
