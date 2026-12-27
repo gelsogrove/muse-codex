@@ -50,6 +50,8 @@ Per far lavorare Claude Code sul progetto, con i suoi comandi e i suoi controlli
 - il browser dei test end-to-end: `npx playwright install chromium`;
 - `openspec`, per lavorare in modo spec-driven e per controllare le specifiche quando si aggiorna la documentazione: `npm install -g @fission-ai/openspec@1.4.1`.
 
+Prima di ogni edizione del corso, e dopo qualche task, lancia in Claude Code `/check-alignment`: controlla che requisiti, task, specifiche, harness e slide dicano la stessa cosa del codice. Niente lo fa da solo.
+
 ## Corso sull'harness
 
 Serve Node.js 22.13 o successivo. Lancia il comando e apri <http://localhost:8765>:

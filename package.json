@@ -6,6 +6,7 @@
     "test": "npm run test:unit",
     "prepare": "husky",
     "test:unit": "jest --selectProjects backend frontend",
+    "test:hooks": "sh .claude/hooks/test-hooks.sh",
     "test:coverage": "jest --coverage",
     "test:e2e": "docker compose -p museo-codex-e2e down --volumes && playwright test",
     "lint": "eslint .",
