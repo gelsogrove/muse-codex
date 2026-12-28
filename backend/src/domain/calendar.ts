@@ -110,7 +110,7 @@ export function slotsOn(day: string, settings: CalendarSettings, open?: boolean)
 export class InvalidPeriods extends Error {}
 export class InvalidOpeningHours extends Error {}
 
-const VISIT_MINUTES = 60;
+export const VISIT_MINUTES = 60;
 
 /** Every month and day, 29 February included. */
 const DAYS_OF_THE_YEAR = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].flatMap((length, month) =>
@@ -125,7 +125,8 @@ function coversTheYear(periods: Period[]): boolean {
   });
 }
 
-function minutes(time: string): number {
+/** The minutes from midnight of an 'HH:MM' time. */
+export function minutes(time: string): number {
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 }
 

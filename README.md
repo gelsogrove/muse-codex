@@ -36,6 +36,8 @@ Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, no
 
    Entra da <http://localhost:5173/ingresso>. Nello stesso browser vale un accesso alla volta: chi entra come operatore prende il posto dell'amministratore, e viceversa.
 
+   Da lì l'operatore scansiona il QR code con la fotocamera, o scrive il codice a mano. Il browser concede la fotocamera solo su `localhost` o con HTTPS: da un telefono vero la pagina va quindi servita con HTTPS, e senza fotocamera resta il codice a mano.
+
 5. Se vuoi, aggiungi cinque guide di esempio. Sono inventate: solo per lo sviluppo. Se lo rilanci non le duplica:
 
    ```bash

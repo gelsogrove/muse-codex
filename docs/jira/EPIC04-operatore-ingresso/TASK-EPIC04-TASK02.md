@@ -1,6 +1,6 @@
 # TASK-EPIC04-TASK02: Verifica dell'ingresso dal telefono
 
-**Stato**: Da fare
+**Stato**: In corso
 
 **Descrizione**: all'ingresso l'operatore scansiona il QR code, o inserisce il codice a mano, e il sistema dice se il gruppo può entrare. L'operatore registra l'ingresso.
 
@@ -23,5 +23,11 @@
 - L'interfaccia dell'operatore è in italiano.
 - L'interfaccia dell'operatore funziona su uno schermo da telefono senza scorrimento orizzontale.
 
-**Da decidere nell'analisi**
-- Dopo troppi codici sbagliati l'operatore deve aspettare, come per l'accesso?
+**Deciso nell'analisi**
+- Si fa in due pull request: prima la verifica e la registrazione per l'operatore, poi la colonna «Ingresso» nell'elenco dell'amministratore.
+- La verifica e la registrazione sono due passi: l'operatore vede prima se il gruppo può entrare, poi preme «Registra ingresso».
+- Dopo molti codici sbagliati l'operatore non deve aspettare: indovinare un codice è praticamente impossibile, e un blocco fermerebbe la fila per un errore di battitura.
+- Per una prenotazione di un altro giorno o di un altro orario, l'operatore legge anche il giorno e l'ora giusti.
+- L'operatore non vede quanti biglietti sono ridotti o gratuiti, né quanti gruppi sono entrati oggi: nel disegno ci sono, nei requisiti no.
+- Un ingresso registrato non si annulla.
+- L'amministratore può ancora cancellare o spostare la prenotazione di un gruppo già entrato.

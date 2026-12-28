@@ -1,5 +1,6 @@
 import { LoginForm, UNAVAILABLE_MESSAGE } from '../../components';
 import { NOT_CONFIRMED_MESSAGE, useSession } from '../useSession';
+import { EntranceDesk } from './EntranceDesk';
 import styles from './OperatorPage.module.scss';
 
 // Italian only: the operator area has no translation files.
@@ -44,6 +45,8 @@ export function OperatorPage() {
             <button className={styles.logout} type="button" disabled={leaving} onClick={() => void leave()}>
               Esci
             </button>
+            {/* Gone at once on «Esci», with the camera: nothing is checked while leaving. */}
+            {!leaving && <EntranceDesk />}
           </>
         )}
       </main>

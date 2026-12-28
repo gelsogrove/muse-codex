@@ -13,3 +13,14 @@ export function newBookingCode(random: (size: number) => Buffer = randomBytes): 
   const symbols = Array.from(random(LENGTH), (byte) => ALPHABET[byte % ALPHABET.length]).join('');
   return `${symbols.slice(0, 4)}-${symbols.slice(4, 8)}-${symbols.slice(8)}`;
 }
+
+/**
+ * A code as typed at the entrance, or read from the QR code: any case, with or without hyphens and spaces, O for 0,
+ * I and L for 1. Undefined when it has not the shape of a code.
+ */
+export function parseBookingCode(text: string): string | undefined {
+  const symbols = text.replace(/[\s-]/g, '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+  // Groups of four: anything longer or shorter fails the pattern.
+  const code = symbols.match(/.{1,4}/g)?.join('-') ?? '';
+  return BOOKING_CODE_PATTERN.test(code) ? code : undefined;
+}
