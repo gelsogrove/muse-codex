@@ -43,6 +43,7 @@ Questa regola vale per i file dentro `backend/`.
 - Segreti (password, chiavi API, stringhe di connessione) solo da variabili d'ambiente. Mai nel codice e mai nei test.
 - Le password si salvano solo come hash.
 - Gli endpoint amministrativi si registrano sul router `/admin` (`adminRouter.ts`), e i loro casi d'uso ricevono come primo parametro un `Admin`, che si ottiene solo superando il controllo del ruolo.
+- Gli endpoint dell'operatore si registrano sul router `/operator` (`operatorRouter.ts`), e i loro casi d'uso ricevono come primo parametro un `Operator`, che si ottiene allo stesso modo.
 - Nessun `GET` modifica dati: la protezione dalle richieste di altri siti conta su questo.
 - I permessi si controllano nei casi d'uso, non solo nelle route. Il controllo nel frontend non basta.
 

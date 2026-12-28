@@ -9,6 +9,9 @@ interface MeResponse {
   username?: unknown;
 }
 
+/** The two areas of the staff: each has its own API to say who is logged in. */
+export type Area = 'admin' | 'operator';
+
 /** After this time an API that does not answer counts as unavailable. */
 const TIMEOUT_MS = 5000;
 
@@ -32,10 +35,10 @@ export async function login(username: string, password: string): Promise<LoginRe
   }
 }
 
-export async function fetchSession(): Promise<Session> {
+export async function fetchSession(area: Area = 'admin'): Promise<Session> {
   try {
-    const response = await fetch('/api/admin/me', { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    // 403: a session of someone who is not an administrator.
+    const response = await fetch(`/api/${area}/me`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    // 403: a session of someone with the other role.
     if (response.status === 401 || response.status === 403) {
       return { status: 'anonymous' };
     }

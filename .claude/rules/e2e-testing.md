@@ -59,7 +59,7 @@ I test unitari seguono le regole definite in `unit-testing.md`.
 
 ## 7. Esecuzione e diagnosi
 
-- In caso di fallimento restano trace e screenshot, come da `playwright.config.ts`. Ogni spec che usa l'accesso dell'amministratore, dal modulo o dall'API, deve spegnere la trace: conterrebbe la password e il cookie di sessione.
+- In caso di fallimento restano trace e screenshot, come da `playwright.config.ts`. Ogni spec che usa l'accesso dell'amministratore o dell'operatore, dal modulo o dall'API, deve spegnere la trace: conterrebbe la password e il cookie di sessione.
 - Utilizzare la trace per identificare la causa del problema.
 - Un test intermittente (flaky) deve essere analizzato e corretto, non semplicemente rilanciato fino a quando passa.
 - Non utilizzare retry per nascondere problemi di affidabilità.

@@ -24,6 +24,10 @@ const PricesAndLimitsPage = lazy(async () => ({
   default: (await import('./pages/admin/prices/PricesAndLimitsPage')).PricesAndLimitsPage,
 }));
 
+const OperatorPage = lazy(async () => ({
+  default: (await import('./pages/operator/OperatorPage')).OperatorPage,
+}));
+
 // A few pages only: no routing library is needed.
 const path = window.location.pathname.replace(/\/$/, '');
 const adminScreen =
@@ -49,6 +53,10 @@ createRoot(document.getElementById('root')!).render(
             </AdminLayout>
           </Suspense>
         </AdminPage>
+      </Suspense>
+    ) : path === '/ingresso' ? (
+      <Suspense fallback={null}>
+        <OperatorPage />
       </Suspense>
     ) : path === '/stato' ? (
       <HealthPage />
