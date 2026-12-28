@@ -11,6 +11,8 @@ node_modules/
 dist/
 # TypeScript incremental build cache.
 *.tsbuildinfo
+# The page of the course: `npm run course` builds it.
+docs/harness-slide/index.html
 
 # --- Secrets -------------------------------------------------
 # Passwords, API keys and connection strings live only in .env.

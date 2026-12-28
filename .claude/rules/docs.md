@@ -15,7 +15,7 @@ Questa regola si applica ai file dentro `docs/`. La documentazione deve essere s
 - Le istruzioni per avviare il progetto in locale stanno nel `README.md` nella radice, non in `docs/`.
 - Le schermate non stanno in `docs/`: i disegni sono nel canvas indicato in `prd/prd.md`. Se il canvas non è raggiungibile, dirlo.
 - `jira/`: epiche e task simulati, con l'indice in `jira/README.md`.
-- `harness-slide/`: il corso sull'harness. `build.mjs` genera `index.html` dai file veri del repository: si modificano `lessons.mjs` (i testi) e `page.html` (la pagina), mai `index.html`. Come avviarlo è nel `README.md`.
+- `harness-slide/`: il corso sull'harness. `build.mjs` genera `index.html` dai file veri del repository: si modificano `lessons.mjs` (i testi) e `page.html` (la pagina), mai `index.html`, che non sta in Git. Come avviarlo è nel `README.md`.
 
 ## 2. PRD
 

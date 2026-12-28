@@ -158,5 +158,6 @@ function serve(port = 8765) {
   });
 }
 
+// Built before serving: Git does not track the page, so a new copy of the project has none.
+build();
 if (process.argv.includes('--serve')) serve();
-else build();
