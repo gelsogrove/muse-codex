@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
-import type { User } from '../../../domain/access';
-import type { AccessStore, SessionOwner } from '../../../ports/accessStore';
+import type { Role, User } from '../../../domain/access';
+import type { AccessStore, OperatorStore, SessionOwner } from '../../../ports/accessStore';
 
 // One statement: concurrent requests cannot read the same count. When the window
 // is over the count starts again, otherwise first_at stays where it was.
@@ -18,14 +18,38 @@ const CREATE_SESSION = `
   INSERT INTO sessions (token_hash, user_id, expires_at)
   SELECT $1, id, $3 FROM users WHERE id = $2 AND password_hash = $4 FOR SHARE`;
 
+// The role is written in the statement: it is one of two constants, never an input.
 // No row comes back for a user with another role, which is left as it is.
-const SAVE_ADMIN = `
-  INSERT INTO users (username, password_hash, role) VALUES ($1, $2, 'admin')
+const saveUserSql = (role: Role) => `
+  INSERT INTO users (username, password_hash, role) VALUES ($1, $2, '${role}')
   ON CONFLICT (username) DO UPDATE SET password_hash = excluded.password_hash
-    WHERE users.role = 'admin'
+    WHERE users.role = '${role}'
   RETURNING id`;
 
-export function createPostgresAccessStore(pool: Pool): AccessStore {
+const SAVE_ADMIN = saveUserSql('admin');
+const SAVE_OPERATOR = saveUserSql('operator');
+
+export function createPostgresAccessStore(pool: Pool): AccessStore & OperatorStore {
+  // Creates the user or replaces the password, dropping their sessions and attempts.
+  const saveUser = async (sql: string, username: string, passwordHash: string) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query<{ id: number }>(sql, [username, passwordHash]);
+      if (rows.length === 0) {
+        throw new Error(`"${username}" exists with another role: nothing was changed`);
+      }
+      await client.query('DELETE FROM sessions WHERE user_id = $1', [rows[0].id]);
+      await client.query('DELETE FROM login_attempts WHERE username = $1', [username]);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  };
+
   return {
     countLoginAttempt: async (username, now, windowMs) => {
       const windowStart = new Date(now.getTime() - windowMs);
@@ -69,23 +93,8 @@ export function createPostgresAccessStore(pool: Pool): AccessStore {
       await pool.query('DELETE FROM sessions WHERE expires_at <= $1', [now]);
     },
 
-    saveAdmin: async (username, passwordHash) => {
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        const { rows } = await client.query<{ id: number }>(SAVE_ADMIN, [username, passwordHash]);
-        if (rows.length === 0) {
-          throw new Error(`"${username}" exists with another role: nothing was changed`);
-        }
-        await client.query('DELETE FROM sessions WHERE user_id = $1', [rows[0].id]);
-        await client.query('DELETE FROM login_attempts WHERE username = $1', [username]);
-        await client.query('COMMIT');
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
-      }
-    },
+    saveAdmin: (username, passwordHash) => saveUser(SAVE_ADMIN, username, passwordHash),
+
+    saveOperator: (username, passwordHash) => saveUser(SAVE_OPERATOR, username, passwordHash),
   };
 }

@@ -28,6 +28,14 @@ Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, no
 
    Entra da <http://localhost:5173/admin>, con Chrome o Firefox.
 
+   L'operatore all'ingresso si crea allo stesso modo, con un nome utente diverso da quelli degli amministratori:
+
+   ```bash
+   docker compose exec api node dist/backend/adapters/inbound/cli/createOperator.js <nome-utente>
+   ```
+
+   Entra da <http://localhost:5173/ingresso>. Nello stesso browser vale un accesso alla volta: chi entra come operatore prende il posto dell'amministratore, e viceversa.
+
 5. Se vuoi, aggiungi cinque guide di esempio. Sono inventate: solo per lo sviluppo. Se lo rilanci non le duplica:
 
    ```bash

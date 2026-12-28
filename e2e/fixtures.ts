@@ -4,9 +4,23 @@ import { type APIRequestContext, expect, test as base, type Page } from '@playwr
 import it from '../backend/src/shared/it';
 import { COMPOSE_PROJECT, PORTS } from './environment';
 
-interface Admin {
+interface Credentials {
   username: string;
   password: string;
+}
+
+type Admin = Credentials;
+
+/** Creates a user with the command of the server, which prints the password once. */
+function createUser(command: 'createAdmin' | 'createOperator'): Credentials {
+  const username = `e2e-${randomUUID()}`;
+  const output = execFileSync(
+    'docker',
+    ['compose', '-p', COMPOSE_PROJECT, 'exec', '-T', 'api', 'node', `dist/backend/adapters/inbound/cli/${command}.js`, username],
+    { encoding: 'utf8' },
+  );
+  // The password is the last word the command prints.
+  return { username, password: output.trim().split(' ').at(-1)! };
 }
 
 interface TestGuide {
@@ -18,11 +32,11 @@ interface TestGuide {
 }
 
 /**
- * Each test gets its own administrator: independent data, no password in the specs.
+ * Each test gets its own administrator and operator: independent data, no password in the specs.
  * `guide` leads visits at 10:00 on `guideWeekday`, Thursday unless a spec says otherwise, speaks one
  * language only and is deactivated after the test; booked, it answers 409 and stays active.
  */
-export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: number }>({
+export const test = base.extend<{ admin: Admin; operator: Credentials; guide: TestGuide; guideWeekday: number }>({
   guideWeekday: [4, { option: true }],
   guide: async ({ admin, request, guideWeekday }, use, testInfo) => {
     // Desktop and mobile run at the same time, each with its own language: no other spec creates guides
@@ -54,15 +68,12 @@ export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: 
   // Playwright requires the destructuring pattern, even with no fixture to read.
   // eslint-disable-next-line no-empty-pattern
   admin: async ({}, use) => {
-    const username = `e2e-${randomUUID()}`;
-    const output = execFileSync(
-      'docker',
-      ['compose', '-p', COMPOSE_PROJECT, 'exec', '-T', 'api', 'node', 'dist/backend/adapters/inbound/cli/createAdmin.js', username],
-      { encoding: 'utf8' },
-    );
-    // The password is the last word the command prints.
-    const password = output.trim().split(' ').at(-1)!;
-    await use({ username, password });
+    await use(createUser('createAdmin'));
+  },
+
+  // eslint-disable-next-line no-empty-pattern
+  operator: async ({}, use) => {
+    await use(createUser('createOperator'));
   },
 });
 

@@ -29,3 +29,8 @@ export interface AccessStore {
   /** Creates the administrator or replaces the password, dropping their sessions and attempts. */
   saveAdmin(username: string, passwordHash: string): Promise<void>;
 }
+
+export interface OperatorStore {
+  /** Creates the operator or replaces the password, dropping their sessions and attempts. */
+  saveOperator(username: string, passwordHash: string): Promise<void>;
+}

@@ -57,6 +57,21 @@
   font: inherit;
 }
 
+// The title of a staff page.
+@mixin page-title {
+  margin: 0;
+  font-size: $font-size-title;
+  font-weight: $font-weight-strong;
+  line-height: $line-height-title;
+}
+
+@mixin alert {
+  margin: 0;
+  padding-left: $space-field;
+  border-left: $alert-bar-width solid $color-accent;
+  font-weight: $font-weight-label;
+}
+
 // Read by screen readers, not shown.
 @mixin visually-hidden {
   position: absolute;
