@@ -49,3 +49,45 @@ describe('ConfirmDialog', () => {
     expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
   });
 });
+
+describe('ConfirmDialog with content', () => {
+  function showList() {
+    render(
+      <ConfirmDialog question="Disattivare la guida?" onAnswer={jest.fn()}>
+        <ul>
+          <li>Visita delle 10:00</li>
+        </ul>
+      </ConfirmDialog>,
+    );
+  }
+
+  it('shows the content, read with the question, and keeps the focus on «No»', () => {
+    showList();
+
+    const dialog = screen.getByRole('dialog', { name: 'Disattivare la guida?' });
+    expect(dialog).toHaveAccessibleDescription('Visita delle 10:00');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Visita delle 10:00');
+    expect(screen.getByRole('button', { name: 'No' })).toHaveFocus();
+  });
+
+  it('lets the keyboard reach the content, to scroll it', async () => {
+    showList();
+
+    await userEvent.tab({ shift: true });
+
+    expect(screen.getByRole('group', { name: 'Disattivare la guida?' })).toHaveFocus();
+  });
+});
+
+describe('ConfirmDialog with a note', () => {
+  it('keeps the note out of the content that scrolls, and reads both with the question', () => {
+    render(
+      <ConfirmDialog question="Disattivare la guida?" note={<p>Avvisa il gruppo.</p>} onAnswer={jest.fn()}>
+        <p>Visita delle 10:00</p>
+      </ConfirmDialog>,
+    );
+
+    expect(screen.getByRole('group')).not.toHaveTextContent('Avvisa il gruppo.');
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription('Visita delle 10:00 Avvisa il gruppo.');
+  });
+});

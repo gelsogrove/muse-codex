@@ -1,13 +1,13 @@
 # TASK-EPIC02-TASK03: Prenotazione di uno slot
 
-**Stato**: In corso
+**Stato**: Fatto
 
 **Descrizione**: il visitatore sceglie uno slot e, se vuole, una guida con la lingua della visita (TASK-EPIC02-TASK07), indica i partecipanti per tariffa, inserisce i dati del referente e completa il pagamento simulato. Il sistema controlla che la guida scelta sia libera.
 
-Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione, ma prima che il museo usi il sistema.
+Fatto in tre pull request:
 1. Fatta: il visitatore prenota dal browser, con giorno e orario, guida facoltativa, partecipanti, dati, pagamento simulato e conferma.
-2. Da fare: il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
-3. Da fare: le guide, con la riassegnazione delle visite, o il rifiuto se non c'è alternativa.
+2. Fatta: il calendario rifiuta le modifiche che lascerebbero fuori una prenotazione.
+3. Fatta: le guide, con la riassegnazione delle visite, o il rifiuto se non c'è alternativa.
 
 **Sotto-task**
 - Mostrare nel calendario gli slot prenotabili, da oggi fino a 3 mesi.
@@ -48,6 +48,7 @@ Si fa in tre pull request. Calendario e guide si proteggono dopo la prenotazione
 - Una guida disattivata non si può scegliere per nuove prenotazioni.
 - Disattivando una guida con prenotazioni future e non cancellate, queste vengono riassegnate ad altre guide libere nello stesso slot, che parlano la lingua della visita. Lo stesso vale se le si toglie una lingua o un orario, o si aggiunge un'assenza.
 - Se per uno slot non c'è alternativa, la modifica della guida viene rifiutata e il messaggio elenca gli slot interessati.
+- Prima di riassegnare, l'amministratore vede quali prenotazioni passano a quale guida e conferma. Se nel frattempo l'elenco è cambiato, lo rivede.
 - Una prenotazione e la disattivazione della sua guida che arrivano insieme non passano entrambe.
 - Se la guida scelta viene presa tra la scelta e la conferma, la prenotazione non viene accettata e il visitatore può sceglierne un'altra o continuare senza guida.
 - Il pagamento simulato registra lo stato "pagato" nella prenotazione.

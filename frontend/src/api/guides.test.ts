@@ -25,7 +25,7 @@ const sent = (method: string, body: unknown) => ({
   signal: expect.any(AbortSignal),
 });
 
-const writes: [string, () => Promise<string>][] = [
+const writes: [string, () => Promise<unknown>][] = [
   ['createGuide', () => createGuide(details)],
   ['updateGuide', () => updateGuide(7, details)],
   ['setGuideActive', () => setGuideActive(7, false)],
@@ -97,5 +97,77 @@ describe('writing a guide', () => {
     fail();
 
     await expect(write()).resolves.toBe('unconfirmed');
+  });
+});
+
+describe('a change that moves visits', () => {
+  const reassignments = [
+    {
+      bookingId: 41,
+      day: '2027-01-12',
+      start: '10:00',
+      contactName: 'Anna Verdi',
+      guide: { id: 7, firstName: 'Luca', lastName: 'Toscano' },
+    },
+  ];
+  const slots = [{ day: '2027-01-12', start: '10:00' }];
+  const seen = [{ bookingId: 41, day: '2027-01-12', start: '10:00', guideId: 7 }];
+  const changes = [
+    ['updateGuide', () => updateGuide(7, details)],
+    ['setGuideActive', () => setGuideActive(7, false)],
+  ] as const;
+
+  it.each(changes)('%s tells which visits move, to be confirmed', async (_name, change) => {
+    respondWith(409, { code: 'REASSIGNMENTS_NOT_CONFIRMED', reassignments });
+
+    await expect(change()).resolves.toEqual({ status: 'to-confirm', reassignments });
+  });
+
+  it.each(changes)('%s tells the times that have no other guide', async (_name, change) => {
+    respondWith(409, { code: 'NO_OTHER_GUIDE', slots });
+
+    await expect(change()).resolves.toEqual({ status: 'no-other-guide', slots });
+  });
+
+  it.each([
+    ['an unknown code', { code: 'OTHER' }],
+    ['no list of times', { code: 'NO_OTHER_GUIDE' }],
+    ['no list of visits', { code: 'REASSIGNMENTS_NOT_CONFIRMED' }],
+  ])('reads a 409 with %s as rejected', async (_case, body) => {
+    respondWith(409, body);
+
+    await expect(updateGuide(7, details)).resolves.toBe('rejected');
+  });
+
+  it('reads a 409 without a readable answer as rejected', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => {
+        throw new SyntaxError('not JSON');
+      },
+    });
+
+    await expect(setGuideActive(7, false)).resolves.toBe('rejected');
+  });
+
+  it('sends the moves seen with the data of the guide', async () => {
+    respondWith(204);
+
+    await expect(updateGuide(7, details, seen)).resolves.toBe('ok');
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/admin/guides/7',
+      sent('PUT', { ...details, reassignments: seen }),
+    );
+  });
+
+  it('sends the moves seen with the new state', async () => {
+    respondWith(204);
+
+    await expect(setGuideActive(7, false, seen)).resolves.toBe('ok');
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/admin/guides/7/active',
+      sent('PUT', { active: false, reassignments: seen }),
+    );
   });
 });

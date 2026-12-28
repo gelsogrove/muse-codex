@@ -16,6 +16,16 @@
   margin: 0 0 $space-element;
 }
 
+.content {
+  max-height: 40vh;
+  margin: 0 0 $space-element;
+  overflow-y: auto;
+}
+
+.note {
+  margin: 0 0 $space-element;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

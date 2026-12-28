@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fetchCalendarSettings } from '../../../api/calendar';
 import { createGuide, fetchGuides, setGuideActive, updateGuide, type WriteResult } from '../../../api/guides';
+import { stubModalDialog } from '../bookings/testDialog';
 import { winter } from '../calendar/testData';
 import { GuidesPage } from './GuidesPage';
 import { anna, maria } from './testData';
@@ -382,5 +383,171 @@ describe('state of a guide', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('non è confermato. Riprova più tardi.');
     expect(field('Nome')).toHaveValue('Maria');
+  });
+});
+
+describe('a guide with booked visits', () => {
+  const first = {
+    bookingId: 41,
+    day: '2027-01-12',
+    start: '10:00',
+    contactName: 'Anna Verdi',
+    guide: { id: 7, firstName: 'Luca', lastName: 'Toscano' },
+  };
+  const second = { ...first, bookingId: 42, day: '2027-01-14', contactName: 'Paolo Neri' };
+  const FIRST_ROW = 'martedì 12 gennaio 2027, 10:00 · Anna Verdi: passa a Luca Toscano';
+  const SECOND_ROW = 'giovedì 14 gennaio 2027, 10:00 · Paolo Neri: passa a Luca Toscano';
+  const seen = [{ bookingId: 41, day: '2027-01-12', start: '10:00', guideId: 7 }];
+  const toConfirm = { status: 'to-confirm' as const, reassignments: [first] };
+  const noOther = { status: 'no-other-guide' as const, slots: [{ day: '2027-01-12', start: '10:00' }] };
+  const NOTE = 'Disattivando una guida con prenotazioni future, il sistema le riassegna.';
+  const REFUSAL =
+    'In questi orari non c’è un’altra guida libera che parla la lingua della visita: martedì 12 gennaio 2027 alle ' +
+    '10:00. Prima modifica o cancella queste prenotazioni in «Prenotazioni», oppure rendi disponibile un’altra guida.';
+  const DEACTIVATE = 'Disattivare Maria Rossi? Queste visite passano a un’altra guida:';
+  const SAVE = 'Salvare le modifiche? Queste visite passano a un’altra guida:';
+  const CHANGED = 'Nel frattempo le prenotazioni sono cambiate. Controlla di nuovo l’elenco.';
+
+  const dialog = (name: string) => screen.getByRole('dialog', { name });
+  const rows = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+
+  beforeEach(stubModalDialog);
+
+  it('says on the card of an active guide what happens to its visits', async () => {
+    await openGuide();
+
+    expect(screen.getByText(new RegExp(NOTE))).toHaveTextContent(
+      `${NOTE} Se per un orario non c’è un’altra guida, la disattivazione è rifiutata.`,
+    );
+  });
+
+  it.each([
+    ['a guide that is not active', () => openGuide('Anna Pugliese')],
+    ['a new guide', openNewGuide],
+  ])('has no such note on the card of %s', async (_case, open) => {
+    await open();
+
+    expect(screen.queryByText(new RegExp(NOTE))).not.toBeInTheDocument();
+  });
+
+  it('asks before moving the visits, and changes nothing with «No»', async () => {
+    activeMock.mockResolvedValue(toConfirm);
+    await openGuide();
+    await userEvent.type(field('Nome'), ' Grazia');
+
+    await press('Disattiva guida');
+
+    const window_ = within(dialog(DEACTIVATE));
+    expect(window_.getByRole('list')).toHaveTextContent(FIRST_ROW);
+    expect(window_.getByText('Il QR code resta valido. Non parte nessuna email: avvisa tu i gruppi.')).toBeVisible();
+    await press('No');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(FIRST_ROW)).not.toBeInTheDocument();
+    expect(activeMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('attiva')).toBeInTheDocument();
+    expect(field('Nome')).toHaveValue('Maria Grazia');
+  });
+
+  it('deactivates with «Sì», and keeps the moved visits on the screen', async () => {
+    activeMock.mockResolvedValueOnce(toConfirm);
+    await openGuide();
+    await press('Disattiva guida');
+
+    await press('Sì');
+
+    expect(activeMock).toHaveBeenLastCalledWith(1, false, seen);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Guida disattivata. Avvisa tu i gruppi.')).toHaveAttribute('role', 'status');
+    expect(rows()).toContain(FIRST_ROW);
+    expect(screen.getByText('disattivata')).toBeInTheDocument();
+    await press('Riattiva guida');
+    expect(rows()).toContain(FIRST_ROW);
+    // The guide is active again: only the warning stays true.
+    expect(screen.getByText('Avvisa tu i gruppi.')).toHaveAttribute('role', 'status');
+    expect(screen.queryByText(/Guida disattivata/)).not.toBeInTheDocument();
+  });
+
+  it('shows the new list when the bookings changed after it was read', async () => {
+    activeMock.mockResolvedValueOnce(toConfirm).mockResolvedValueOnce({
+      status: 'to-confirm',
+      reassignments: [first, second],
+    });
+    await openGuide();
+    await press('Disattiva guida');
+
+    await press('Sì');
+
+    const window_ = within(dialog(`${CHANGED} ${DEACTIVATE}`));
+    expect(window_.getAllByRole('listitem').map((item) => item.textContent)).toEqual([FIRST_ROW, SECOND_ROW]);
+    await press('Sì');
+    expect(activeMock).toHaveBeenLastCalledWith(1, false, [...seen, { ...seen[0], bookingId: 42, day: '2027-01-14' }]);
+    expect(screen.getByText('Guida disattivata. Avvisa tu i gruppi.')).toBeInTheDocument();
+  });
+
+  it('says why the guide is not deactivated', async () => {
+    activeMock.mockResolvedValue(noOther);
+    await openGuide();
+
+    await press('Disattiva guida');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(`La guida non è stata disattivata. ${REFUSAL}`);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('attiva')).toBeInTheDocument();
+  });
+
+  it('asks before saving changes that move visits, and keeps the values with «No»', async () => {
+    updateMock.mockResolvedValue(toConfirm);
+    await openGuide();
+    await userEvent.type(field('Nome'), ' Grazia');
+
+    await press('Salva modifiche');
+
+    expect(within(dialog(SAVE)).getByRole('list')).toHaveTextContent(FIRST_ROW);
+    await press('No');
+    expect(updateMock).toHaveBeenCalledTimes(1);
+    expect(field('Nome')).toHaveValue('Maria Grazia');
+    expect(leavingIsStopped()).toBe(true);
+  });
+
+  it('saves with «Sì», and stays on the card with the moved visits', async () => {
+    updateMock.mockResolvedValueOnce(toConfirm);
+    await openGuide();
+    await userEvent.type(field('Nome'), ' Grazia');
+    await press('Salva modifiche');
+
+    await press('Sì');
+
+    expect(updateMock).toHaveBeenLastCalledWith(1, expect.objectContaining({ firstName: 'Maria Grazia' }), seen);
+    expect(screen.getByText('Modifiche salvate. Avvisa tu i gruppi.')).toHaveAttribute('role', 'status');
+    expect(rows()).toContain(FIRST_ROW);
+    expect(leavingIsStopped()).toBe(false);
+    await press('‹ Torna all’elenco');
+    expect(screen.queryByText(FIRST_ROW)).not.toBeInTheDocument();
+    expect(heading('Guide')).toHaveFocus();
+  });
+
+  it('calls the guide by the name just saved, in the title and in the next question', async () => {
+    updateMock.mockResolvedValueOnce(toConfirm);
+    activeMock.mockResolvedValue(toConfirm);
+    await openGuide();
+    await userEvent.type(field('Nome'), ' Grazia ');
+    await press('Salva modifiche');
+    await press('Sì');
+
+    expect(heading('Modifica guida · Maria Grazia Rossi')).toBeInTheDocument();
+    await press('Disattiva guida');
+
+    expect(dialog('Disattivare Maria Grazia Rossi? Queste visite passano a un’altra guida:')).toBeInTheDocument();
+  });
+
+  it('says why the changes are not saved, and keeps the values', async () => {
+    updateMock.mockResolvedValue(noOther);
+    await openGuide();
+    await userEvent.type(field('Nome'), ' Grazia');
+
+    await press('Salva modifiche');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(`Non è stato salvato niente. ${REFUSAL}`);
+    expect(field('Nome')).toHaveValue('Maria Grazia');
   });
 });

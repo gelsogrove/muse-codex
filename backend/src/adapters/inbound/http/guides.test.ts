@@ -8,7 +8,7 @@ import { createApp } from './app';
 import { openApiDocument } from './openapi';
 
 // Never used by these tests.
-const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn(), findIdByRequestId: jest.fn() }, inTransaction: jest.fn() };
+const bookingDependencies = { bookingStore: { findByRequestId: jest.fn(), findConfirmed: jest.fn(), create: jest.fn() }, bookingReader: { findByDay: jest.fn(), findById: jest.fn(), findIdByRequestId: jest.fn() } };
 
 let log: jest.SpyInstance;
 let info: jest.SpyInstance;
@@ -77,7 +77,7 @@ function setup(role: Role = 'admin') {
     deleteDay: jest.fn(),
   };
   const pricesAndLimitsStore = { get: jest.fn(), save: jest.fn() };
-  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store, pricesAndLimitsStore, ...bookingDependencies });
+  const app = createApp({ database: { ping: async () => {} }, accessStore, calendarStore, guideStore: store, pricesAndLimitsStore, ...bookingDependencies, inTransaction: (work) => work({ guides: store, reassignments: { findByGuide: async () => [], setGuide: jest.fn() } } as never) });
   return { app, store };
 }
 
@@ -394,8 +394,8 @@ describe('guide documentation', () => {
   it.each([
     ['/admin/guides', 'get', ['200', '401', '403', '500']],
     ['/admin/guides', 'post', ['201', '400', '401', '403', '413', '415', '500']],
-    ['/admin/guides/{id}', 'put', ['204', '400', '401', '403', '404', '413', '415', '500']],
-    ['/admin/guides/{id}/active', 'put', ['204', '400', '401', '403', '404', '413', '415', '500']],
+    ['/admin/guides/{id}', 'put', ['204', '400', '401', '403', '404', '409', '413', '415', '500']],
+    ['/admin/guides/{id}/active', 'put', ['204', '400', '401', '403', '404', '409', '413', '415', '500']],
   ] as const)('describes %s %s with all its answers', (path, method, codes) => {
     const paths: Record<string, Record<string, { responses: object }>> = openApiDocument.paths;
 

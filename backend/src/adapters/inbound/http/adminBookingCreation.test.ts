@@ -86,7 +86,7 @@ function setup(role: Role = 'admin', slotCapacity = INITIAL_PRICES_AND_LIMITS.sl
   const changes = { findById: jest.fn(), cancel: jest.fn() };
   const edits = { findById: jest.fn(), update: jest.fn() };
   const inTransaction: InTransaction<ChangeStores> = (work) =>
-    work({ bookings: bookingStore, calendar: calendarStore, guides: guideStore, pricesAndLimits: pricesAndLimitsStore, changes, edits });
+    work({ bookings: bookingStore, calendar: calendarStore, guides: guideStore, pricesAndLimits: pricesAndLimitsStore, changes, edits, reassignments: { findByGuide: jest.fn(), setGuide: jest.fn() } });
   const mailer = { send: jest.fn(async () => {}) };
   const app = createApp({
     database: { ping: async () => {} },

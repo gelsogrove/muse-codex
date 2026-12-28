@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { createGuide, setGuideActive, updateGuide, type Guide, type Language } from '../../../api/guides';
+import {
+  createGuide,
+  setGuideActive,
+  updateGuide,
+  type Guide,
+  type Language,
+  type Reassignment,
+} from '../../../api/guides';
 import shared from '../AdminPage.module.scss';
+import { ConfirmDialog } from '../bookings/ConfirmDialog';
 import controls from '../controls.module.scss';
 import { LEAVE_FORM_QUESTION } from '../messages';
 import screen from '../screen.module.scss';
@@ -10,7 +18,17 @@ import { AvailabilityTable } from './AvailabilityTable';
 import styles from './GuideForm.module.scss';
 import { GuideState } from './GuideState';
 import { LabelledInput } from '../LabelledInput';
-import { LANGUAGES, sameDetails, toDetails, toForm, withStart, type GuideForm as Values } from './guideText';
+import { ReassignmentList } from './ReassignmentList';
+import {
+  LANGUAGES,
+  noOtherGuideText,
+  sameDetails,
+  seenReassignments,
+  toDetails,
+  toForm,
+  withStart,
+  type GuideForm as Values,
+} from './guideText';
 
 // The same rules of the server: the browser shows its message next to the field.
 const NOT_BLANK = '.*\\S.*';
@@ -22,6 +40,23 @@ const UNCONFIRMED_MESSAGE =
   'Salvataggio non confermato: il servizio non risponde. I dati sono ancora qui, riprova più tardi.';
 const MAYBE_CREATED_MESSAGE =
   'La guida potrebbe essere già stata creata: controlla nell’elenco prima di riprovare.';
+const DEACTIVATION_NOTE =
+  'Disattivando una guida con prenotazioni future, il sistema le riassegna. Se per un orario non c’è un’altra guida, la disattivazione è rifiutata.';
+const MOVES = 'Queste visite passano a un’altra guida:';
+const CHANGED_MESSAGE = 'Nel frattempo le prenotazioni sono cambiate. Controlla di nuovo l’elenco.';
+const EMAIL_NOTE = 'Il QR code resta valido. Non parte nessuna email: avvisa tu i gruppi.';
+const NOT_SAVED = 'Non è stato salvato niente.';
+const NOT_DEACTIVATED = 'La guida non è stata disattivata.';
+const SAVED_WITH_MOVES = 'Modifiche salvate. Avvisa tu i gruppi.';
+const DEACTIVATED_WITH_MOVES = 'Guida disattivata. Avvisa tu i gruppi.';
+const WARN_GROUPS = 'Avvisa tu i gruppi.';
+
+/** A change that waits for the answer of the administrator. */
+interface Pending {
+  question: string;
+  reassignments: Reassignment[];
+  confirm: () => void;
+}
 
 interface GuideFormProps {
   /** Null for a new guide. */
@@ -42,12 +77,17 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [languageError, setLanguageError] = useState(false);
+  const [pending, setPending] = useState<Pending | null>(null);
+  // Stays until the card is left: the museum has to warn these groups.
+  const [moved, setMoved] = useState<{ message: string; visits: Reassignment[] }>({ message: '', visits: [] });
   // Known at once, unlike the state: a second press must find it already set.
   const working = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
   const firstLanguage = useRef<HTMLInputElement>(null);
 
   const dirty = !sameDetails(values, saved);
+  // As saved last: after a save with moves the card stays open, with `guide` as it was.
+  const savedName = `${saved.firstName.trim()} ${saved.lastName.trim()}`;
   useUnsavedChanges(dirty);
 
   useEffect(() => {
@@ -81,6 +121,49 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
     setBusy(false);
   }
 
+  /** `shown` is the list just confirmed: a different one means that the bookings changed. */
+  function ask(question: string, reassignments: Reassignment[], shown: unknown, confirm: () => void) {
+    setPending({ question: shown ? `${CHANGED_MESSAGE} ${question}` : question, reassignments, confirm });
+  }
+
+  function showMoved(message: string, visits: Reassignment[]) {
+    setMoved((current) => ({ message, visits: [...current.visits, ...visits] }));
+  }
+
+  /** `shown`: the moves that the administrator has confirmed. */
+  function save(shown?: Reassignment[]) {
+    void run(async () => {
+      const details = toDetails(values);
+      let result;
+      if (!guide) {
+        result = await createGuide(details);
+      } else if (shown) {
+        result = await updateGuide(guide.id, details, seenReassignments(shown));
+      } else {
+        result = await updateGuide(guide.id, details);
+      }
+      if (result === 'ok') {
+        setSaved(values);
+        if (shown) {
+          showMoved(SAVED_WITH_MOVES, shown);
+        } else {
+          await onSaved(guide ? 'Modifiche salvate.' : 'Guida creata.');
+        }
+      } else if (result === 'expired') {
+        onExpired();
+      } else if (result === 'rejected') {
+        setError(REJECTED_MESSAGE);
+      } else if (result === 'unconfirmed') {
+        setError(guide ? UNCONFIRMED_MESSAGE : `${UNCONFIRMED_MESSAGE} ${MAYBE_CREATED_MESSAGE}`);
+      } else if (result.status === 'no-other-guide') {
+        setError(noOtherGuideText(NOT_SAVED, result.slots));
+      } else {
+        const { reassignments } = result;
+        ask(`Salvare le modifiche? ${MOVES}`, reassignments, shown, () => save(reassignments));
+      }
+    });
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (values.languages.length === 0) {
@@ -88,38 +171,40 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
       firstLanguage.current?.focus();
       return;
     }
-    void run(async () => {
-      const details = toDetails(values);
-      const result = guide ? await updateGuide(guide.id, details) : await createGuide(details);
-      if (result === 'ok') {
-        setSaved(values);
-        await onSaved(guide ? 'Modifiche salvate.' : 'Guida creata.');
-      } else if (result === 'expired') {
-        onExpired();
-      } else if (result === 'rejected') {
-        setError(REJECTED_MESSAGE);
-      } else {
-        setError(guide ? UNCONFIRMED_MESSAGE : `${UNCONFIRMED_MESSAGE} ${MAYBE_CREATED_MESSAGE}`);
-      }
-    });
+    save();
   }
 
   /** Saved at once: the changes not saved in the card stay where they are. */
-  function changeState(id: number) {
+  function changeState(id: number, shown?: Reassignment[]) {
     void run(async () => {
       const next = !active;
-      const result = await setGuideActive(id, next);
+      const result = shown
+        ? await setGuideActive(id, next, seenReassignments(shown))
+        : await setGuideActive(id, next);
       if (result === 'ok') {
         setActive(next);
+        if (shown) {
+          showMoved(DEACTIVATED_WITH_MOVES, shown);
+        } else if (next) {
+          // Active again: the groups moved are still to be warned.
+          setMoved((current) => (current.visits.length > 0 ? { ...current, message: WARN_GROUPS } : current));
+        }
       } else if (result === 'expired') {
         onExpired();
-      } else {
+      } else if (typeof result === 'string') {
+        // Rejected or not confirmed: the true state is read again.
         const found = (await onReadGuides())?.find((other) => other.id === id);
         if (found) {
           setActive(found.active);
         }
         const state = found ? `La guida risulta ${found.active ? 'attiva' : 'disattivata'}.` : 'Riprova più tardi.';
         setError(`Il cambio di stato non è confermato. ${state}`);
+      } else if (result.status === 'no-other-guide') {
+        setError(noOtherGuideText(NOT_DEACTIVATED, result.slots));
+      } else {
+        const { reassignments } = result;
+        const question = `Disattivare ${savedName}? ${MOVES}`;
+        ask(question, reassignments, shown, () => changeState(id, reassignments));
       }
     });
   }
@@ -134,7 +219,7 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
     <>
       <div className={screen.header}>
         <h2 className={screen.title} ref={title} tabIndex={-1}>
-          {guide ? `Modifica guida · ${guide.firstName} ${guide.lastName}` : 'Nuova guida'}
+          {guide ? `Modifica guida · ${savedName}` : 'Nuova guida'}
         </h2>
         <button className={controls.secondaryButton} type="button" aria-disabled={busy} onClick={back}>
           ‹ Torna all’elenco
@@ -212,6 +297,7 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
               Stato <GuideState active={active} />
             </p>
           )}
+          {guide && active && <p className={controls.hint}>{DEACTIVATION_NOTE}</p>}
         </div>
         <AvailabilityTable
           starts={starts}
@@ -226,6 +312,15 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
             {error}
           </p>
         )}
+        {/* Always there: some screen readers do not announce a region that appears already filled. */}
+        <p className={screen.status} role="status">
+          {moved.message}
+        </p>
+        {moved.visits.length > 0 && (
+          <div className={controls.card}>
+            <ReassignmentList reassignments={moved.visits} />
+          </div>
+        )}
         <div className={styles.actions}>
           {guide && (
             <button className={styles.danger} type="button" aria-disabled={busy} onClick={() => changeState(guide.id)}>
@@ -238,6 +333,20 @@ export function GuideForm({ guide, starts, onSaved, onBack, onExpired, onReadGui
           </button>
         </div>
       </form>
+      {pending && (
+        <ConfirmDialog
+          question={pending.question}
+          note={<p className={controls.hint}>{EMAIL_NOTE}</p>}
+          onAnswer={(yes) => {
+            setPending(null);
+            if (yes) {
+              pending.confirm();
+            }
+          }}
+        >
+          <ReassignmentList reassignments={pending.reassignments} />
+        </ConfirmDialog>
+      )}
     </>
   );
 }

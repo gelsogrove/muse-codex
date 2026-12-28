@@ -21,12 +21,16 @@ export function send(method: 'POST' | 'PUT', path: string, body: unknown): Promi
   });
 }
 
-/** A save whose refusals are told apart by the code in the answer. */
-export async function save<T extends string>(
+/**
+ * A save whose refusals are told apart by the code in the answer.
+ * `detailed` reads the refusals that come with a list of what stands in the way.
+ */
+export async function save<T extends string, D = never>(
   path: string,
   body: unknown,
   errors: Readonly<Record<string, T>>,
-): Promise<'ok' | T | Failure> {
+  detailed: Readonly<Record<string, (answer: unknown) => D | undefined>> = {},
+): Promise<'ok' | T | D | Failure> {
   try {
     const response = await send('PUT', path, body);
     if (response.ok) {
@@ -36,8 +40,9 @@ export async function save<T extends string>(
     if (failure === 'expired') {
       return failure;
     }
-    const { code = '' } = (await response.json()) as { code?: string };
-    return errors[code] ?? failure;
+    const answer = (await response.json()) as { code?: string };
+    const { code = '' } = answer;
+    return detailed[code]?.(answer) ?? errors[code] ?? failure;
   } catch {
     return 'unavailable';
   }

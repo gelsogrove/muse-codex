@@ -1,4 +1,4 @@
-import { failureOf, read, save, send, type Failure, type Loaded } from './http';
+import { read, save, type Failure, type Loaded } from './http';
 
 export type { Failure, Loaded };
 
@@ -35,7 +35,21 @@ export interface CalendarDay {
   slots: string[];
 }
 
-export type DayResult = 'ok' | Failure;
+/** Nothing was saved: these days have bookings that the change would leave out. */
+export interface Booked {
+  status: 'booked';
+  /** 'YYYY-MM-DD', in order. */
+  days: string[];
+}
+
+export type DayResult = 'ok' | Booked | Failure;
+
+function booked(answer: unknown): Booked | undefined {
+  const { days } = answer as { days?: unknown };
+  return Array.isArray(days) ? { status: 'booked', days: days as string[] } : undefined;
+}
+
+const BOOKED = { DAYS_WITH_BOOKINGS: booked };
 
 const SAVE_ERRORS = {
   INVALID_PERIODS: 'invalid-periods',
@@ -43,7 +57,7 @@ const SAVE_ERRORS = {
   INVALID_REQUEST: 'invalid-request',
 } as const;
 
-export type SaveResult = 'ok' | (typeof SAVE_ERRORS)[keyof typeof SAVE_ERRORS] | Failure;
+export type SaveResult = 'ok' | (typeof SAVE_ERRORS)[keyof typeof SAVE_ERRORS] | Booked | Failure;
 
 const PATH = '/api/admin/calendar';
 
@@ -59,14 +73,9 @@ export function fetchCalendarDays(month: string): Promise<Loaded<CalendarDay[]>>
 }
 
 export function saveCalendarSettings(settings: CalendarSettings): Promise<SaveResult> {
-  return save(PATH, settings, SAVE_ERRORS);
+  return save(PATH, settings, SAVE_ERRORS, BOOKED);
 }
 
-export async function setCalendarDayOpen(day: string, open: boolean): Promise<DayResult> {
-  try {
-    const response = await send('PUT', `${PATH}/days/${day}`, { open });
-    return response.ok ? 'ok' : failureOf(response.status);
-  } catch {
-    return 'unavailable';
-  }
+export function setCalendarDayOpen(day: string, open: boolean): Promise<DayResult> {
+  return save<never, Booked>(`${PATH}/days/${day}`, { open }, {}, BOOKED);
 }
