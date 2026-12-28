@@ -93,6 +93,12 @@
   color: $color-inactive-text;
 }
 
+.pendingPill {
+  @extend %pill;
+  background: $color-pending;
+  color: $color-pending-text;
+}
+
 // A fieldset used only to group or disable its content.
 .plainFieldset {
   min-width: 0;

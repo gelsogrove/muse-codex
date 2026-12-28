@@ -49,4 +49,14 @@ describe('list of the bookings of a day', () => {
       ['contactName', 'guide', 'id', 'language', 'participants', 'start', 'total'].sort(),
     );
   });
+
+  it('marks only the bookings of the groups already in', async () => {
+    const rows = [{ ...guided, entered: true }, { ...guided, id: 42, entered: false }, { ...guided, id: 43 }];
+
+    const [inside, notIn, unknown] = await listBookingsOfDay(admin, readerOf(rows), '2027-01-12');
+
+    expect(inside.entered).toBe(true);
+    expect(notIn).not.toHaveProperty('entered');
+    expect(unknown).not.toHaveProperty('entered');
+  });
 });

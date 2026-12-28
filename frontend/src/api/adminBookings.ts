@@ -23,6 +23,8 @@ export interface BookingRow {
   /** Euro cents, like every amount. */
   total: number;
   cancelled?: true;
+  /** The entrance of the group has been registered. */
+  entered?: true;
 }
 
 export interface Payment {

@@ -10,7 +10,7 @@ const guideAs = (id = '') => `
   END AS guide`;
 
 const FIND_BY_DAY = `
-  SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ${CANCELLED}, ${guideAs()}
+  SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ${CANCELLED}, entered_at IS NOT NULL AS entered, ${guideAs()}
   FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id
   WHERE day = $1
   ORDER BY cancelled, start_time, bookings.id`;

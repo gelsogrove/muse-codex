@@ -23,7 +23,7 @@ describe('PostgreSQL booking reader', () => {
     await expect(reader.findByDay('2027-01-12')).resolves.toEqual(rows);
     expect(sqlOf(query)).toBe(
       'SELECT bookings.id, start_time AS start, contact_name AS "contactName", language, lines, total, ' +
-        `${CANCELLED}, ${GUIDE} FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ` +
+        `${CANCELLED}, entered_at IS NOT NULL AS entered, ${GUIDE} FROM bookings LEFT JOIN guides ON guides.id = bookings.guide_id ` +
         'WHERE day = $1 ORDER BY cancelled, start_time, bookings.id',
     );
     expect(query.mock.calls[0][1]).toEqual(['2027-01-12']);

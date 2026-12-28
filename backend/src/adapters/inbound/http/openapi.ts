@@ -442,11 +442,12 @@ const adminVisit = {
 };
 
 const cancelled = { type: 'boolean', enum: [true], description: 'Only in a cancelled booking' };
+const entered = { type: 'boolean', enum: [true], description: 'Only if the group has entered' };
 
 const listedBooking = {
   type: 'object',
   required: ['id', 'start', 'contactName', 'participants', 'guide', 'language', 'total'],
-  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents, cancelled },
+  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents, cancelled, entered },
 };
 
 const paymentItem = { people, price: cents, amount: cents };

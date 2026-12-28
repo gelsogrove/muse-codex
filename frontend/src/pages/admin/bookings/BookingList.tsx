@@ -107,6 +107,7 @@ export function BookingList(props: BookingListProps) {
                   <th scope="col">Persone</th>
                   <th scope="col">Guida</th>
                   <th scope="col">Totale</th>
+                  <th scope="col">Ingresso</th>
                   <th scope="col" aria-label="Azioni" />
                 </tr>
               </thead>
@@ -121,6 +122,15 @@ export function BookingList(props: BookingListProps) {
                     <td>{row.participants}</td>
                     <td>{guideText(row)}</td>
                     <td>{money('it', row.total)}</td>
+                    <td>
+                      {row.entered ? (
+                        <span className={controls.activePill}>entrato</span>
+                      ) : row.cancelled ? (
+                        '—'
+                      ) : (
+                        <span className={controls.pendingPill}>da fare</span>
+                      )}
+                    </td>
                     <td>
                       <button
                         className={table.edit}

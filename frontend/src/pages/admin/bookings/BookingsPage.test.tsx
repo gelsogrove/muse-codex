@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { cancelBooking, fetchBooking, fetchBookings, type CancelResult } from '../../../api/adminBookings';
+import type { BookingRow } from '../../../api/adminBookings';
 import { readPdf } from '../../../../../backend/src/shared/pdfTestReader';
 import { saveFile } from '../../booking/saveFile';
 import { BookingCard } from './BookingCard';
@@ -83,8 +84,8 @@ describe('BookingsPage list', () => {
       ['Ore 11:30', '2 persone'],
     ]);
     const [anna, paolo] = rowsOf('Prenotazioni');
-    expect(texts(anna)).toEqual(['10:00', 'Anna Prova', '4', 'Maria Rossi · Italiano', '46 €', 'Apri']);
-    expect(texts(paolo)).toEqual(['11:30', 'Paolo Esempio', '2', 'Senza guida', '14 €', 'Apri']);
+    expect(texts(anna)).toEqual(['10:00', 'Anna Prova', '4', 'Maria Rossi · Italiano', '46 €', 'da fare', 'Apri']);
+    expect(texts(paolo)).toEqual(['11:30', 'Paolo Esempio', '2', 'Senza guida', '14 €', 'da fare', 'Apri']);
   });
 
   it('says that the day has no booking', async () => {
@@ -194,6 +195,38 @@ describe('BookingsPage list', () => {
 
     expect(button('Apri la prenotazione di Anna Prova delle 10:00')).toBeInTheDocument();
     expect(button('Apri la prenotazione di Anna Prova delle 11:30')).toBeInTheDocument();
+  });
+});
+
+describe('BookingsPage entrance column', () => {
+  const entranceCells = () => rowsOf('Prenotazioni').map((row) => texts(row)[5]);
+
+  it('has its own heading, after the total', async () => {
+    await openList();
+
+    const headings = within(table('Prenotazioni')).getAllByRole('columnheader');
+    expect(headings.map((cell) => cell.textContent)).toEqual(['Ora', 'Referente', 'Persone', 'Guida', 'Totale', 'Ingresso', '']);
+  });
+
+  it.each<[string, Partial<BookingRow>, string]>([
+    ['not in yet', {}, 'da fare'],
+    ['already in', { entered: true }, 'entrato'],
+    ['cancelled before getting in', { cancelled: true }, '—'],
+    ['cancelled after getting in', { cancelled: true, entered: true }, 'entrato'],
+  ])('says of a group %s: %s', async (_case, state, text) => {
+    listMock.mockResolvedValue({ status: 'ok', data: [{ ...annaRow, ...state }] });
+
+    await openList();
+
+    expect(entranceCells()).toEqual([text]);
+  });
+
+  it('keeps «da fare» for a group never arrived on a day already past', async () => {
+    await openList();
+
+    await press('Giorno precedente');
+
+    expect(entranceCells()).toEqual(['da fare', 'da fare']);
   });
 });
 
@@ -338,7 +371,7 @@ describe('BookingsPage cancelled bookings', () => {
     await openList();
 
     const [, cancelled] = rowsOf('Prenotazioni');
-    expect(texts(cancelled)).toEqual(['11:30', 'Paolo Esempio Cancellata', '2', 'Senza guida', '14 €', 'Apri']);
+    expect(texts(cancelled)).toEqual(['11:30', 'Paolo Esempio Cancellata', '2', 'Senza guida', '14 €', '—', 'Apri']);
     expect(button('Apri la prenotazione cancellata di Paolo Esempio delle 11:30')).toBeInTheDocument();
     expect(status()).toHaveTextContent('Martedì 12 gennaio 2027 · 1 prenotazione, 4 persone');
     expect(within(screen.getByRole('list', { name: 'Persone per orario' })).getAllByRole('listitem')).toHaveLength(1);

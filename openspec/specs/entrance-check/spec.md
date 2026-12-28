@@ -1,7 +1,7 @@
 # entrance-check Specification
 
 ## Purpose
-Dire all'operatore all'ingresso se il gruppo di un codice può entrare, e registrare l'ingresso una volta sola. Chi può usare questi endpoint è descritto in `operator-access`; la colonna «Ingresso» dell'amministratore non c'è ancora.
+Dire all'operatore all'ingresso se il gruppo di un codice può entrare, e registrare l'ingresso una volta sola. Chi può usare questi endpoint è descritto in `operator-access`; l'amministratore vede chi è entrato nel suo elenco (`admin-bookings`).
 ## Requirements
 ### Requirement: Codice letto all'ingresso
 Il backend MUST accettare il codice della prenotazione come viene scritto a mano o letto dal QR code: in maiuscolo o minuscolo, con o senza trattini e spazi, con O al posto di 0 e con I o L al posto di 1. Il codice MUST viaggiare solo nel corpo della richiesta, in `code`.
