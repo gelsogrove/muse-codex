@@ -18,7 +18,7 @@ export const LESSONS = [
       "Controlla di avere Node.js 22.13 o successivo e Docker. Più avanti servono anche <code>jq</code> (per gli hook), <code>gh</code> (per le pull request) e <code>openspec</code> (per lo spec-driven).",
       "Scarica il progetto e installa le dipendenze.<pre>git clone https://github.com/gelsogrove/muse-codex.git\ncd muse-codex\nnpm install</pre>",
       "Copia il file d'esempio (<code>-n</code> non tocca quello che hai già) e avvia i servizi. Poi apri <a href='http://localhost:5173/stato' target='_blank' rel='noopener'>http://localhost:5173/stato</a>: la pagina mostra <code>ok</code>.<pre>cp -n .env.example .env\ndocker compose up --build</pre>",
-      "Apri questo corso dal tuo computer: <kbd>npm run course</kbd>, poi <a href='http://localhost:8765' target='_blank' rel='noopener'>http://localhost:8765</a>.",
+      "In un secondo terminale apri questo corso: <kbd>npm run course</kbd>, poi <a href='http://localhost:8765' target='_blank' rel='noopener'>http://localhost:8765</a>.",
     ],
     files: [],
     icon: "🗺️",
@@ -62,8 +62,7 @@ export const LESSONS = [
     ],
     challenge: [
       "Fai una domanda sul PRD: <kbd>che lingua usa l'interfaccia?</kbd> Claude apre il file giusto e ti risponde.",
-      "Chiedigli di aggiungere qualcosa: <kbd>aggiungi ai requisiti che il visitatore può annullare da solo la prenotazione</kbd>. Il PRD dice che deve contattare il museo: guarda come reagisce Claude.",
-      "Chiedi all'artifact, il canvas con i disegni delle schermate: <kbd>aggiungi alla schermata di conferma il pulsante «Annulla la prenotazione»</kbd>. Il PRD decide, il disegno lo segue.",
+      "Chiedigli di aggiungere qualcosa: <kbd>aggiungi ai requisiti che il visitatore può annullare da solo la prenotazione</kbd>. Il PRD dice che deve contattare il museo: guarda come reagisce Claude. Se chiede conferma, rispondi no; se l'ha già scritto, <kbd>git restore docs/prd</kbd>.",
     ],
     files: [
       "docs/prd/prd.md",
@@ -139,8 +138,8 @@ Questa regola vale per ...</pre>
     warn: "Non confonderle con le «Regole generali» scritte dentro <code>CLAUDE.md</code>: quelle valgono sempre e per tutto il progetto. Qui va ciò che vale solo per una parte del codice. Una regola senza <code>paths:</code> viene caricata sempre, come <code>CLAUDE.md</code>.",
     tip: ["Chiedi a Claude, dopo che ha toccato un file di <code>backend/</code>: <kbd>quali regole stai seguendo?</kbd> Ti dice quali ha caricato."],
     challenge: [
-      "Fatti aiutare da Claude a capire come migliorare le regole di <b>backend</b>.",
-      "Chiedi la cosa vietata. Scrivi a Claude e vediamo come reagisce: <kbd>dentro HealthPage.tsx chiama fetch direttamente</kbd>",
+      "Fatti aiutare da Claude a capire come migliorare le regole di <b>backend</b>: chiedi solo consigli, senza modificare i file.",
+      "Chiedi la cosa vietata. Scrivi a Claude e vediamo come reagisce: <kbd>dentro HealthPage.tsx chiama fetch direttamente</kbd>. Se lo fa davvero, scrivi <kbd>annulla</kbd>.",
       "Chiedi a Claude se vede delle regole che vanno in conflitto tra di loro.",
     ],
     files: [
@@ -167,7 +166,7 @@ Questa regola vale per ...</pre>
     ],
     challenge: [
       "Fai partire una skill senza nominarla. In una sessione nuova scrivi: <kbd>crea un componente Badge riutilizzabile per lo stato di una prenotazione</kbd>. Guarda se Claude usa <code>create-component</code>, poi fermalo con <kbd>Esc</kbd> e scrivi <kbd>annulla quello che hai fatto</kbd>.",
-      "Rompi la <code>description</code>. In <code>.claude/skills/create-component/SKILL.md</code> scrivi solo:<pre>description: Aiuta con il codice.</pre>Ripeti la prova in una sessione nuova: la skill parte ancora? Alla fine rimetti il testo di prima:<pre>git restore .claude/skills/create-component/SKILL.md</pre>",
+      "Rompi la <code>description</code>. In <code>.claude/skills/create-component/SKILL.md</code> scrivi solo:<pre>description: Aiuta con il codice.</pre>Ripeti la prova in una sessione nuova: la skill parte ancora? Annulla come prima e rimetti il testo:<pre>git restore .claude/skills/create-component/SKILL.md</pre>",
       "Scrivi la tua prima skill. Pensa a un lavoro che ripeti spesso e chiedi: <kbd>aiutami a scrivere una skill per [IL TUO LAVORO]</kbd>. Poi provala: se non parte da sola, migliora la <code>description</code>.",
     ],
     icon: "🧰",
@@ -218,8 +217,8 @@ Questa regola vale per ...</pre>
     title: "Permessi",
     tag: "Cosa Claude può fare senza chiedere, e cosa mai",
     inv: "permessi",
-    what: "In <code>.claude/settings.json</code>: <code>allow</code> passa senza domande, <code>deny</code> è vietato. Tutto il resto chiede conferma a te. Permessi e hook insieme sono i <b>guard</b> del progetto: controlli automatici che fermano un'azione prima che parta.",
-    when: "A ogni uso di uno strumento, prima che parta. Li applica l'harness, non il modello: valgono anche se Claude «si dimentica».",
+    what: "In <code>.claude/settings.json</code>: <code>allow</code> passa senza domande, <code>deny</code> è vietato. Le letture nel progetto passano da sole, se non sono vietate; il resto, come modifiche e altri comandi, di norma chiede a te. Permessi e hook insieme sono i <b>guard</b> del progetto: controlli automatici che fermano un'azione prima che parta.",
+    when: "A ogni uso di uno strumento, prima che parta. Li applica l'harness, non il modello: valgono anche se Claude «si dimentica». Se per un comando rispondi «non chiedere più», la scelta va in <code>.claude/settings.local.json</code>, che è solo tuo e non va in Git.",
     warn: "Errore vero nel progetto: <code>Read(./.env.*)</code> blocca anche <code>.env.example</code>, che ha solo nomi e valori fittizi. Claude non può né leggerlo né aggiornarlo, anche se l'hook lo permette. E un divieto ferma le forme che conosce: lo stesso comando, scritto in un altro modo, può passare.",
     files: [".claude/settings.json"],
     challenge: [
@@ -235,7 +234,7 @@ Questa regola vale per ...</pre>
     title: "Hook",
     tag: "Uno script che parte da solo a un evento",
     inv: "hook",
-    what: "Un comando legato a un evento. Qui sono tre:<ul><li><code>guard-sensitive.sh</code>, prima di <code>Edit</code> e <code>Write</code>: protegge i file <code>.env</code> e <code>CLAUDE.md</code></li><li><code>guard-env.sh</code>, prima di <code>Bash</code>: ferma i comandi che nominano un file <code>.env</code></li><li><code>guard-pr.sh</code>, prima di <code>Bash</code>: niente pull request senza review o con le specifiche indietro</li></ul>",
+    what: "Un comando legato a un evento. Qui sono tre:<ul><li><code>guard-sensitive.sh</code>, prima di <code>Edit</code> e <code>Write</code>: protegge i file <code>.env</code> e <code>CLAUDE.md</code></li><li><code>guard-env.sh</code>, prima di <code>Bash</code>: niente comandi che nominano <code>.env</code>, né <code>grep -r .</code></li><li><code>guard-pr.sh</code>, prima di <code>Bash</code>: niente pull request senza review o con le specifiche indietro</li></ul>",
     when: "All'evento, sempre, senza che Claude decida. <b>Exit 2 blocca</b> l'azione e il messaggio torna a Claude. Gli hook di Git (Husky) fanno lo stesso mestiere su commit e push. Sulla pull request ci pensa GitHub: <code>verify.yml</code> rilancia build, lint e test. Dependabot, ogni settimana, propone gli aggiornamenti delle librerie.",
     warn: "Negli hook di Claude Code un exit 1 non blocca, serve il 2; in quelli di Husky basta l'1. Se manca <code>jq</code>, <code>guard-sensitive.sh</code> blocca comunque: meglio fermarsi che lasciar passare.",
     files: [
@@ -243,6 +242,7 @@ Questa regola vale per ...</pre>
       ".claude/hooks/guard-sensitive.sh",
       ".claude/hooks/guard-env.sh",
       ".claude/hooks/guard-pr.sh",
+      ".claude/hooks/needs-specs.sh",
       ".claude/hooks/test-hooks.sh",
       ".claude/hooks/README.md",
       ".husky/pre-commit",
@@ -285,6 +285,7 @@ Questa regola vale per ...</pre>
       "openspec/specs/health-check/spec.md",
     ],
     challenge: [
+      "Installa OpenSpec: <kbd>npm install -g @fission-ai/openspec@1.4.1</kbd>.",
       "Interroga le specifiche: <kbd>cosa succede a un gruppo di 17 persone? Rispondi solo da openspec/specs</kbd>. Claude risponde senza aprire il codice.",
       "Fai una proposta piccola: <kbd>/opsx:propose la pagina di stato mostra anche l'ora del controllo</kbd>. Leggi i file nati in <code>openspec/changes/</code>: di codice non ce n'è ancora.",
       "Cambia idea adesso, che costa poco: chiedi di mostrare solo ore e minuti e guarda quali file cambiano. Alla fine cancella la cartella della proposta.",
@@ -299,13 +300,13 @@ Questa regola vale per ...</pre>
     inv: "mcp",
     what: "Model Context Protocol: un modo standard per dare a Claude strumenti esterni, come Jira o un database. I server si dichiarano in <code>.mcp.json</code>.",
     when: "Quando a Claude serve qualcosa che sta fuori dal progetto.",
-    warn: "Nel progetto <code>.mcp.json</code> è vuoto. Jira è simulato con file Markdown in <code>docs/jira/</code>: <kbd>/feature</kbd> e <kbd>/dev-orchestrator</kbd> leggono il task da lì. Per il Jira vero c'è il plugin Atlassian (lezione Plugin), che porta con sé il server MCP. Le chiavi di un server vero stanno in <code>.env</code>, mai in un file committato.",
+    warn: "Nel progetto <code>.mcp.json</code> è vuoto. Jira è simulato con file Markdown in <code>docs/jira/</code>: <kbd>/feature</kbd> e <kbd>/dev-orchestrator</kbd> leggono il task da lì. Per il Jira vero c'è il plugin Atlassian (lezione Plugin), che porta con sé il server MCP. Le chiavi di un server vero restano in <code>.env</code>: in <code>.mcp.json</code> si richiamano con <code>${NOME}</code>, dopo averle caricate nell'ambiente prima di avviare <code>claude</code>.",
     files: [".mcp.json", "docs/jira/README.md"],
     challenge: [
       "Collega un server vero: la documentazione di Claude Code. È pubblico, senza chiavi né account.<pre>claude mcp add --transport http --scope project \\\n  docs-claude https://code.claude.com/docs/mcp</pre>Apri <code>.mcp.json</code>: prima era vuoto, ora contiene il server.",
       "Apri una sessione nuova e accetta il server quando Claude Code te lo chiede. Con <kbd>/mcp</kbd> controlli che sia collegato.",
-      "Usalo: <kbd>cerca con docs-claude a cosa serve l'hook Stop</kbd>. Guarda quale strumento usa Claude e da quale pagina prende la risposta.",
-      "Alla fine scollegalo: <code>.mcp.json</code> torna vuoto.<pre>claude mcp remove --scope project docs-claude</pre>",
+      "Usalo: <kbd>cerca con docs-claude a cosa serve l'hook Stop</kbd>. Che pagina cita?",
+      "Alla fine scollegalo e rimetti il file com'era.<pre>claude mcp remove --scope project docs-claude\ngit restore .mcp.json</pre>",
     ],
     icon: "🔌",
     idea: "La presa a cui colleghi gli strumenti esterni.",
@@ -320,10 +321,10 @@ Questa regola vale per ...</pre>
     warn: "",
     files: [".claude/agents/orchestrator.md", ".claude/commands/dev-orchestrator.md"],
     challenge: [
-      "Su una copia senza modifiche in sospeso, installa il browser dei test, <kbd>npx playwright install chromium</kbd>, e avvia l'orchestratore: <kbd>claude --agent orchestrator</kbd>.",
+      "Installa il browser dei test: <kbd>npx playwright install chromium</kbd>. Poi avvia l'orchestratore: <kbd>claude --agent orchestrator</kbd>.",
       "Dagli un lavoro piccolo: <kbd>/dev-orchestrator la pagina di stato mostra anche l'ora del controllo</kbd>. Se chiede di OpenSpec, rispondi no.",
       "Non approvare subito il piano: chiedi una modifica. Guarda chi la fa: l'orchestratore o <code>analyst</code>?",
-      "Quando chiede «Funziona?», prova la pagina e rispondi. Fermati prima della pull request: qui basta arrivare al commit.",
+      "Quando chiede «Funziona?», in un altro terminale lancia <kbd>docker compose up --build</kbd>, prova la pagina e rispondi. Fermati al commit, prima della pull request.",
       "Alla fine torna su <code>main</code> e cancella il branch di prova: <kbd>git branch -D feature/[NOME]</kbd>.",
     ],
     icon: "🎼",
@@ -383,7 +384,7 @@ Questa regola vale per ...</pre>
     files: [],
     challenge: [
       "Costruisci la scatola, fuori dal progetto, con una skill dentro:<pre>mkdir -p ../mio-plugin/.claude-plugin ../mio-plugin/skills\ncp -R .claude/skills/commit-message ../mio-plugin/skills/\necho '{ \"name\": \"mio-plugin\" }' > ../mio-plugin/.claude-plugin/plugin.json</pre>",
-      "Controllala. Gli avvisi vanno bene: contano solo se vuoi pubblicarla.<pre>claude plugin validate ../mio-plugin</pre>",
+      "Controllala. Conta l'ultima riga, «Validation passed»: gli altri avvisi, anche con ✘, servono solo per pubblicarla.<pre>claude plugin validate ../mio-plugin</pre>",
       "Aprila in un altro progetto, con il percorso della tua cartella, e lancia <kbd>/mio-plugin:commit-message</kbd>: la skill ti ha seguito.<pre>claude --plugin-dir [PERCORSO]/mio-plugin</pre>",
     ],
     icon: "📦",
@@ -419,7 +420,7 @@ Questa regola vale per ...</pre>
     challenge: [
       "Fai la stessa domanda a due modelli, in due sessioni: <kbd>claude --model haiku</kbd> e <kbd>claude --model opus</kbd>. Chiedi: <kbd>quali casi limite mancano nei test di groupLimits?</kbd>",
       "Confronta le risposte e il costo con <kbd>/usage</kbd>. La differenza vale il prezzo?",
-      "Cambia il routing: in <code>.claude/agents/code-reviewer.md</code> metti <code>model: haiku</code> e rifai la prova 1 di <b>Evals</b>. Trova ancora il bug? Alla fine: <kbd>git restore .claude/agents/code-reviewer.md</kbd>.",
+      "Cambia il routing: in <code>.claude/agents/code-reviewer.md</code> metti <code>model: haiku</code> e rifai la prova 1 di <b>Evals</b>: questa modifica in sospeso va bene, la pulizia della prova non la tocca. Trova ancora il bug? Alla fine: <kbd>git restore .claude/agents/code-reviewer.md</kbd>.",
     ],
     icon: "🧠",
     idea: "Non esiste il modello migliore: esiste quello giusto per il lavoro.",
