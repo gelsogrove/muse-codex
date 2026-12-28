@@ -1,7 +1,7 @@
 # operator-access Specification
 
 ## Purpose
-Far entrare nella pagina dell'ingresso solo un operatore, dal telefono, e riservare a lui la zona del server dove arriveranno la scansione e la registrazione degli ingressi. Accesso, sessione, limite dei tentativi e uscita sono quelli di `admin-access`, uguali per i due ruoli.
+Far entrare nella pagina dell'ingresso solo un operatore, dal telefono, e riservare a lui la zona del server dove stanno la verifica e la registrazione degli ingressi (`entrance-check`). Accesso, sessione, limite dei tentativi e uscita sono quelli di `admin-access`, uguali per i due ruoli.
 ## Requirements
 ### Requirement: Zona dell'operatore protetta
 Il backend MUST rifiutare ogni richiesta sotto `/operator` che non porta una sessione valida di un operatore, prima di eseguire qualunque altra cosa, anche per un percorso che non esiste. Ogni risposta sotto `/operator` MUST avere `Cache-Control: no-store`.
@@ -61,7 +61,7 @@ Il frontend MUST mostrare in `/ingresso`, in italiano, il modulo di accesso a ch
 
 #### Scenario: accesso riuscito
 - **WHEN** un operatore invia le sue credenziali
-- **THEN** vede «Area dell'operatore» con il suo nome utente e il pulsante «Esci», anche dopo aver ricaricato la pagina
+- **THEN** vede «Area dell'operatore» con il suo nome utente, il pulsante «Esci» e la scansione del biglietto, anche dopo aver ricaricato la pagina
 
 #### Scenario: credenziali di un amministratore
 - **WHEN** un amministratore invia le sue credenziali in `/ingresso`

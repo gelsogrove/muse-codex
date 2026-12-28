@@ -2,7 +2,13 @@ import express, { type ErrorRequestHandler } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { checkHealth } from '../../../application/checkHealth';
 import { createEmailLimits } from '../../../domain/emailLimits';
-import { Forbidden, InvalidCredentials, TooManyAttempts, Unauthenticated } from '../../../domain/access';
+import {
+  Forbidden,
+  InvalidCredentials,
+  type Operator,
+  TooManyAttempts,
+  Unauthenticated,
+} from '../../../domain/access';
 import {
   BookingCancelled,
   BookingNotFound,
@@ -17,6 +23,7 @@ import {
   VisitAlreadyStarted,
 } from '../../../domain/bookings';
 import { InvalidOpeningHours, InvalidPeriods } from '../../../domain/calendar';
+import { AlreadyEntered, OtherDay, OtherTime } from '../../../domain/entrance';
 import { InvalidGroupLimits } from '../../../domain/groupLimits';
 import { GuideNotFound } from '../../../domain/guides';
 import type { AccessStore } from '../../../ports/accessStore';
@@ -24,6 +31,7 @@ import type { BookingReader } from '../../../ports/bookingReader';
 import type { BookingStore } from '../../../ports/bookingStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { DatabasePing } from '../../../ports/databasePing';
+import type { EntranceStore } from '../../../ports/entranceStore';
 import type { GuideStore } from '../../../ports/guideStore';
 import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
 import type { Mailer } from '../../../ports/mailer';
@@ -45,6 +53,8 @@ export interface AppDependencies {
   bookingStore: BookingStore;
   bookingReader: BookingReader;
   inTransaction: InTransaction<ChangeStores>;
+  /** Absent: no entrance can be checked or recorded. */
+  entranceStore?: EntranceStore;
   /** Absent: no email is sent. */
   mailer?: Mailer;
 }
@@ -69,6 +79,9 @@ const DOMAIN_ERRORS = [
   { type: DaysWithBookings, status: 409, code: 'DAYS_WITH_BOOKINGS' },
   { type: NoOtherGuide, status: 409, code: 'NO_OTHER_GUIDE' },
   { type: ReassignmentsNotConfirmed, status: 409, code: 'REASSIGNMENTS_NOT_CONFIRMED' },
+  { type: AlreadyEntered, status: 409, code: 'ALREADY_ENTERED' },
+  { type: OtherDay, status: 409, code: 'ENTRANCE_OTHER_DAY' },
+  { type: OtherTime, status: 409, code: 'ENTRANCE_OTHER_TIME' },
 ];
 
 /** Logs the reason on the server; the client only gets a stable code, with the details of the errors that have them. */
@@ -82,7 +95,9 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
   const code = known?.code ?? (status < 500 ? 'INVALID_REQUEST' : 'INTERNAL_ERROR');
   // The message of a client error can quote the body, password included: log only the code.
   if (status < 500) {
-    console.error('Request refused:', code);
+    // Who tried, when it is an operator: whoever tries codes at the entrance leaves a trace.
+    const operator: Operator | undefined = response.locals.operator;
+    console.error('Request refused:', operator ? `${code} by ${operator.username}` : code);
   } else {
     // Some connection errors have an empty message but still carry a code.
     console.error('Request failed:', error.message || error.code);
@@ -94,7 +109,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
 
 export function createApp(dependencies: AppDependencies) {
   const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
-  const { bookingStore, bookingReader, inTransaction, mailer } = dependencies;
+  const { bookingStore, bookingReader, inTransaction, entranceStore, mailer } = dependencies;
   const app = express();
   app.disable('x-powered-by');
   // One count of the emails, whoever books.
@@ -132,7 +147,7 @@ export function createApp(dependencies: AppDependencies) {
     }),
   );
 
-  app.use('/operator', createOperatorRouter(accessStore));
+  app.use('/operator', createOperatorRouter(accessStore, entranceStore));
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 

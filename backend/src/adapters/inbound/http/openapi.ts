@@ -612,6 +612,67 @@ const bookingOptions = {
   },
 };
 
+const entranceRequest = {
+  required: true,
+  description: 'At most 1 KB. The code is in the body only, never in an address',
+  ...jsonContent({
+    type: 'object',
+    required: ['code'],
+    properties: {
+      code: {
+        type: 'string',
+        description: 'Any case, with or without spaces and hyphens; O counts as 0, I and L as 1',
+        example: '7k3m 9qxt 2bfw',
+      },
+    },
+  }),
+};
+
+const admitted = {
+  type: 'object',
+  required: ['start', 'contactName', 'participants', 'guide'],
+  properties: {
+    start: time,
+    contactName: { type: 'string' },
+    participants: { type: 'integer', minimum: 1, description: 'People in all' },
+    guide: adminVisit.guide,
+  },
+};
+
+// The details of a refusal: nothing about the visitor.
+const refusal = (code: string, details: Record<string, object> = {}) => ({
+  type: 'object',
+  required: ['code', ...Object.keys(details)],
+  properties: { code: { type: 'string', enum: [code] }, ...details },
+});
+
+const visitDay = { type: 'string', format: 'date' };
+
+const entranceErrors = {
+  '400': errorResponse('Not the shape of a code, or an invalid body', 'INVALID_REQUEST'),
+  '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
+  '403': errorResponse('The user is not an operator', 'FORBIDDEN'),
+  '404': errorResponse('No booking has this code', 'BOOKING_NOT_FOUND'),
+  '409': {
+    description:
+      'The group cannot get in; the first reason that applies, in this order: cancelled, already in, another day, ' +
+      'another time (from 30 minutes before the start to the last minute of the visit)',
+    ...jsonContent({
+      oneOf: [
+        refusal('BOOKING_CANCELLED'),
+        refusal('ALREADY_ENTERED', {
+          enteredOn: { ...visitDay, description: 'In the time of Rossano' },
+          enteredAt: time,
+        }),
+        refusal('ENTRANCE_OTHER_DAY', { day: visitDay, start: time }),
+        refusal('ENTRANCE_OTHER_TIME', { day: visitDay, start: time }),
+      ],
+    }),
+  },
+  ...bodyErrors,
+  '500': internalError,
+};
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: { title: 'Museum guided tours API', version: '1.0.0' },
@@ -740,6 +801,28 @@ export const openApiDocument = {
           '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
           '403': errorResponse('The user is not an operator', 'FORBIDDEN'),
           '500': internalError,
+        },
+      },
+    },
+    '/operator/entrance-checks': {
+      post: {
+        summary: 'Tells whether the group of a booking code can get in now; changes nothing',
+        security: [{ session: [] }],
+        requestBody: entranceRequest,
+        responses: {
+          '200': { description: 'The group can get in', ...jsonContent(admitted) },
+          ...entranceErrors,
+        },
+      },
+    },
+    '/operator/entrances': {
+      post: {
+        summary: 'Records the entrance of a group, once, after making every check again',
+        security: [{ session: [] }],
+        requestBody: entranceRequest,
+        responses: {
+          '204': { description: 'Recorded' },
+          ...entranceErrors,
         },
       },
     },

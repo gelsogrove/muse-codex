@@ -1,0 +1,109 @@
+@use '../../styles/abstracts/mixins' as *;
+@use '../../styles/abstracts/variables' as *;
+
+// The screens of the entrance desk: one column, made for the phone.
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-section;
+  font-weight: $font-weight-strong;
+}
+
+.camera {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: $color-text;
+  border-radius: $radius-card;
+}
+
+.caption,
+.message {
+  margin: 0;
+}
+
+// They take the focus from the code, as the titles do: not controls, and with no outline.
+.message:focus-visible,
+.alert[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+.notice,
+.alert {
+  @include alert;
+}
+
+.field {
+  @include field;
+}
+
+.label {
+  @include label;
+}
+
+.input {
+  @include input;
+  width: 100%;
+  height: $field-height;
+  font-family: $font-family-code;
+}
+
+.hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-label;
+}
+
+.primary {
+  @include primary-button;
+  min-height: $button-height;
+}
+
+.secondary {
+  @include secondary-button;
+  min-height: $button-secondary-height;
+}
+
+.outcome {
+  @include card;
+  padding: $space-visitor;
+}
+
+.allowed {
+  @extend .outcome;
+  background: $color-active;
+  border-color: $color-active-text;
+}
+
+.refused {
+  @extend .outcome;
+  background: $color-closed;
+  border-color: $color-closed-text;
+}
+
+.reason {
+  margin: 0;
+  font-weight: $font-weight-strong;
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: $space-cell $space-element;
+  margin: 0;
+
+  dt {
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: $font-weight-label;
+  }
+}

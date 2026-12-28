@@ -40,9 +40,13 @@ Segnalati da `security-reviewer`, task dopo task, non bloccanti in locale:
 - calendario: chi salva i periodi con «Salva» da una pagina «Aperture e orari» aperta da tempo toglie una chiusura speciale aggiunta nel frattempo da un altro amministratore. Le prenotazioni restano protette, perché il server rifiuta ciò che le lascerebbe fuori: è un lavoro a parte;
 - riassegnazione delle visite di una guida: dopo il «Sì» la scheda mostra l'elenco che l'amministratore ha confermato, non quello che il server ha fatto. Se una di quelle prenotazioni è stata cancellata nel frattempo, compare ancora come spostata; se la risposta del server non arriva, l'elenco non compare anche quando le visite sono state spostate. Fa fede il log («Booking moved»): far rispondere il server con le visite spostate;
 - la sessione aperta dalla pagina sbagliata (un amministratore in `/ingresso`, un operatore in `/admin`) la chiude il browser: se la pagina viene chiusa o ricaricata prima, o se la chiusura fallisce e poi si ricarica, il cookie può restare valido fino a 8 ore senza più avviso. Per escluderlo, `POST /session` dovrebbe conoscere la pagina da cui si entra e non aprire la sessione per l'altro ruolo: cambia un'API, da decidere;
+- ingresso: la scansione è provata solo con fotocamera simulata. Prima della produzione va provata su telefoni veri (Android e iPhone), con HTTPS: senza, il browser non dà la fotocamera. Se in produzione si imposta `Permissions-Policy`, deve permettere la fotocamera alla pagina `/ingresso`;
+- ingresso: l'amministratore può cancellare o spostare la prenotazione di un gruppo già entrato; se la sposta a un altro giorno, quel giorno il codice risulta già usato e il gruppo non entra. Un ingresso registrato per sbaglio non si può annullare: decidere se servono queste due regole;
 - privacy: il museo deve fornire l'informativa prima di raccogliere dati veri (`docs/prd/prd.md`, «Cose ancora da analizzare»).
 
 ## Infrastruttura
+
+- Due sessioni di Claude Code che lanciano `npm run test:e2e` nello stesso momento si disturbano, anche da worktree diversi: l'ambiente di test ha un nome solo (`museo-codex-e2e`) e le stesse porte, quindi il secondo lancio spegne i container del primo e i suoi test falliscono con «Il servizio non è disponibile». È successo il 28 dicembre 2026. Finché non c'è un nome per worktree o un blocco, si lancia l'e2e da una sessione alla volta.
 
 - `.env` non è più tracciato, ma resta nella storia pubblicata (`d7402bb`): i valori veri vanno cambiati.
 - Docker: il codice è copiato nell'immagine, quindi ogni modifica richiede di ricostruirla. Da valutare il ricaricamento automatico.

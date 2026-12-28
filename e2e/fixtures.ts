@@ -187,4 +187,49 @@ export async function readEmail(request: APIRequestContext, address: string) {
   return { ...message, attachment: await part.body() };
 }
 
+/** A booking of two without a guide, on a Tuesday of next month, made by the administrator. */
+export async function bookForEntrance(request: APIRequestContext, admin: Admin) {
+  const headers = await adminHeaders(request, admin);
+  const { day, name: dayName } = nextMonthDay(2);
+  const contactName = `Referente ${randomUUID()}`;
+  const start = '10:00';
+  const created = await request.post('/api/admin/bookings', {
+    headers,
+    data: {
+      requestId: randomUUID(),
+      day,
+      start,
+      participants: { reduced: 2 },
+      contact: { name: contactName, email: '', phone: '+39 000 0000000' },
+      total: 2 * (await reducedPrice(request)),
+      // Another spec may have saved a higher minimum.
+      confirmed: true,
+    },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: number };
+  const { code } = (await (await request.get(`/api/admin/bookings/${id}`, { headers })).json()) as { code: string };
+  return { id, code, contactName, dayName, start, headers };
+}
+
+/**
+ * Moves a booking to this minute in the time of the museum, in the database of the test stack: the application does
+ * not book a visit already begun. Returns its new time. A run across midnight may fail.
+ */
+export function moveToNow(id: number): string {
+  const now = "now() AT TIME ZONE 'Europe/Rome'";
+  return execFileSync(
+    'docker',
+    [
+      ...['compose', '-p', COMPOSE_PROJECT, 'exec', '-T', 'db', 'sh', '-c'],
+      'psql -qtA -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+    ],
+    {
+      input: `UPDATE bookings SET day = (${now})::date, start_time = to_char(${now}, 'HH24:MI')
+        WHERE id = ${id} RETURNING start_time;`,
+      encoding: 'utf8',
+    },
+  ).trim();
+}
+
 export { expect } from '@playwright/test';
