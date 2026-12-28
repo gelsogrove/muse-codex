@@ -1,5 +1,15 @@
 import type { Period } from '../../../api/calendar';
-import type { Absence, AvailableStart, Guide, GuideDetails, Language } from '../../../api/guides';
+import type {
+  Absence,
+  AvailableStart,
+  Guide,
+  GuideDetails,
+  Language,
+  Reassignment,
+  SeenReassignment,
+  VisitSlot,
+} from '../../../api/guides';
+import { longDay } from '../calendar/calendarText';
 
 /** In the order of the design. */
 export const LANGUAGES: readonly { code: Language; name: string; flag: string }[] = [
@@ -72,4 +82,21 @@ export function toDetails(form: GuideForm): GuideDetails {
 
 export function sameDetails(a: GuideForm, b: GuideForm): boolean {
   return JSON.stringify(toDetails(a)) === JSON.stringify(toDetails(b));
+}
+
+export function reassignmentText({ day, start, contactName, guide }: Reassignment): string {
+  return `${longDay(day)}, ${start} · ${contactName}: passa a ${guide.firstName} ${guide.lastName}`;
+}
+
+export function seenReassignments(reassignments: Reassignment[]): SeenReassignment[] {
+  return reassignments.map(({ bookingId, day, start, guide }) => ({ bookingId, day, start, guideId: guide.id }));
+}
+
+/** `outcome` says what did not happen. */
+export function noOtherGuideText(outcome: string, slots: VisitSlot[]): string {
+  const times = slots.map(({ day, start }) => `${longDay(day)} alle ${start}`).join(', ');
+  return (
+    `${outcome} In questi orari non c’è un’altra guida libera che parla la lingua della visita: ${times}. ` +
+    'Prima modifica o cancella queste prenotazioni in «Prenotazioni», oppure rendi disponibile un’altra guida.'
+  );
 }

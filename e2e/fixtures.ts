@@ -19,8 +19,8 @@ interface TestGuide {
 
 /**
  * Each test gets its own administrator: independent data, no password in the specs.
- * `guide` leads visits at 10:00 on `guideWeekday`, Thursday unless a spec says otherwise, and is
- * deactivated after the test; it speaks one language only.
+ * `guide` leads visits at 10:00 on `guideWeekday`, Thursday unless a spec says otherwise, speaks one
+ * language only and is deactivated after the test; booked, it answers 409 and stays active.
  */
 export const test = base.extend<{ admin: Admin; guide: TestGuide; guideWeekday: number }>({
   guideWeekday: [4, { option: true }],

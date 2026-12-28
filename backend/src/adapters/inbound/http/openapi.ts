@@ -231,6 +231,69 @@ const guideId = {
 
 const guideNotFound = errorResponse('There is no such guide', 'GUIDE_NOT_FOUND');
 
+// What a reassignment and its confirmation have in common.
+const movedVisit = {
+  bookingId: { type: 'integer', minimum: 1, maximum: MAX_ID },
+  day: { type: 'string', format: 'date' },
+  start: time,
+};
+
+const seenReassignments = {
+  type: 'array',
+  description:
+    'The moves the administrator has seen in a REASSIGNMENTS_NOT_CONFIRMED answer, to confirm them; absent: none',
+  items: {
+    type: 'object',
+    required: ['bookingId', 'day', 'start', 'guideId'],
+    properties: { ...movedVisit, guideId: { type: 'integer', minimum: 1, maximum: MAX_ID } },
+  },
+};
+
+const noOtherGuide = {
+  type: 'object',
+  required: ['code', 'slots'],
+  properties: {
+    code: { type: 'string', enum: ['NO_OTHER_GUIDE'] },
+    slots: {
+      type: 'array',
+      description: 'The slots of the visits that no other guide can lead, in order of day and time',
+      items: { type: 'object', required: ['day', 'start'], properties: { day: movedVisit.day, start: time } },
+    },
+  },
+};
+
+const reassignmentsNotConfirmed = {
+  type: 'object',
+  required: ['code', 'reassignments'],
+  properties: {
+    code: { type: 'string', enum: ['REASSIGNMENTS_NOT_CONFIRMED'] },
+    reassignments: {
+      type: 'array',
+      description: 'All the visits that would move, in order of day and time, with the guide who would lead them',
+      items: {
+        type: 'object',
+        required: ['bookingId', 'day', 'start', 'contactName', 'guide'],
+        properties: {
+          ...movedVisit,
+          contactName: { type: 'string' },
+          guide: {
+            type: 'object',
+            required: ['id', 'firstName', 'lastName'],
+            properties: { id: { type: 'integer' }, firstName: guideName, lastName: guideName },
+          },
+        },
+      },
+    },
+  },
+};
+
+const visitsOfTheGuide = {
+  description:
+    'Booked visits to come cannot stay with the guide, and either no other guide can lead one of them or the moves ' +
+    'have not been confirmed; nothing changes',
+  ...jsonContent({ oneOf: [noOtherGuide, reassignmentsNotConfirmed] }),
+};
+
 const price = { type: 'integer', minimum: 0, maximum: MAX_PRICE, description: 'Euro cents' };
 const count = { type: 'integer', minimum: 1, maximum: MAX_COUNT };
 
@@ -916,11 +979,17 @@ export const openApiDocument = {
         summary: 'Replaces the data of a guide; whether it is active does not change',
         security: [{ session: [] }],
         parameters: [guideId],
-        requestBody: { required: true, ...jsonContent(guideDetails) },
+        requestBody: {
+          required: true,
+          ...jsonContent({
+            allOf: [guideDetails, { type: 'object', properties: { reassignments: seenReassignments } }],
+          }),
+        },
         responses: {
-          '204': { description: 'Saved' },
+          '204': { description: 'Saved; the confirmed visits have passed to their new guides' },
           '400': errorResponse('Invalid number or data; nothing is saved', 'INVALID_REQUEST'),
           '404': guideNotFound,
+          '409': visitsOfTheGuide,
           ...adminErrors,
           ...bodyErrors,
         },
@@ -933,12 +1002,17 @@ export const openApiDocument = {
         parameters: [guideId],
         requestBody: {
           required: true,
-          ...jsonContent({ type: 'object', required: ['active'], properties: { active: { type: 'boolean' } } }),
+          ...jsonContent({
+            type: 'object',
+            required: ['active'],
+            properties: { active: { type: 'boolean' }, reassignments: seenReassignments },
+          }),
         },
         responses: {
-          '204': { description: 'Saved' },
-          '400': errorResponse('Invalid number, or active is not a boolean', 'INVALID_REQUEST'),
+          '204': { description: 'Saved; the confirmed visits have passed to their new guides' },
+          '400': errorResponse('Invalid number, active or reassignments', 'INVALID_REQUEST'),
           '404': guideNotFound,
+          '409': visitsOfTheGuide,
           ...adminErrors,
           ...bodyErrors,
         },

@@ -1,4 +1,4 @@
-import type { Contact } from '../domain/bookings';
+import type { Contact, GuidedVisit } from '../domain/bookings';
 import type { Language, Slot } from '../domain/guides';
 import type { BookingLine } from '../domain/pricing';
 
@@ -33,4 +33,12 @@ export interface BookingUpdate extends Slot {
 export interface BookingEdits {
   findById(id: number): Promise<EditableBooking | undefined>;
   update(id: number, booking: BookingUpdate): Promise<void>;
+}
+
+/** Moving the visits of a guide to another one. */
+export interface BookingReassignments {
+  /** The confirmed bookings of the guide from that day on, included. */
+  findByGuide(guideId: number, fromDay: string): Promise<GuidedVisit[]>;
+  /** Changes only the guide. */
+  setGuide(bookingId: number, guideId: number): Promise<void>;
 }
