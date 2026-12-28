@@ -33,4 +33,4 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Amministratore | [TASK-EPIC03-TASK06](EPIC03-amministratore/TASK-EPIC03-TASK06.md) | Elenco e creazione delle prenotazioni | Fatto |
 | Amministratore | [TASK-EPIC03-TASK07](EPIC03-amministratore/TASK-EPIC03-TASK07.md) | Statistiche | Da fare |
 | Operatore all'ingresso | [TASK-EPIC04-TASK01](EPIC04-operatore-ingresso/TASK-EPIC04-TASK01.md) | Accesso dell'operatore | Fatto |
-| Operatore all'ingresso | [TASK-EPIC04-TASK02](EPIC04-operatore-ingresso/TASK-EPIC04-TASK02.md) | Verifica dell'ingresso dal telefono | In corso |
+| Operatore all'ingresso | [TASK-EPIC04-TASK02](EPIC04-operatore-ingresso/TASK-EPIC04-TASK02.md) | Verifica dell'ingresso dal telefono | Fatto |

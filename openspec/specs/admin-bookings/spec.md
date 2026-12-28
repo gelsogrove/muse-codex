@@ -4,7 +4,7 @@
 Permettere all'amministratore di vedere le prenotazioni di un giorno, sapere che cosa è stato pagato, prenotare per chi chiama il museo, e modificare o cancellare una prenotazione.
 ## Requirements
 ### Requirement: Prenotazioni di un giorno
-Il backend MUST restituire con `GET /admin/bookings?day=` le prenotazioni del giorno, in ordine di ora, ognuna con numero, ora, nome del referente, persone, guida, lingua della visita e totale. Le prenotazioni cancellate MUST venire dopo le altre, con `cancelled` uguale a `true`; le altre MUST NOT avere il campo. MUST NOT contenere telefono, email, tariffe o codice.
+Il backend MUST restituire con `GET /admin/bookings?day=` le prenotazioni del giorno, in ordine di ora, ognuna con numero, ora, nome del referente, persone, guida, lingua della visita e totale. Le prenotazioni cancellate MUST venire dopo le altre, con `cancelled` uguale a `true`; le altre MUST NOT avere il campo. Le prenotazioni dei gruppi già entrati MUST avere `entered` uguale a `true`; le altre MUST NOT avere il campo. MUST NOT contenere telefono, email, tariffe o codice.
 
 #### Scenario: giorno con prenotazioni
 - **WHEN** arriva la richiesta per un giorno con prenotazioni, anche se passato
@@ -13,6 +13,10 @@ Il backend MUST restituire con `GET /admin/bookings?day=` le prenotazioni del gi
 #### Scenario: prenotazione cancellata
 - **WHEN** una prenotazione delle 10:00 è cancellata e ce n'è una confermata alle 15:00
 - **THEN** quella delle 15:00 viene prima, e quella cancellata è l'ultima, con `cancelled: true`
+
+#### Scenario: gruppo entrato
+- **WHEN** l'operatore ha registrato l'ingresso del gruppo di una prenotazione del giorno
+- **THEN** quella prenotazione ha `entered: true`, e le altre non hanno il campo
 
 #### Scenario: giorno non valido
 - **WHEN** il giorno manca o non esiste, come `2027-02-30`
@@ -169,7 +173,11 @@ Il frontend MUST mostrare all'amministratore, in italiano, le prenotazioni di un
 
 #### Scenario: elenco
 - **WHEN** l'amministratore apre un giorno con prenotazioni
-- **THEN** vede quante persone arrivano a ogni ora e una riga per prenotazione, con ora, referente, persone, guida o «Senza guida» e totale
+- **THEN** vede quante persone arrivano a ogni ora e una riga per prenotazione, con ora, referente, persone, guida o «Senza guida», totale e ingresso
+
+#### Scenario: colonna «Ingresso»
+- **WHEN** nell'elenco ci sono un gruppo non ancora entrato, uno entrato e una prenotazione cancellata
+- **THEN** la colonna «Ingresso» dice «da fare» per il primo ed «entrato» per il secondo; per la prenotazione cancellata dice «—», oppure «entrato» se il gruppo era entrato prima della cancellazione
 
 #### Scenario: nessuna prenotazione
 - **WHEN** il giorno non ha prenotazioni

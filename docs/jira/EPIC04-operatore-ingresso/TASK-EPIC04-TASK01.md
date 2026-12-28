@@ -4,7 +4,7 @@
 
 **Descrizione**: l'operatore all'ingresso entra con il proprio accesso, dal telefono. Può solo scansionare e registrare gli ingressi.
 
-Scansione e registrazione arrivano con TASK-EPIC04-TASK02: qui nasce la zona del server riservata all'operatore, dove saranno già protette, e la sua pagina `/ingresso`.
+Scansione e registrazione sono arrivate con TASK-EPIC04-TASK02: qui è nata la zona del server riservata all'operatore, dove sono protette, e la sua pagina `/ingresso`.
 
 **Sotto-task**
 - Creare il login dell'operatore.

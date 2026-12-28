@@ -21,6 +21,8 @@ interface ReadVisit {
 /** A row of the list of a day: of the contact, the name only. */
 export interface BookingRow extends ReadVisit {
   contactName: string;
+  /** The entrance of the group has been registered. */
+  entered?: boolean;
 }
 
 export interface BookingDetail extends ReadVisit, Slot {
