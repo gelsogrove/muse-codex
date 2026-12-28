@@ -1,0 +1,30 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.empty {
+  margin: 0;
+}
+
+// The names of the columns are needed only by screen readers: the title says what the numbers are.
+.head {
+  @include visually-hidden;
+}
+
+// The bar takes all the room left by the names and the numbers.
+.barCell {
+  width: 100%;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  min-width: $bar-min-width;
+  height: $bar-height;
+  background: $color-subtle;
+  border-radius: $radius-pill;
+  fill: $color-accent;
+}
+
+.value {
+  font-weight: $font-weight-strong;
+}

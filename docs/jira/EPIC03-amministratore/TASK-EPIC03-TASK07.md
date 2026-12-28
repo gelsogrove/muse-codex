@@ -1,6 +1,6 @@
 # TASK-EPIC03-TASK07: Statistiche
 
-**Stato**: Da fare
+**Stato**: Fatto
 
 **Descrizione**: l'amministratore sceglie un periodo e vede come vanno le visite.
 

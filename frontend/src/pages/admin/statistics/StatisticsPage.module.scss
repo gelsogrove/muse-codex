@@ -1,0 +1,23 @@
+@use '../../../styles/abstracts/mixins' as *;
+@use '../../../styles/abstracts/variables' as *;
+
+.period {
+  margin: 0;
+  font-weight: $font-weight-strong;
+}
+
+.figures {
+  @include columns(repeat(3, 1fr));
+  margin: 0;
+}
+
+.figure {
+  margin: 0;
+  font-size: $font-size-figure;
+  font-weight: $font-weight-strong;
+  line-height: $line-height-title;
+}
+
+.tables {
+  @include columns(repeat(2, minmax(0, 1fr)));
+}

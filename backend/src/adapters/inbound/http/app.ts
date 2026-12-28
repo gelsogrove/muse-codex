@@ -36,6 +36,7 @@ import type { GuideStore } from '../../../ports/guideStore';
 import type { ChangeStores, InTransaction } from '../../../ports/inTransaction';
 import type { Mailer } from '../../../ports/mailer';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
+import type { StatisticsReader } from '../../../ports/statisticsReader';
 import { createAdminRouter } from './adminRouter';
 import { createBookingsRouter } from './bookingsRouter';
 import { openApiDocument } from './openapi';
@@ -55,6 +56,8 @@ export interface AppDependencies {
   inTransaction: InTransaction<ChangeStores>;
   /** Absent: no entrance can be checked or recorded. */
   entranceStore?: EntranceStore;
+  /** Absent: there are no statistics. */
+  statisticsReader?: StatisticsReader;
   /** Absent: no email is sent. */
   mailer?: Mailer;
 }
@@ -109,7 +112,7 @@ const handleError: ErrorRequestHandler = (error, _request, response, next) => {
 
 export function createApp(dependencies: AppDependencies) {
   const { database, accessStore, calendarStore, guideStore, pricesAndLimitsStore } = dependencies;
-  const { bookingStore, bookingReader, inTransaction, entranceStore, mailer } = dependencies;
+  const { bookingStore, bookingReader, inTransaction, entranceStore, statisticsReader, mailer } = dependencies;
   const app = express();
   app.disable('x-powered-by');
   // One count of the emails, whoever books.
@@ -132,19 +135,20 @@ export function createApp(dependencies: AppDependencies) {
   app.use('/tariffs', createTariffsRouter(pricesAndLimitsStore));
   app.use('/bookings', createBookingsRouter(inTransaction, bookingStore, mail));
   app.use('/session', createSessionRouter(accessStore));
+  const adminBookings = {
+    reader: bookingReader,
+    stores: {
+      calendar: calendarStore,
+      guides: guideStore,
+      bookings: bookingStore,
+      pricesAndLimits: pricesAndLimitsStore,
+    },
+    inTransaction,
+    mail,
+  };
   app.use(
     '/admin',
-    createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore, {
-      reader: bookingReader,
-      stores: {
-        calendar: calendarStore,
-        guides: guideStore,
-        bookings: bookingStore,
-        pricesAndLimits: pricesAndLimitsStore,
-      },
-      inTransaction,
-      mail,
-    }),
+    createAdminRouter(accessStore, calendarStore, guideStore, pricesAndLimitsStore, adminBookings, statisticsReader),
   );
 
   app.use('/operator', createOperatorRouter(accessStore, entranceStore));

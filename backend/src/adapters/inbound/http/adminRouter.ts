@@ -4,12 +4,14 @@ import type { AccessStore } from '../../../ports/accessStore';
 import type { CalendarStore } from '../../../ports/calendarStore';
 import type { GuideStore } from '../../../ports/guideStore';
 import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
+import type { StatisticsReader } from '../../../ports/statisticsReader';
 import { type AdminBookingsDependencies, createAdminBookingsRouter } from './adminBookingsRouter';
 import { adminOf } from './adminOf';
 import { createCalendarRouter } from './calendarRouter';
 import { createGuidesRouter } from './guidesRouter';
 import { createPricesAndLimitsRouter } from './pricesAndLimitsRouter';
 import { readSessionToken } from './sessionCookie';
+import { createStatisticsRouter } from './statisticsRouter';
 
 export { adminOf };
 
@@ -20,6 +22,7 @@ export function createAdminRouter(
   guideStore: GuideStore,
   pricesAndLimitsStore: PricesAndLimitsStore,
   bookings: AdminBookingsDependencies,
+  statisticsReader?: StatisticsReader,
 ) {
   const router = express.Router();
 
@@ -42,6 +45,9 @@ export function createAdminRouter(
   router.use('/calendar', createCalendarRouter(calendarStore, bookings.inTransaction));
   router.use('/guides', createGuidesRouter(guideStore, bookings.inTransaction));
   router.use('/prices-and-limits', createPricesAndLimitsRouter(pricesAndLimitsStore));
+  if (statisticsReader) {
+    router.use('/statistics', createStatisticsRouter(statisticsReader));
+  }
 
   return router;
 }

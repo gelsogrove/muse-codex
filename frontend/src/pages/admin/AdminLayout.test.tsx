@@ -20,6 +20,7 @@ describe('AdminLayout', () => {
       ['Prenotazioni', '/admin/prenotazioni'],
       ['Guide', '/admin/guide'],
       ['Prezzi e limiti', '/admin/prezzi-e-limiti'],
+      ['Statistiche', '/admin/statistiche'],
     ]);
     expect(screen.getByText('Schermata aperta')).toBeInTheDocument();
   });

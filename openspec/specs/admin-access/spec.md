@@ -194,7 +194,7 @@ Ogni schermata dell'area amministrativa MUST avere un suo indirizzo, protetto co
 
 #### Scenario: menu
 - **WHEN** l'amministratore apre `/admin`
-- **THEN** vede il calendario e un menu con «Calendario», indicato come pagina corrente, «Prenotazioni», «Guide» e «Prezzi e limiti»
+- **THEN** vede il calendario e un menu con «Calendario», indicato come pagina corrente, «Prenotazioni», «Guide», «Prezzi e limiti» e «Statistiche»
 
 #### Scenario: cambio di schermata
 - **WHEN** l'amministratore sceglie «Guide»

@@ -7,6 +7,7 @@ const SCREENS = [
   { path: '/admin/prenotazioni', name: 'Prenotazioni' },
   { path: '/admin/guide', name: 'Guide' },
   { path: '/admin/prezzi-e-limiti', name: 'Prezzi e limiti' },
+  { path: '/admin/statistiche', name: 'Statistiche' },
 ] as const;
 
 export type ScreenPath = (typeof SCREENS)[number]['path'];
