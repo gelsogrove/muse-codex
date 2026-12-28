@@ -674,6 +674,43 @@ const entranceErrors = {
   '500': internalError,
 };
 
+const visits = { type: 'integer', minimum: 0 };
+const month = { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'YYYY-MM', example: '2027-01' };
+
+const listOf = (properties: Record<string, object>, description?: string) => ({
+  type: 'array',
+  description,
+  items: { type: 'object', required: Object.keys(properties), properties },
+});
+
+const statistics = {
+  type: 'object',
+  required: ['visitors', 'bookings', 'revenue', 'months', 'languages', 'tariffs', 'guides'],
+  properties: {
+    visitors: people,
+    bookings: { type: 'integer', minimum: 0 },
+    revenue: { ...cents, description: 'Euro cents: the sum of the totals saved in the bookings' },
+    months: listOf({ month, visitors: people }, 'Every month of the period, in order'),
+    languages: listOf({ language: { type: 'string', enum: [...LANGUAGES] }, visits }, 'Always the five languages'),
+    tariffs: listOf(
+      { tariff: { type: 'string', enum: ['full', 'reduced', 'youth', 'school', 'free'] }, people },
+      'Always the five items; free is children under 7 and people with a disability together',
+    ),
+    guides: listOf(
+      { id: { type: 'integer' }, firstName: { type: 'string' }, lastName: { type: 'string' }, visits },
+      'The guides with at least one visit, the busiest first, then by number',
+    ),
+  },
+};
+
+const periodDay = (name: 'from' | 'to', example: string) => ({
+  name,
+  in: 'query',
+  required: true,
+  schema: { type: 'string', format: 'date' },
+  example,
+});
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: { title: 'Museum guided tours API', version: '1.0.0' },
@@ -1139,6 +1176,23 @@ export const openApiDocument = {
           ),
           ...adminErrors,
           ...bodyErrors,
+        },
+      },
+    },
+    '/admin/statistics': {
+      get: {
+        summary:
+          'Returns the totals of the bookings not cancelled with the visit in the period, both days included: ' +
+          'never who booked',
+        security: [{ session: [] }],
+        parameters: [periodDay('from', '2027-01-01'), periodDay('to', '2027-01-31')],
+        responses: {
+          '200': { description: 'The totals; all zeros without bookings', ...jsonContent(statistics) },
+          '400': errorResponse(
+            'A missing or invalid date, an end before the start, or a period longer than 5 years',
+            'INVALID_REQUEST',
+          ),
+          ...adminErrors,
         },
       },
     },

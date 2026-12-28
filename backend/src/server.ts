@@ -8,6 +8,7 @@ import { createPostgresEntranceStore } from './adapters/outbound/postgres/postgr
 import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresGuideStore';
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
 import { createPostgresPricesAndLimitsStore } from './adapters/outbound/postgres/postgresPricesAndLimitsStore';
+import { createPostgresStatisticsReader } from './adapters/outbound/postgres/postgresStatisticsReader';
 import { createPostgresTransaction } from './adapters/outbound/postgres/postgresTransaction';
 import { createSmtpMailer } from './adapters/outbound/smtp/smtpMailer';
 
@@ -33,6 +34,7 @@ async function start(databaseUrl: string): Promise<void> {
     bookingReader: createPostgresBookingReader(pool),
     inTransaction: createPostgresTransaction(bookingPool),
     entranceStore: createPostgresEntranceStore(pool),
+    statisticsReader: createPostgresStatisticsReader(pool),
     mailer,
   });
 

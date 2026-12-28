@@ -24,6 +24,10 @@ const PricesAndLimitsPage = lazy(async () => ({
   default: (await import('./pages/admin/prices/PricesAndLimitsPage')).PricesAndLimitsPage,
 }));
 
+const StatisticsPage = lazy(async () => ({
+  default: (await import('./pages/admin/statistics/StatisticsPage')).StatisticsPage,
+}));
+
 const OperatorPage = lazy(async () => ({
   default: (await import('./pages/operator/OperatorPage')).OperatorPage,
 }));
@@ -39,7 +43,9 @@ const adminScreen =
         ? { current: path, Screen: GuidesPage } as const
         : path === '/admin/prezzi-e-limiti'
           ? { current: path, Screen: PricesAndLimitsPage } as const
-          : null;
+          : path === '/admin/statistiche'
+            ? { current: path, Screen: StatisticsPage } as const
+            : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
