@@ -31,6 +31,7 @@ import type { PricesAndLimitsStore } from '../../../ports/pricesAndLimitsStore';
 import { createAdminRouter } from './adminRouter';
 import { createBookingsRouter } from './bookingsRouter';
 import { openApiDocument } from './openapi';
+import { createOperatorRouter } from './operatorRouter';
 import { createSessionRouter } from './sessionRouter';
 import { createSlotsRouter } from './slotsRouter';
 import { createTariffsRouter } from './tariffsRouter';
@@ -130,6 +131,8 @@ export function createApp(dependencies: AppDependencies) {
       mail,
     }),
   );
+
+  app.use('/operator', createOperatorRouter(accessStore));
 
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 

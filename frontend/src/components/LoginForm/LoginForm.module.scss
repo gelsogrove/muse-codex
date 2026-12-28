@@ -1,6 +1,14 @@
 @use '../../styles/abstracts/mixins' as *;
 @use '../../styles/abstracts/variables' as *;
 
+.title {
+  @include page-title;
+}
+
+.alert {
+  @include alert;
+}
+
 .form {
   display: flex;
   flex-direction: column;

@@ -38,6 +38,23 @@ export class Admin {
   }
 }
 
+/**
+ * The same proof for the operator at the entrance: every use case of the entrance
+ * takes one as its first parameter.
+ */
+export class Operator {
+  declare private readonly checked: true;
+
+  private constructor(readonly username: string) {}
+
+  static from({ username, role }: { username: string; role: Role }): Operator {
+    if (role !== 'operator') {
+      throw new Forbidden();
+    }
+    return new Operator(username);
+  }
+}
+
 /** PostgreSQL cannot store the NUL character. */
 export function isValidUsername(value: unknown): value is string {
   return (

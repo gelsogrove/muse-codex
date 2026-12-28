@@ -1,0 +1,44 @@
+@use '../../styles/abstracts/mixins' as *;
+@use '../../styles/abstracts/variables' as *;
+
+// Made for the phone: one column, centred on wider screens.
+
+.header {
+  padding: $space-element $space-visitor;
+  background: $color-accent;
+}
+
+.brand {
+  max-width: $visitor-width;
+  margin: 0 auto;
+  font-size: $font-size-brand;
+  font-weight: $font-weight-strong;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: $space-element;
+  max-width: $visitor-width;
+  margin: 0 auto;
+  padding: $space-visitor;
+  // A long user name must not widen the page.
+  overflow-wrap: anywhere;
+}
+
+.title {
+  @include page-title;
+}
+
+.text {
+  margin: 0;
+}
+
+.alert {
+  @include alert;
+}
+
+.logout {
+  @include secondary-button;
+  min-height: $button-secondary-height;
+}

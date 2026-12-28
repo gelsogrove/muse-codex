@@ -1,6 +1,5 @@
-import { useRef, useState, type FormEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react';
 import { login, type LoginResult } from '../../api/access';
-import shared from './AdminPage.module.scss';
 import styles from './LoginForm.module.scss';
 import { UNAVAILABLE_MESSAGE } from './messages';
 
@@ -12,19 +11,31 @@ const ERROR_MESSAGES: Record<LoginError, string> = {
   unavailable: UNAVAILABLE_MESSAGE,
 };
 
-// Italian only: the admin area has no translation files.
+// Italian only: the staff areas have no translation files.
 interface LoginFormProps {
   onLoggedIn: () => void;
+  /** The title of the page; by default the administrator's one. */
+  title?: string;
+  /** A refusal decided by the page after a good login, shown where the errors are. */
+  message?: string;
   /** Lets the page move the focus to the title. */
   titleRef?: Ref<HTMLHeadingElement>;
 }
 
-export function LoginForm({ onLoggedIn, titleRef }: LoginFormProps) {
+export function LoginForm({ onLoggedIn, title = 'Accesso amministratore', message, titleRef }: LoginFormProps) {
   const passwordInput = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<LoginError | null>(null);
   const [sending, setSending] = useState(false);
+  // The error of the last attempt wins over the message of the page.
+  const alert = error ? ERROR_MESSAGES[error] : !sending && message;
+
+  useEffect(() => {
+    if (message) {
+      passwordInput.current?.focus();
+    }
+  }, [message]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -45,12 +56,12 @@ export function LoginForm({ onLoggedIn, titleRef }: LoginFormProps) {
 
   return (
     <>
-      <h1 className={shared.title} ref={titleRef} tabIndex={-1}>
-        Accesso amministratore
+      <h1 className={styles.title} ref={titleRef} tabIndex={-1}>
+        {title}
       </h1>
-      {error && (
-        <p className={shared.alert} role="alert">
-          {ERROR_MESSAGES[error]}
+      {alert && (
+        <p className={styles.alert} role="alert">
+          {alert}
         </p>
       )}
       {/* post: without JavaScript the password would still not end up in the address. */}

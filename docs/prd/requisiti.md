@@ -4,7 +4,8 @@ Le regole decise. Il significato dei termini è nel [glossario](glossario.md).
 
 - La lingua dell'interfaccia parte da quella del browser, se è tra italiano, inglese, spagnolo, francese e tedesco; altrimenti parte dall'inglese. Il visitatore può cambiarla in ogni momento con le sigle in alto (IT, EN, ES, FR, DE), senza perdere quello che ha scritto; la scelta resta anche quando torna. Le bandierine indicano solo la lingua delle guide.
 
-- Gli amministratori possono essere più di uno. L'accesso dura 8 ore, e con «Esci» finisce prima.
+- Gli amministratori e gli operatori possono essere più di uno, ognuno con il proprio accesso. L'accesso dura 8 ore, e con «Esci» finisce prima.
+- Un operatore non entra nell'area amministrativa, e un amministratore non entra nella pagina dell'operatore.
 - Dopo 5 tentativi di accesso falliti con lo stesso nome utente, l'accesso con quel nome è bloccato fino a 15 minuti dal primo tentativo.
 - Il visitatore può prenotare da oggi fino a 3 mesi, ultimo giorno compreso. Se tra 3 mesi quel giorno non esiste, vale l'ultimo del mese: dal 30 novembre si arriva al 28 febbraio.
 - Una visita già cominciata non si può prenotare, nemmeno dall'amministratore. Valgono la data e l'ora di Corigliano-Rossano.

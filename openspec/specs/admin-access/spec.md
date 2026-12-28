@@ -146,6 +146,18 @@ Il frontend MUST mostrare in `/admin`, in italiano, il modulo di accesso a chi n
 - **WHEN** le credenziali sono sbagliate
 - **THEN** un messaggio annunciato dagli screen reader dice che nome utente o password non sono corretti, senza dire quale
 
+#### Scenario: credenziali di chi non è amministratore
+- **WHEN** un operatore invia le sue credenziali in `/admin`
+- **THEN** la pagina chiude la sessione appena aperta, senza mostrare l'area amministrativa, e dice «Con questo accesso non puoi entrare in questa pagina.». Se non riesce a verificare che la sessione è di un altro ruolo, la chiude senza quel messaggio
+
+#### Scenario: accesso riuscito senza area
+- **WHEN** dopo un accesso riuscito il server non risponde alla richiesta dell'area amministrativa
+- **THEN** la pagina chiude la sessione appena aperta e dice che il servizio non è disponibile
+
+#### Scenario: chiusura non confermata dopo l'accesso
+- **WHEN** la pagina chiude una sessione appena aperta e il server non conferma la chiusura
+- **THEN** il messaggio aggiunge che l'accesso potrebbe essere rimasto aperto, e dice di aprire la propria pagina e premere «Esci»
+
 #### Scenario: troppi tentativi
 - **WHEN** il nome utente è bloccato
 - **THEN** il messaggio dice di riprovare dopo 15 minuti

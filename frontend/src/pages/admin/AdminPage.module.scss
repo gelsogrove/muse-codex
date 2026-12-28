@@ -56,10 +56,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: $font-size-title;
-  font-weight: $font-weight-strong;
-  line-height: $line-height-title;
+  @include page-title;
 }
 
 .text {
@@ -67,10 +64,7 @@
 }
 
 .alert {
-  margin: 0;
-  padding-left: $space-field;
-  border-left: $alert-bar-width solid $color-accent;
-  font-weight: $font-weight-label;
+  @include alert;
 }
 
 .secondaryButton {

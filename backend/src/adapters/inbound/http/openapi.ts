@@ -728,6 +728,21 @@ export const openApiDocument = {
         },
       },
     },
+    '/operator/me': {
+      get: {
+        summary: 'Returns the logged in operator',
+        security: [{ session: [] }],
+        responses: {
+          '200': {
+            description: 'The operator',
+            ...jsonContent({ type: 'object', required: ['username'], properties: { username: { type: 'string' } } }),
+          },
+          '401': errorResponse('No session, or an unknown or expired one', 'UNAUTHENTICATED'),
+          '403': errorResponse('The user is not an operator', 'FORBIDDEN'),
+          '500': internalError,
+        },
+      },
+    },
     '/admin/me': {
       get: {
         summary: 'Returns the logged in administrator',
