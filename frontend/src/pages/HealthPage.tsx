@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchHealth, type HealthStatus } from '../api/health';
 
-// Fixed technical texts: translations arrive with the languages task.
+// Fixed technical texts, in English: the page is for who runs the system, not for visitors.
 export function HealthPage() {
   const [status, setStatus] = useState<HealthStatus | 'loading'>('loading');
 

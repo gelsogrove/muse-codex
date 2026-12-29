@@ -68,6 +68,10 @@ Il backend MUST accettare il codice della prenotazione come viene scritto a mano
 - **WHEN** il gruppo non può entrare
 - **THEN** la risposta è la stessa della verifica, con lo stesso motivo, e niente viene registrato
 
+#### Scenario: prenotazione spostata dopo l'ingresso
+- **WHEN** l'amministratore sposta a un altro giorno la prenotazione di un gruppo già entrato
+- **THEN** l'ingresso resta registrato: il codice risulta già usato anche nel giorno nuovo, e l'elenco dell'amministratore dice «entrato»
+
 #### Scenario: prenotazione cambiata nel frattempo
 - **WHEN** l'amministratore cancella o sposta la prenotazione mentre l'operatore registra l'ingresso
 - **THEN** l'ingresso non viene registrato su una prenotazione cancellata o di un altro orario

@@ -2,7 +2,7 @@
 
 **Stato**: Fatto
 
-**Descrizione**: prima di qualunque funzionalità, il progetto deve girare dall'inizio alla fine. Frontend, backend e database partono in Docker, e una chiamata attraversa tutti e tre. È la base su cui si costruiscono gli altri task.
+**Descrizione**: prima di qualunque funzionalità, il progetto deve girare dall'inizio alla fine. Frontend, backend e database partono in Docker, e una chiamata attraversa tutti e tre. È la base su cui si costruiscono gli altri task. Il quarto servizio di oggi, `mail` (la casella di prova), è arrivato dopo, con TASK-EPIC02-TASK09.
 
 **Sotto-task**
 - Creare `docker-compose.yml` con i servizi `db` (PostgreSQL), `api` (backend) e `web` (frontend).
