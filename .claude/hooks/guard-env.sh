@@ -24,7 +24,7 @@ text=$(sed -E 's#\\\\##g; s#\\n#;#g; s#\\.# #g')
 # .env.local does, is a file of secrets. In capitals too: macOS does not tell .ENV from .env.
 names=$(printf '%s' "$text" | sed -E 's#\.env\.example##g; s#(^|[^A-Za-z0-9_./-])(process|import\.meta)\.env#\1#g')
 if printf '%s' "$names" | grep -qiE '\.env([^A-Za-z0-9_]|$)'; then
-  block "nomina un file .env, che contiene segreti e che legge e modifica solo l'utente. Se è solo un testo che lo cita, mettilo in un file."
+  block "nomina un file .env, che contiene segreti e che legge e modifica solo l'utente. Se è solo un testo che lo cita, mettilo in un file e passa il file al comando (per esempio git commit -F)."
 fi
 
 # A recursive grep from the root of the project reads those files without naming them.

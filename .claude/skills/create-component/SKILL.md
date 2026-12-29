@@ -10,7 +10,7 @@ Segui questi passi in ordine. Le regole complete sono in `.claude/rules/frontend
 ## 1. Cerca prima di creare
 
 - Leggi `frontend/src/components/index.ts`, se esiste.
-- Se un componente fa già il lavoro, usalo. Se gli manca solo una variante, aggiungi una prop tipizzata invece di duplicarlo. In entrambi i casi fermati qui: non creare un componente nuovo.
+- Se un componente fa già il lavoro, usalo. Se gli manca solo una variante, aggiungi una prop tipizzata invece di duplicarlo. In entrambi i casi non creare un componente nuovo. Se lo usi così com'è, fermati qui; se aggiungi una prop, continua dal passo 4, «Definisci le prop».
 
 ## 2. Scegli la posizione
 
@@ -21,8 +21,8 @@ Scrivi la scelta e il motivo nel riepilogo.
 
 ## 3. Crea i file
 
-- `<Nome>.tsx`: un componente funzionale con Hook. Un componente per file, nome in PascalCase.
-- `<Nome>.test.tsx`: i test (passo 6), nello stesso lavoro.
+- `<Nome>.tsx`: un componente funzionale, con gli Hook di React (`useState`, `useEffect`…), che non c'entrano con gli hook di Claude Code. Un componente per file, nome in PascalCase.
+- `<Nome>.test.tsx`: i test (passo 6), nello stesso lavoro. Ogni componente riutilizzabile ha i test; uno usato da una sola pagina li ha solo se ha logica o comportamenti significativi.
 - `<Nome>.module.scss`: solo se il componente ha bisogno di stile. Usa soltanto le variabili di `frontend/src/styles/abstracts/`, nessun valore scritto a mano. Se manca una variabile, aggiungila lì.
 
 ## 4. Definisci le prop
@@ -34,16 +34,19 @@ Scrivi la scelta e il motivo nel riepilogo.
 
 ## 5. Testi
 
-- Nessun testo scritto direttamente nel componente.
-- Area visitatori: ogni testo visibile ha una chiave di traduzione, per esempio `booking.form.email`. Aggiungi la chiave a tutti e cinque i file di `backend/src/shared/` (`it`, `en`, `es`, `fr`, `de`). Una chiave mancante in una lingua è un errore.
-- Area admin e area dell'operatore: solo italiano, senza file di traduzione.
+Le regole su testi e traduzioni sono in `.claude/rules/frontend.md`, sezione «Lingue (i18n)».
+
+- Nell'area visitatori e nei componenti condivisi nessun testo è scritto direttamente nel componente.
 - I componenti condivisi ricevono i testi tramite prop.
+- Area visitatori: per ogni testo visibile aggiungi la chiave di traduzione a tutti e cinque i file di `backend/src/shared/`.
+- Area amministrativa e area dell'operatore: solo italiano, senza file di traduzione.
 
 ## 6. Accessibilità e test
 
 - Usa l'elemento HTML semantico giusto; aggiungi un ruolo ARIA o un'etichetta solo quando l'elemento non li fornisce già.
 - I componenti interattivi (pulsanti, campi, menu) gestiscono focus e tastiera al loro interno.
 - Test: almeno una verifica per ogni variante principale. I componenti interattivi hanno anche un test del comportamento da tastiera; quelli senza interazione no.
+- La logica di business va in funzioni o hook separati dal componente e si scrive con il TDD: vedi `.claude/rules/unit-testing.md`, sezione «Metodo TDD».
 - Seleziona gli elementi per ruolo o testo visibile, mai per classe CSS.
 
 ## 7. Export
@@ -54,4 +57,4 @@ Scrivi la scelta e il motivo nel riepilogo.
 
 - Lancia `npm run test:unit` e `npm run lint` e riporta il risultato vero.
 - Se manca uno script, o Jest non trova il nuovo file di test, segnalalo come problema, mai come successo.
-- Se la modifica tocca prop o API condivise, lancia `/review`.
+- Se la modifica tocca prop o API condivise: se lavori per l'orchestratore, segnalalo nel riepilogo (la review la lancia lui); se la skill è usata direttamente, lancia `/review`.

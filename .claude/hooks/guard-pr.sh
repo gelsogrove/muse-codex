@@ -18,7 +18,7 @@ call=$(printf '%s\n' "$call" | sed -E 's/^"command": ?"//; s/([^\\])".*/\1/')
 # The command may run in a folder on another branch: only --head tells which one.
 once() { [ "$(printf '%s\n' "$call" | grep -oE "$1" | grep -c .)" = 1 ]; }
 { once "$open" && once ' (--head|-H)[ =]'; } ||
-  block "il comando deve avere un solo gh pr create e un solo --head <branch>, così si sa quale branch controllare. Se il testo li cita, passalo con --body-file."
+  block "il comando deve avere un solo gh pr create e un solo --head <branch>, così si sa quale branch controllare. Se il testo della pull request contiene \"gh pr create\" o \"--head\", passalo con --body-file."
 branch=$(printf '%s\n' "$call" | sed -E "s/.* (--head|-H)[ =]+(\\\\\"|')?([^ ;&|)\\\\\"']*).*/\3/; s/^[^:]*://")
 [ -n "$branch" ] || block "manca il nome del branch dopo --head."
 

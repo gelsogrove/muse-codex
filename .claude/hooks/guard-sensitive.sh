@@ -5,17 +5,17 @@
 # Fails closed: if jq is missing or the input cannot be read, the change is blocked.
 
 if ! command -v jq >/dev/null 2>&1; then
-  echo "Hook non attivo: jq non installato, modifica bloccata per sicurezza." >&2
+  echo "Modifica bloccata per sicurezza: l'hook non può controllare il file perché jq non è installato." >&2
   exit 2
 fi
 
 f=$(jq -r '.tool_input.file_path // empty') || {
-  echo "Hook: input non leggibile, modifica bloccata per sicurezza." >&2
+  echo "Modifica bloccata per sicurezza: l'hook non riesce a leggere i dati ricevuti." >&2
   exit 2
 }
 
 if [ -z "$f" ]; then
-  echo "Hook: percorso del file assente, modifica bloccata per sicurezza." >&2
+  echo "Modifica bloccata per sicurezza: manca il percorso del file." >&2
   exit 2
 fi
 

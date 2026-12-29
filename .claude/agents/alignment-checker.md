@@ -21,7 +21,7 @@ Un requisito non ancora costruito non è un disallineamento, se un task «Da far
 ## Ambito «harness e corso»
 
 1. `CLAUDE.md`, `README.md`, `.claude/rules/`, `.claude/commands/`, `.claude/skills/`, `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.claude/todo.md`, `.github/`, `.husky/`, `package.json`: comandi, script, file o strumenti citati che non esistono; passi che si contraddicono fra loro, con gli hook o con `CLAUDE.md`; hook presenti ma non registrati, o il contrario; frasi e note non più vere. Le istruzioni di avvio e le variabili del `README.md` corrispondono a `docker-compose.yml`?
-2. `docs/harness-slide/lessons.mjs` e `page.html`: per ogni lezione, ogni affermazione che si può controllare. File e cartelle citati, numero e nomi di rules, skill, agenti, comandi, hook e permessi, comandi che lo studente deve lanciare, pagine e porte, citazioni di `CLAUDE.md`, delle regole e del PRD. L'esempio della lezione sul PRD deve contraddire una regola vera di `docs/prd/`.
+2. `docs/harness-slide/lessons.mjs` e `page.html`: per ogni lezione, ogni affermazione che si può controllare. File e cartelle citati, numero e nomi di regole, skill, agenti, comandi, hook e permessi, comandi che lo studente deve lanciare, pagine e porte, citazioni di `CLAUDE.md`, delle regole e del PRD. L'esempio della lezione sul PRD deve contraddire una regola vera di `docs/prd/`.
 3. Cose importanti dell'harness che nessuna lezione nomina.
 
 ## Come lavori
@@ -29,7 +29,7 @@ Un requisito non ancora costruito non è un disallineamento, se un task «Da far
 - Scrivi solo ciò che hai verificato aprendo i file. Se una cosa non riesci a verificarla, dillo: non darla per sbagliata né per giusta.
 - Non leggere i file `.env`. Cerca sempre in una cartella precisa (`docs/`, `backend/src`, `.claude/commands`), mai dalla radice del progetto: una ricerca ricorsiva dalla radice li attraversa senza nominarli, e l'hook `guard-env.sh` ne ferma solo la forma più comune. Lo stesso hook blocca un comando che scrive quel nome: per controllare una frase che ne parla, apri il file con lo strumento Read.
 - Ignora `.claude/worktrees/`: sono le copie di altre sessioni.
-- `CLAUDE.md`, i permessi di `.claude/settings.json` e i file `.env` li modifica solo l'utente: per quelli proponi il testo, non dire «da correggere».
+- `CLAUDE.md`, i permessi e gli hook di `.claude/settings.json` e i file `.env` li modifica solo l'utente. Per quelli proponi il testo: la modifica la fa l'utente.
 
 ## Cosa restituisci
 
