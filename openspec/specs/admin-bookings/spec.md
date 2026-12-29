@@ -29,6 +29,10 @@ Il backend MUST restituire con `GET /admin/bookings/{id}` la visita, il referent
 - **WHEN** l'amministratore cambia i prezzi e poi apre una prenotazione già fatta
 - **THEN** il pagamento mostra i prezzi di quando è stata fatta
 
+#### Scenario: dati del referente eliminati
+- **WHEN** la visita è passata da più di 12 mesi e i dati del referente sono stati eliminati (`personal-data-retention`)
+- **THEN** nome, email e telefono del referente sono vuoti, e la schermata intitola il dettaglio «Prenotazione» e scrive nel riquadro del referente «Dati»: «Eliminati 12 mesi dopo la visita»
+
 #### Scenario: data non registrata
 - **WHEN** la prenotazione è stata fatta prima che il sistema salvasse la data del pagamento
 - **THEN** la data è `null` e la schermata dice «Data del pagamento non registrata»
@@ -174,6 +178,10 @@ Il frontend MUST mostrare all'amministratore, in italiano, le prenotazioni di un
 #### Scenario: elenco
 - **WHEN** l'amministratore apre un giorno con prenotazioni
 - **THEN** vede quante persone arrivano a ogni ora e una riga per prenotazione, con ora, referente, persone, guida o «Senza guida», totale e ingresso
+
+#### Scenario: referente con i dati eliminati
+- **WHEN** nell'elenco c'è una prenotazione a cui sono stati tolti i dati del referente
+- **THEN** al posto del nome c'è «Dati eliminati», e il pulsante «Apri» dice che apre la prenotazione con i dati eliminati di quell'ora
 
 #### Scenario: colonna «Ingresso»
 - **WHEN** nell'elenco ci sono un gruppo non ancora entrato, uno entrato e una prenotazione cancellata

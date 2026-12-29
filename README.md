@@ -52,6 +52,18 @@ Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, no
 - `SMTP_USER` e `SMTP_PASSWORD`, sempre insieme: l'accesso al servizio, su una connessione cifrata;
 - `MAIL_FROM`: l'indirizzo da cui partono le email.
 
+## Dati personali
+
+Dodici mesi dopo la visita l'API toglie da sola nome, email e telefono del referente. Lo fa quando parte e poi ogni ora, quindi solo mentre è accesa; alla ripartenza recupera l'arretrato. Il resto della prenotazione resta: giorno, lingua, guida, persone per tariffa e totale servono alle statistiche; restano anche il codice del biglietto e l'identificativo della richiesta. Il sistema non può recuperare un dato tolto.
+
+Il sistema non può cancellare:
+
+- le copie delle email di conferma nel servizio di posta;
+- i backup del database: se se ne ripristina uno vecchio, i dati tornano, e l'API li toglie di nuovo alla partenza;
+- i PDF che i visitatori hanno scaricato.
+
+Quello che resta non è anonimo: il codice del biglietto, confrontato con quelle email o con un backup, riporta a chi ha prenotato, compreso il numero di persone con disabilità del gruppo. Il museo deve eliminare con la stessa scadenza le copie che ha: email e backup.
+
 ## Lavorare con l'harness
 
 Per far lavorare Claude Code sul progetto, con i suoi comandi e i suoi controlli, servono anche:
