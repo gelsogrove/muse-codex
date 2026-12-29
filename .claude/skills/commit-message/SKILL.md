@@ -10,3 +10,5 @@ description: Scrive il messaggio di commit nel formato del progetto. Usala quand
    Tipi ammessi: feat, fix, test, docs, refactor, chore.
 3. Una riga vuota, poi da 1 a 3 righe sul perché della modifica (non su cosa è cambiato: lo mostra già il diff).
 4. Non creare mai il commit prima che l'utente abbia confermato il messaggio.
+
+Per creare il commit usa il comando `/commit`: la riga `Co-Authored-By` la mette lui.
