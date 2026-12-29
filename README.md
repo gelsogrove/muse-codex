@@ -16,7 +16,7 @@ Per avviare l'applicazione serve solo Docker. Configurazione per lo sviluppo, no
    docker compose up --build
    ```
 
-3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>. Le email di prova si leggono su <http://localhost:8025>: non ne parte mai una vera.
+3. Apri <http://localhost:5173/stato>: la pagina mostra `ok`. La pagina dei visitatori è <http://localhost:5173>. Le email di prova si leggono su <http://localhost:8025>: non ne parte mai una vera. La documentazione delle API (Swagger) è su <http://localhost:3000/api-docs>.
 
    Se una porta è già occupata, cambiala con una variabile davanti al comando: `WEB_HOST_PORT` (pagina), `API_HOST_PORT` (API), `MAIL_HOST_PORT` (email di prova) o `DB_HOST_PORT` (database). Per esempio `WEB_HOST_PORT=8080 docker compose up --build`.
 
@@ -62,7 +62,7 @@ Il sistema non può cancellare:
 - i backup del database: se se ne ripristina uno vecchio, i dati tornano, e l'API li toglie di nuovo alla partenza;
 - i PDF che i visitatori hanno scaricato.
 
-Quello che resta non è anonimo: il codice del biglietto, confrontato con quelle email o con un backup, riporta a chi ha prenotato, compreso il numero di persone con disabilità del gruppo. Il museo deve eliminare con la stessa scadenza le copie che ha: email e backup.
+Quello che resta non è anonimo: il codice del biglietto, confrontato con quelle email o con un backup, riporta a chi ha prenotato, compreso il numero di persone con disabilità del gruppo. Il museo deve eliminare le copie che ha, cioè email e backup, non oltre 12 mesi dopo la visita.
 
 ## Lavorare con l'harness
 

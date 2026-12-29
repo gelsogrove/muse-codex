@@ -9,7 +9,7 @@ Esegui i passi in ordine. Dopo ognuno dichiara lo stato: `FATTO`, `BLOCCATO` (co
 
 0. **Main.** Se ci sono modifiche in sospeso, fermati e chiedi. Poi lancia `git checkout main` e `git pull --ff-only origin main`.
 
-1. **Task di Jira e branch.** Se dopo il comando c'è l'ID di un task, apri quel file in `docs/jira/`. Se invece c'è una frase, quella frase è il task. Crea il branch `feature/<TASK-ID>-<nome-breve>` (solo `feature/<nome-breve>` se non c'è un ID). Se c'è un ID, porta lo stato del task a `In corso`, nel suo file e in `docs/jira/README.md`.
+1. **Task di Jira e branch.** Se dopo il comando c'è l'ID di un task, apri quel file in `docs/jira/`. Se invece c'è una frase, quella frase è il task. Se il task è già `Fatto`, fermati e chiedi, prima di creare il branch. Crea il branch `feature/<TASK-ID>-<nome-breve>` (solo `feature/<nome-breve>` se non c'è un ID). Se c'è un ID, porta lo stato del task a `In corso`, nel suo file e in `docs/jira/README.md`.
 
 2. **Analisi con OpenSpec.**
    - Chiedimi: «Vuoi usare OpenSpec per questo task?» e aspetta la risposta.

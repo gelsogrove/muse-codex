@@ -4,7 +4,7 @@
 Far entrare nell'area amministrativa solo un amministratore, e rifiutare chiunque altro.
 ## Requirements
 ### Requirement: Area amministrativa protetta
-Il backend MUST rifiutare ogni richiesta sotto `/admin` che non porta una sessione valida di un amministratore, prima di eseguire qualunque altra cosa.
+Il backend MUST rifiutare ogni richiesta sotto `/admin` che non porta una sessione valida di un amministratore, prima di eseguire qualunque altra cosa. Ogni risposta sotto `/admin`, anche un rifiuto, MUST avere `Cache-Control: no-store`.
 
 #### Scenario: nessuna sessione
 - **WHEN** arriva `GET /admin/me` senza cookie di sessione
