@@ -444,10 +444,19 @@ const adminVisit = {
 const cancelled = { type: 'boolean', enum: [true], description: 'Only in a cancelled booking' };
 const entered = { type: 'boolean', enum: [true], description: 'Only if the group has entered' };
 
+// Twelve months after the visit the system erases who booked it.
+const ERASED = 'Empty when the visit is more than 12 months old: the contacts are then erased';
+
 const listedBooking = {
   type: 'object',
   required: ['id', 'start', 'contactName', 'participants', 'guide', 'language', 'total'],
-  properties: { ...adminVisit, contactName: { type: 'string' }, total: cents, cancelled, entered },
+  properties: {
+    ...adminVisit,
+    contactName: { type: 'string', description: ERASED },
+    total: cents,
+    cancelled,
+    entered,
+  },
 };
 
 const paymentItem = { people, price: cents, amount: cents };
@@ -498,7 +507,11 @@ const bookingDetail = {
     contact: {
       type: 'object',
       required: ['name', 'email', 'phone'],
-      properties: { name: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' } },
+      properties: {
+        name: { type: 'string', description: ERASED },
+        email: { type: 'string', description: ERASED },
+        phone: { type: 'string', description: ERASED },
+      },
     },
     code: { type: 'string', pattern: BOOKING_CODE_PATTERN.source, example: '7K3M-9QXT-2BFW' },
     payment,

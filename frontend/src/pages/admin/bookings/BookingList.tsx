@@ -7,7 +7,7 @@ import { UNAVAILABLE_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
 import table from '../table.module.scss';
 import styles from './BookingList.module.scss';
-import { daySummary, guideText, peoplePerStart, peopleText, shiftDay, todayAtMuseum } from './bookingsText';
+import { daySummary, ERASED, guideText, peoplePerStart, peopleText, shiftDay, todayAtMuseum } from './bookingsText';
 
 interface BookingListProps {
   day: string;
@@ -116,7 +116,7 @@ export function BookingList(props: BookingListProps) {
                   <tr className={row.cancelled && styles.cancelled} key={row.id}>
                     <td>{row.start}</td>
                     <th scope="row">
-                      {row.contactName}
+                      {row.contactName || ERASED.name}
                       {row.cancelled && <span className={styles.state}> Cancellata</span>}
                     </th>
                     <td>{row.participants}</td>
@@ -135,7 +135,7 @@ export function BookingList(props: BookingListProps) {
                       <button
                         className={table.edit}
                         type="button"
-                        aria-label={`Apri la prenotazione ${row.cancelled ? 'cancellata ' : ''}di ${row.contactName} delle ${row.start}`}
+                        aria-label={`Apri la prenotazione ${row.cancelled ? 'cancellata ' : ''}${row.contactName ? `di ${row.contactName}` : ERASED.inButtonLabel} delle ${row.start}`}
                         onClick={() => onOpen(row.id)}
                       >
                         Apri

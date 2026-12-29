@@ -1,9 +1,11 @@
 import { createApp } from './adapters/inbound/http/app';
+import { startContactErasure } from './adapters/inbound/timer/contactErasure';
 import { migrateDatabase } from './adapters/outbound/postgres/migrate';
 import { createPostgresAccessStore } from './adapters/outbound/postgres/postgresAccessStore';
 import { createPostgresBookingReader } from './adapters/outbound/postgres/postgresBookingReader';
 import { createPostgresBookingStore } from './adapters/outbound/postgres/postgresBookingStore';
 import { createPostgresCalendarStore } from './adapters/outbound/postgres/postgresCalendarStore';
+import { createPostgresContactEraser } from './adapters/outbound/postgres/postgresContactEraser';
 import { createPostgresEntranceStore } from './adapters/outbound/postgres/postgresEntranceStore';
 import { createPostgresGuideStore } from './adapters/outbound/postgres/postgresGuideStore';
 import { createPool, createPostgresPing } from './adapters/outbound/postgres/postgresPing';
@@ -44,6 +46,8 @@ async function start(databaseUrl: string): Promise<void> {
       throw error;
     }
     console.log(`API listening on port ${port}`);
+    // Personal data is kept for 12 months after the visit: nobody has to ask for it to go.
+    startContactErasure(createPostgresContactEraser(pool));
   });
 }
 

@@ -188,7 +188,7 @@ export async function readEmail(request: APIRequestContext, address: string) {
 }
 
 /** A booking of two without a guide, on a Tuesday of next month, made by the administrator. */
-export async function bookForEntrance(request: APIRequestContext, admin: Admin) {
+export async function bookForEntrance(request: APIRequestContext, admin: Admin, email = '') {
   const headers = await adminHeaders(request, admin);
   const { day, name: dayName } = nextMonthDay(2);
   const contactName = `Referente ${randomUUID()}`;
@@ -200,7 +200,7 @@ export async function bookForEntrance(request: APIRequestContext, admin: Admin) 
       day,
       start,
       participants: { reduced: 2 },
-      contact: { name: contactName, email: '', phone: '+39 000 0000000' },
+      contact: { name: contactName, email, phone: '+39 000 0000000' },
       total: 2 * (await reducedPrice(request)),
       // Another spec may have saved a higher minimum.
       confirmed: true,
@@ -212,24 +212,31 @@ export async function bookForEntrance(request: APIRequestContext, admin: Admin) 
   return { id, code, contactName, dayName, start, headers };
 }
 
-/**
- * Moves a booking to this minute in the time of the museum, in the database of the test stack: the application does
- * not book a visit already begun. Returns its new time. A run across midnight may fail.
- */
-export function moveToNow(id: number): string {
-  const now = "now() AT TIME ZONE 'Europe/Rome'";
+/** Runs one statement in the database of the test stack and returns what it prints. */
+function runSql(sql: string): string {
   return execFileSync(
     'docker',
     [
       ...['compose', '-p', COMPOSE_PROJECT, 'exec', '-T', 'db', 'sh', '-c'],
       'psql -qtA -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
     ],
-    {
-      input: `UPDATE bookings SET day = (${now})::date, start_time = to_char(${now}, 'HH24:MI')
-        WHERE id = ${id} RETURNING start_time;`,
-      encoding: 'utf8',
-    },
+    { input: sql, encoding: 'utf8' },
   ).trim();
+}
+
+/**
+ * Moves a booking to this minute in the time of the museum, in the database of the test stack: the application does
+ * not book a visit already begun. Returns its new time. A run across midnight may fail.
+ */
+export function moveToNow(id: number): string {
+  const now = "now() AT TIME ZONE 'Europe/Rome'";
+  return runSql(`UPDATE bookings SET day = (${now})::date, start_time = to_char(${now}, 'HH24:MI')
+        WHERE id = ${id} RETURNING start_time;`);
+}
+
+/** Moves a booking to a past day ('YYYY-MM-DD') in the database of the test stack, at the same time. */
+export function moveToDay(id: number, day: string): void {
+  runSql(`UPDATE bookings SET day = '${day}' WHERE id = ${id};`);
 }
 
 export { expect } from '@playwright/test';

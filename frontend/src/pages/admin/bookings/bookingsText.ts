@@ -4,6 +4,13 @@ import { fullDay, languageName, money } from '../../../../../backend/src/shared/
 
 // Days are 'YYYY-MM-DD' and are never converted to the time zone of the browser.
 
+/** For a booking more than 12 months after the visit: the server has emptied its contact, name included. */
+export const ERASED = {
+  name: 'Dati eliminati',
+  inButtonLabel: 'con i dati eliminati',
+  inDetail: 'Eliminati 12 mesi dopo la visita',
+};
+
 const museumDay = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Rome',
   year: 'numeric',

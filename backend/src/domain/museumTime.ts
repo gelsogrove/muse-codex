@@ -35,3 +35,12 @@ export function bookableDays(today: string): string[] {
 export function canBeBooked(day: string, today: string, byAdmin: boolean): boolean {
   return byAdmin ? day >= today : bookableDays(today).includes(day);
 }
+
+/**
+ * Contacts are kept for 12 months, to the anniversary of the visit included: those of a visit before this day are
+ * erased. The 29th of February, a year back, rolls over to the 1st of March: the visit of the 28th is then erased.
+ */
+export function contactsErasedBefore(now: Date): string {
+  const [year, month, day] = museumTime(now).day.split('-').map(Number);
+  return new Date(Date.UTC(year - 1, month - 1, day)).toISOString().slice(0, 10);
+}

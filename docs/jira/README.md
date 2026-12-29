@@ -21,7 +21,7 @@ Stati possibili: Da fare, In corso, Fatto, Bloccato. «Fatto» vale quando i cri
 | Visitatore | [TASK-EPIC02-TASK03](EPIC02-visitatore/TASK-EPIC02-TASK03.md) | Prenotazione di uno slot | Fatto |
 | Visitatore | [TASK-EPIC02-TASK04](EPIC02-visitatore/TASK-EPIC02-TASK04.md) | QR code e riepilogo | Fatto |
 | Visitatore | [TASK-EPIC02-TASK05](EPIC02-visitatore/TASK-EPIC02-TASK05.md) | Interfaccia visitatore responsive e multilingua | Fatto |
-| Visitatore | [TASK-EPIC02-TASK06](EPIC02-visitatore/TASK-EPIC02-TASK06.md) | Eliminazione dei dati personali dopo 12 mesi | Da fare |
+| Visitatore | [TASK-EPIC02-TASK06](EPIC02-visitatore/TASK-EPIC02-TASK06.md) | Eliminazione dei dati personali dopo 12 mesi | Fatto |
 | Visitatore | [TASK-EPIC02-TASK07](EPIC02-visitatore/TASK-EPIC02-TASK07.md) | Guida facoltativa e scelta della guida | Fatto |
 | Visitatore | [TASK-EPIC02-TASK08](EPIC02-visitatore/TASK-EPIC02-TASK08.md) | Capienza per slot | Fatto |
 | Visitatore | [TASK-EPIC02-TASK09](EPIC02-visitatore/TASK-EPIC02-TASK09.md) | Email di conferma con il QR code | Fatto |

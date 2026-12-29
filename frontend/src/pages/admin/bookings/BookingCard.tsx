@@ -8,7 +8,7 @@ import controls from '../controls.module.scss';
 import { UNAVAILABLE_MESSAGE } from '../messages';
 import screen from '../screen.module.scss';
 import styles from './BookingCard.module.scss';
-import { canBeCancelled, guideText, longDay } from './bookingsText';
+import { canBeCancelled, ERASED, guideText, longDay } from './bookingsText';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DetailBox } from './DetailBox';
 import { PaymentBox } from './PaymentBox';
@@ -142,7 +142,7 @@ export function BookingCard({ id, saved, changed, onEdit, onBack, onExpired }: B
       <div className={screen.header}>
         {result !== null && (
           <h2 className={screen.title} ref={focusTitle} tabIndex={-1}>
-            {booking ? `Prenotazione di ${booking.contact.name}` : 'Prenotazione'}
+            {booking?.contact.name ? `Prenotazione di ${booking.contact.name}` : 'Prenotazione'}
           </h2>
         )}
         {/* Not while cancelling: the list would be read before the answer. */}
@@ -191,11 +191,15 @@ export function BookingCard({ id, saved, changed, onEdit, onBack, onExpired }: B
             />
             <DetailBox
               title="Referente"
-              details={[
-                ['Nome', booking.contact.name],
-                ['Telefono', booking.contact.phone],
-                ['Email', booking.contact.email || 'Non indicata'],
-              ]}
+              details={
+                booking.contact.name
+                  ? [
+                      ['Nome', booking.contact.name],
+                      ['Telefono', booking.contact.phone],
+                      ['Email', booking.contact.email || 'Non indicata'],
+                    ]
+                  : [['Dati', ERASED.inDetail]]
+              }
             />
           </div>
           <PaymentBox payment={booking.payment} />
